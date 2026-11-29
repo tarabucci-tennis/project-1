@@ -55,6 +55,11 @@
   across a wide empty gap. Cap widths for single-column pages (lists/forms ~680px via `.cr-rp-narrow`, friendly page
   760px, team page 760px) and use the width for content (e.g. the schedule's date | opponent | location | status row).
   Keep buttons in rows aligned (reserve space for a missing button). Check at 1280px, not just phones.
+- **Balanced rows, no wasted space** (Tara, Nov 29 2026: "looks messy and AI… act as a high-end designer"): on computers,
+  spread a row's columns across the whole card in proportion (`minmax(0, 1.2fr) minmax(0, 1fr) 150px`), like a printed
+  fixture list. Never one big empty gap, and never everything bunched left with the right half empty (she rejected both).
+  Fill a short row with useful facts (e.g. profile team rows got a Record column). Block "BALANCED ROWS" in application.css.
+  Friendly "Who's playing" = two columns on computers, with the claim bar as the card's top strip.
 - **One centered column per page** (Tara, Oct 23 2026; repeated Oct 30 2026 — she has had to ask about this
   MANY times, so treat it as a hard rule): every page and every new piece sits in one centered column with matching
   left/right edges, never stretched across a wide screen. **Widened Nov 18 2026 (Tara: "760px left ~450px of grey

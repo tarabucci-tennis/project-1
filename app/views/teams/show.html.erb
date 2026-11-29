@@ -447,7 +447,8 @@
                       <% if match.score_summary.present? %><span class="cr-sched-score"><%= match.score_summary %></span><% end %>
                       <span class="cr-sched-caret" aria-hidden="true">›</span>
                     </div>
-                    <%= render "matches/venue", venue: match.venue, link: false %>
+                    <% if match.venue %><%= render "matches/venue", venue: match.venue, link: false %>
+                    <% else %><div class="cr-sched-place cr-sched-place-col"><% if match.location.present? %><span class="cr-sched-place-text"><%= match.location %></span><% else %><span class="cr-sched-place-tbd">Place not listed</span><% end %></div><% end %>
                   </button>
 
                   <dialog id="<%= dialog_id %>" class="cr-result-dialog"

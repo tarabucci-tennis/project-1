@@ -8026,3 +8026,49 @@ html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; back
 
 /* Nov 29 2026 (Tara, latest): no "YCR" — just a plain tennis ball (still seams, no turning) with the same slow hop. */
 html body .cr-brand-ball-skin { opacity: 1; }
+
+/* FRIENDLY "Who's playing" — no wide gaps (Tara, Nov 29 2026: "wasted space… sloppy"). Computers: names in two
+   columns (read down), each name with its Out / × right beside it; the count note sits right after the title;
+   the "You're in" bar is slim. Phones keep one column. */
+html body #players .cr-rp-card-head { justify-content: flex-start; gap: 6px 14px; }
+html body .cr-fr-claim { padding: 12px 18px; }
+html body .cr-fr-status strong { font-size: 1rem; }
+html body #players .cr-fr-list li { padding: 8px 18px; min-height: 52px; }
+@media (min-width: 721px) {
+  html body #players .cr-fr-list { columns: 2; column-gap: 0; column-rule: 1px solid var(--cr-border); padding: 0; border-top: 1px solid var(--cr-border); }
+  html body #players .cr-fr-list li { break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--cr-border); }
+  html body #players .cr-fr-list li .cr-fr-toggle { margin-left: auto; }
+  html body #players .cr-fr-courts-summary { padding-bottom: 10px; }
+}
+html body #players > .cr-fr-claim { margin: 0; padding: 12px 18px; border-bottom: 1px solid var(--cr-border); background: var(--cr-deep-green-tint); border-radius: 0; }
+
+/* BALANCED ROWS, Nov 29 2026 (Tara: "no wasted space", then "balanced, not empty on the right"). Columns are spread
+   across the whole card in proportion, like a printed fixture list: no one big gap, nothing bunched to the left.
+   Computers only; phones keep their stacked rows. */
+@media (min-width: 721px) {
+  html body .cr-ps-recent .cr-playing-stats-header, html body .cr-ps-recent .cr-ps-summary {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 0.7fr) minmax(0, 1.3fr) minmax(0, 0.7fr); column-gap: 16px; align-items: center;
+  }
+  html body .cr-ps-recent .cr-ps-col-line, html body .cr-ps-recent .cr-ps-col-stat { width: auto; text-align: left; }
+  html body .cr-ps-recent .cr-ps-col-detail { width: auto; text-align: right; }
+  html body .cr-match-row:has(.cr-pp-team-badge) { display: grid; grid-template-columns: 104px minmax(0, 1fr) 110px 110px; column-gap: 20px; }
+  html body .cr-match-row:has(.cr-pp-team-badge) .cr-match-info { min-width: 0; }
+}
+.cr-pp-team-record { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.cr-pp-team-record-val { font-weight: 700; font-size: 1rem; color: #1B2A4A; font-variant-numeric: tabular-nums; }
+.cr-pp-team-record-cap { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: #1B2A4A; }
+.cr-pp-team-role { display: flex; justify-content: flex-end; }
+@media (max-width: 720px) { .cr-pp-team-record { display: none; } }
+@media (min-width: 900px) {
+  html body .cr-sched-row-btn, html body .cr-sched-row-btn.cr-has-venue {
+    display: grid; grid-template-columns: 50px minmax(0, 1.2fr) minmax(0, 1fr) 150px;
+    grid-template-areas: "date main place result"; column-gap: 20px; align-items: center;
+  }
+  html body .cr-sched-row.cr-sched-row-btn > .cr-sched-date { grid-area: date; }
+  html body .cr-sched-row.cr-sched-row-btn > .cr-sched-main { grid-area: main; }
+  html body .cr-sched-row.cr-sched-row-btn > .cr-venue, html body .cr-sched-row.cr-sched-row-btn > .cr-sched-place-col { grid-area: place; margin-top: 0; }
+  html body .cr-sched-row.cr-sched-row-btn > .cr-sched-right { grid-area: result; justify-content: flex-start; }
+  html body .cr-sched-row-btn > .cr-sched-right .cr-sched-caret { margin-left: auto; }
+}
+.cr-sched-place-col { display: none; font-size: 0.85rem; }
+@media (min-width: 900px) { .cr-sched-place-col { display: block; } }
