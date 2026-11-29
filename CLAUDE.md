@@ -1358,16 +1358,27 @@ Deployments are automated via `.github/workflows/deploy.yml`.
 **Required GitHub Secrets:**
 - `DEPLOY_HOST` — Droplet IP (`146.190.112.29`)
 - `DEPLOY_SSH_KEY` — Private key matching `~/.ssh/deploy_key` on the Droplet
-- `RAILS_MASTER_KEY` — Rails credentials master key
+- (No master key any more. Since Nov 29 2026 the app secret lives only on the droplet, see below.)
 
 **To deploy:** Just merge a PR to `main`. No terminal commands needed.
 
 ### Manual Re-deploy (fallback)
 
-If GitHub Actions fails, SSH into the droplet and run:
+First choice: GitHub → Actions → "Deploy to DigitalOcean" → the latest run → **Re-run all jobs**. That works whether the
+repository is public or private.
+
+If that fails, open the droplet's Web Console and run (rebuilds the code already on the droplet, no GitHub download):
 ```bash
-cd /root/app && git fetch origin && git checkout main && git reset --hard origin/main && docker build -t project-1 . && docker stop project-1 && docker rm project-1 && docker run -d -p 80:80 -p 443:443 -e RAILS_MASTER_KEY=$(cat /root/app/config/master.key) -e TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com -v /root/storage:/rails/storage -v /root/thruster-storage:/rails/.thruster --name project-1 --restart unless-stopped project-1
+SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh
 ```
+While the repository is public, `bash /root/app/bin/force-deploy.sh` (no SKIP_FETCH) also pulls the latest main first.
+
+**App secret (Nov 29 2026):** `config/master.key` and `config/credentials.yml.enc` were removed from the repo because the
+key had been public. The app's secret is now `SECRET_KEY_BASE`, kept ONLY at `/root/secrets/secret_key_base` on the
+droplet (created by `bin/server-secrets.sh` on the first deploy; never commit it, never paste it in chat). Deleting that
+file makes the next deploy create a new one, which signs everyone out once. The deploy workflow passes its short-lived
+GitHub token (`GH_TOKEN`) to the droplet, so deploys keep working when the repository is private. The cron path
+(`bin/auto-deploy.sh`) has no token and only works while the repo is public.
 
 SQLite databases are persisted via a Docker volume at `/root/storage`.
 Thruster SSL certs are persisted via a Docker volume at `/root/thruster-storage`.
