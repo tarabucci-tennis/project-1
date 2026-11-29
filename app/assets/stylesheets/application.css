@@ -7911,3 +7911,31 @@ html body .cr-brand-ball-inner::before {
 html body .cr-brand-trail { width: 76px; height: 21px; flex-shrink: 0; align-self: flex-end; margin: 0 0 18px 4px; overflow: visible; }
 @media (max-width: 720px) { html body .cr-brand-trail { display: none; } }
 @media (prefers-reduced-motion: reduce) { html body .cr-brand-ball-inner, html body .cr-brand-ball-inner::before { animation: none; } }
+
+/* LOGO, Nov 29 2026 (Tara): tile in the site's deep green (the Team Standings bar); the ball ROLLS like a real
+   tennis ball — its seams slide across a round ball with soft shading — with a lower, slower hop. */
+html body .cr-brand-ball { background: var(--cr-deep-green) !important; }
+html body .cr-brand-ball-inner {
+  border-radius: 50%; overflow: hidden; background: #e9f06a;
+  animation: cr-logo-hop-soft 1.8s ease-in-out infinite;
+}
+html body .cr-brand-ball-inner::before { content: none; animation: none; }
+html body .cr-brand-ball-skin {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 200%;
+  background: url("/ball-seams.svg") 0 0 / 50% 100% repeat-x;
+  animation: cr-logo-roll 2.4s linear infinite;
+}
+html body .cr-brand-ball-inner::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.55), rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 58%, rgba(40,60,20,.22) 100%);
+}
+@keyframes cr-logo-roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes cr-logo-hop-soft {
+  0%, 100% { transform: translateY(0) scale(1.03, .97); }
+  50% { transform: translateY(-26%) scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .cr-brand-ball-inner, html body .cr-brand-ball-skin { animation: none; }
+}
