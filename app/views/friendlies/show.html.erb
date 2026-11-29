@@ -183,8 +183,8 @@
                 <div class="cr-fr-match">
                   <% (court.size == 2 ? [ [ 0 ], [ 1 ] ] : [ [ 0, 1 ], [ 2, 3 ] ]).each_with_index do |pair, side| %>
                     <% if side == 1 %><span class="cr-fr-vs">vs</span><% end %>
-                    <%# Partners share a colour; each pair on a set's courts gets its own. %>
-                    <div class="cr-fr-pair cr-fr-pair-tone-<%= (ci * 2 + side) % 6 %>">
+                    <%# Same look on every court: left pair tinted, right pair white (side of the net). %>
+                    <div class="cr-fr-pair cr-fr-pair-side-<%= side %>">
                       <% pair.each do |pi| %>
                         <% if swappable %>
                           <button type="button" class="cr-fr-chip" data-friendly-swap-target="chip"
@@ -199,6 +199,7 @@
                 <%# Optional score: games for each pair, coloured like the pair. %>
                 <% score = @friendly.court_score(set, ci) %>
                 <div class="cr-fr-score">
+                  <% unless score %><span class="cr-fr-score-blank">Score ______ – ______</span><% end %>
                   <% if score %>
                     <span class="cr-fr-score-val" aria-label="Score <%= score[0] %> to <%= score[1] %>">
                       <span class="cr-fr-score-tone-<%= (ci * 2) % 6 %> <%= 'cr-fr-score-win' if score[0] > score[1] %>"><%= score[0] %></span>

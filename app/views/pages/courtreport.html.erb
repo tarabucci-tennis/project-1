@@ -368,6 +368,10 @@ body{background-color:var(--page);color:var(--text);}
 .cr-logo-trail{width:76px;height:21px;flex-shrink:0;align-self:flex-end;margin:0 0 18px 4px;overflow:visible;}
 @media(max-width:720px){.cr-logo-trail{display:none;}}
 @media(prefers-reduced-motion:reduce){.cr-logo-ball,.cr-logo-ball-skin{animation:none;}}
+/* Nov 29 2026 (Tara, later): no rolling (headache). Same slow hop, still white seams, "YCR" on the ball. */
+.cr-logo-ball{width:64%;height:64%;margin-left:-32%;bottom:7%;container-type:inline-size;}
+.cr-logo-ball-skin{width:100%;animation:none;transform:none;background:url("<%= asset_path('ball-seams.svg') %>") center/100% 100% no-repeat;opacity:.9;display:flex;align-items:center;justify-content:center;}
+.cr-logo-ball-skin::before{content:"YCR";font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:7px;font-size:31cqw;letter-spacing:-.02em;line-height:1;color:#1B6B5A;transform:translateY(4%);}
 .cr-btn-pill{color:var(--navy);border-color:var(--border);background:#fff;}
 .cr-btn-pill:hover{background:#f3f8fc;border-color:var(--navy);}
 .cr-btn-pill.cr-btn-primary{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:none;}
