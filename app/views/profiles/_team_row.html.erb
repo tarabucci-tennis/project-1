@@ -19,7 +19,10 @@
     <div class="cr-match-opponent" style="font-size: 0.95rem;"><%= team.name %></div>
     <% if parts.any? %><div class="cr-match-location"><%= parts.join(" · ") %></div><% end %>
   </div>
-  <% if membership&.captain? %>
-    <div class="cr-roster-role cr-roster-role-captain">Captain</div>
-  <% end %>
+  <div class="cr-pp-team-record"><span class="cr-pp-team-record-val"><%= team.record_label %></span><span class="cr-pp-team-record-cap">record</span></div>
+  <div class="cr-pp-team-role">
+    <% if membership&.captain? %><div class="cr-roster-role cr-roster-role-captain">Captain</div>
+    <% elsif membership&.respond_to?(:co_captain?) && membership.co_captain? %><div class="cr-roster-role cr-roster-role-captain">Co-captain</div>
+    <% else %><div class="cr-roster-role">Player</div><% end %>
+  </div>
 <% end %>

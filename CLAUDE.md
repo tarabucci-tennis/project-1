@@ -55,6 +55,11 @@
   across a wide empty gap. Cap widths for single-column pages (lists/forms ~680px via `.cr-rp-narrow`, friendly page
   760px, team page 760px) and use the width for content (e.g. the schedule's date | opponent | location | status row).
   Keep buttons in rows aligned (reserve space for a missing button). Check at 1280px, not just phones.
+- **Balanced rows, no wasted space** (Tara, Nov 29 2026: "looks messy and AI… act as a high-end designer"): on computers,
+  spread a row's columns across the whole card in proportion (`minmax(0, 1.2fr) minmax(0, 1fr) 150px`), like a printed
+  fixture list. Never one big empty gap, and never everything bunched left with the right half empty (she rejected both).
+  Fill a short row with useful facts (e.g. profile team rows got a Record column). Block "BALANCED ROWS" in application.css.
+  Friendly "Who's playing" = two columns on computers, with the claim bar as the card's top strip.
 - **One centered column per page** (Tara, Oct 23 2026; repeated Oct 30 2026 — she has had to ask about this
   MANY times, so treat it as a hard rule): every page and every new piece sits in one centered column with matching
   left/right edges, never stretched across a wide screen. **Widened Nov 18 2026 (Tara: "760px left ~450px of grey
@@ -289,7 +294,7 @@ Styles live in `app/assets/stylesheets/beta.css` (the public home page links it)
 (`cr-logo-hop-soft` 1.8s) but no longer turns: still white seams. "YCR" on the ball was tried and REMOVED the same day (Tara: "just have it look like a
 standalone tennis ball"). Header and public home page. Supersedes the roll below.
 **Friendly lineup names (Tara, Nov 29 2026):** chips looked "kid-like" and some were grey by accident (colour came from
-position math). Now each pair is one quiet box with plain names and a thin divider; LEFT pair pale blue #EEF4FA, RIGHT pair
+position math). Now each pair is one quiet box with plain names and a thin divider; LEFT pair blue #D3E4F2 (darkened from #EEF4FA, Tara: "so the names pop"), RIGHT pair
 white, on every court (`.cr-fr-pair-side-0/1`). **Print = one page:** only title, date, place and the lineup print; sets
 side by side in three columns, each court boxed with a "Score ___ – ___" write-in line (block "FRIENDLY PRINTOUT").
 **LOGO update (Tara, Nov 29 2026, later):** tile = the site deep green `var(--cr-deep-green)` (same as the Team Standings bar); the ball ROLLS like a real ball: round yellow ball (`.cr-brand-ball-inner`, overflow hidden) with its seams (`ball-seams.svg`) sliding across it (`.cr-brand-ball-skin`, `cr-logo-roll` 2.4s) plus soft shading, and a lower, slower hop (`cr-logo-hop-soft` 1.8s). Seams are WHITE like a real ball (Tara, Nov 29). The public home page logo (`pages/courtreport.html.erb`, `.cr-logo-*`) matches: same tile, rolling white-seam ball, hop, text colours and dotted trail. Supersedes the tile colour and flat spin below. **LOGO (Tara's own file, Nov 29 2026):** header tile #7bad82, ball #e9f06a with tile-green seams (`app/assets/images/logo-ball.svg`),

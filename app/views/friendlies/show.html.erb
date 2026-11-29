@@ -35,28 +35,28 @@
   <% started = @friendly.starts_at <= Time.current %>
   <% if started %><%= render "friendlies/scores" %><% end %>
 
-  <%# ── Add your name ── %>
-  <section class="cr-rp-card cr-fr-claim cr-no-print">
-    <% if @my_spot %>
-      <div class="cr-fr-status">
-        <% wait_place = waitlist.index(@my_spot) %>
-        <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
-        <%= button_to "Can't make it anymore", claim_friendly_path(@friendly), method: :delete,
-              params: { spot_id: @my_spot.id }, class: "cr-chip-btn",
-              form: { style: "display:inline;", data: { turbo_confirm: "Take your name off this #{@friendly.kind_label.downcase}?" } } %>
-      </div>
-    <% else %>
-      <%= form_with url: claim_friendly_path(@friendly), method: :post, data: { turbo: false }, class: "cr-fr-claim-form" do %>
-        <% unless current_user %>
-          <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
-        <% end %>
-        <button type="submit" class="cr-btn cr-btn-gold cr-fr-big-btn">✓ Count me in</button>
-      <% end %>
-    <% end %>
-  </section>
 
   <%# ── Who's playing ── %>
   <section class="cr-rp-card cr-no-print" id="players">
+    <%# ── Add your name: the top strip of the Who's playing card ── %>
+    <div class="cr-fr-claim cr-no-print">
+      <% if @my_spot %>
+        <div class="cr-fr-status">
+          <% wait_place = waitlist.index(@my_spot) %>
+          <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
+          <%= button_to "Can't make it anymore", claim_friendly_path(@friendly), method: :delete,
+                params: { spot_id: @my_spot.id }, class: "cr-chip-btn",
+                form: { style: "display:inline;", data: { turbo_confirm: "Take your name off this #{@friendly.kind_label.downcase}?" } } %>
+        </div>
+      <% else %>
+        <%= form_with url: claim_friendly_path(@friendly), method: :post, data: { turbo: false }, class: "cr-fr-claim-form" do %>
+          <% unless current_user %>
+            <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
+          <% end %>
+          <button type="submit" class="cr-btn cr-btn-gold cr-fr-big-btn">✓ Count me in</button>
+        <% end %>
+      <% end %>
+    </div>
     <div class="cr-rp-card-head">
       <h2 class="cr-rp-card-title">Who's playing (<%= n_players %>)</h2>
       <span class="cr-rp-card-note"><%= @friendly.singles? ? "Singles · every 2 names = 1 court" : "Every 4 names = 1 court" %></span>
