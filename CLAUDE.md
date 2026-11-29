@@ -286,8 +286,8 @@ while `users.beta_welcomed_at` is nil; "Got it" or sending feedback sets it). Fe
 Styles live in `app/assets/stylesheets/beta.css` (the public home page links it). Rate limit: 10 messages/hour. **Send anonymously** checkbox (Tara, Nov 24): `feedbacks.anonymous`; no account or name saved; admin page shows "Anonymous". **Floating "Feedback" pill** (Tara, Nov 24, from a SitterLink screenshot; in Court Report blue, not their colors): `shared/_feedback_fab`, bottom right on every page, opens the same popup; on phones it sits 84px up so it clears the bottom menu bar. **Popup (Tara, Nov 24):** opens in the LOWER RIGHT just above the pill (also when opened from the BETA tag), compact (2-line box that grows on focus/typing), with a round **✕** to close; the old "Close" link is gone.
 
 **LOGO, no rolling (Tara, Nov 29 2026, latest):** the rolling seams "gave me a headache". The ball keeps the same slow hop
-(`cr-logo-hop-soft` 1.8s) but no longer turns: still white seams and **"YCR"** printed on it in Fraunces deep green
-(`.cr-brand-ball-skin::before`, sized with container units), header and public home page. Supersedes the roll below.
+(`cr-logo-hop-soft` 1.8s) but no longer turns: still white seams. "YCR" on the ball was tried and REMOVED the same day (Tara: "just have it look like a
+standalone tennis ball"). Header and public home page. Supersedes the roll below.
 **Friendly lineup names (Tara, Nov 29 2026):** chips looked "kid-like" and some were grey by accident (colour came from
 position math). Now each pair is one quiet box with plain names and a thin divider; LEFT pair pale blue #EEF4FA, RIGHT pair
 white, on every court (`.cr-fr-pair-side-0/1`). **Print = one page:** only title, date, place and the lineup print; sets

@@ -7949,7 +7949,7 @@ html body .cr-brand-ball-skin {
   display: flex; align-items: center; justify-content: center;
 }
 html body .cr-brand-ball-skin::before {
-  content: "YCR"; font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 7px; font-size: 31cqw;
+  content: none; font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 7px; font-size: 31cqw;
   letter-spacing: -0.02em; line-height: 1; color: var(--cr-deep-green); transform: translateY(4%);
 }
 
@@ -8022,3 +8022,6 @@ html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; back
   html body .cr-fr-score-blank { display: inline !important; font-size: 8.5pt; letter-spacing: 0.02em; }
   html body .cr-fr-sitting { padding: 4px 8px !important; font-size: 8pt; }
 }
+
+/* Nov 29 2026 (Tara, latest): no "YCR" — just a plain tennis ball (still seams, no turning) with the same slow hop. */
+html body .cr-brand-ball-skin { opacity: 1; }
