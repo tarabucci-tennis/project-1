@@ -7894,3 +7894,20 @@ html body .cr-form-cancel a { color: #1B2A4A; text-decoration: underline; text-u
   html body .cr-captain-analytics-header { font-size: 0.6rem; letter-spacing: 0; }
   html body .cr-captain-analytics-header .cr-captain-col-stat { overflow: hidden; text-overflow: clip; }
 }
+
+/* LOGO (Tara's file, Nov 29 2026): tile #7bad82, ball #e9f06a with tile-green seams, "YOUR" in #496b87,
+   dotted bounce trail + small ball after the wordmark (computers). The ball bounces and slowly turns. */
+html body .cr-brand-ball { background: #7bad82 !important; }
+html body .cr-brand-your { color: #496b87 !important; letter-spacing: 0.38em; }
+html body .cr-brand-text, html body .cr-brand-gold { color: #1e2a48; }
+html body .cr-brand-ball-inner { width: 58%; height: 58%; margin-left: -29%; bottom: 8%; background: none; }
+/* The hop moves the box straight up and down; the ball drawn inside it turns (kept separate so the turn never tilts the hop). */
+html body .cr-brand-ball-inner::before {
+  content: ""; position: absolute; inset: 0;
+  background: url("/logo-ball.svg") center / contain no-repeat;
+  animation: cr-logo-spin 4.4s linear infinite;
+}
+@keyframes cr-logo-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+html body .cr-brand-trail { width: 76px; height: 21px; flex-shrink: 0; align-self: flex-end; margin: 0 0 18px 4px; overflow: visible; }
+@media (max-width: 720px) { html body .cr-brand-trail { display: none; } }
+@media (prefers-reduced-motion: reduce) { html body .cr-brand-ball-inner, html body .cr-brand-ball-inner::before { animation: none; } }
