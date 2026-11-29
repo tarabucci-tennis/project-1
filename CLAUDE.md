@@ -291,6 +291,12 @@ computers only; hidden ≤720px). The ball hops (`cr-logo-hop` on `.cr-brand-bal
 `::before`; kept on separate elements so the turn never tilts the hop). Reduced-motion users get a still ball. Block "LOGO" at the end of
 application.css. The public home page uses the same ball file but has no trail yet.
 
+**Browser-tab / search icon (Tara, Nov 29 2026, from her "main green" logo file):** deep green #35695b. Tabs, bookmarks and
+Google results use the BALL ONLY on the green (`public/icon.svg`, `icon.png` 192px, `favicon.ico` 16/32/48) because the
+words can't be read that small. Phone home screens and the app install use her full design with "YOUR Court Report"
+(`public/apple-touch-icon.png` 180px, `icon-512.png`). Links are `?v=4` in both layouts; the manifest is named Court Report.
+Google refreshes a site's search icon on its own schedule (days to weeks).
+
 **Time zones (Tara, Nov 28 2026):** the app runs on UTC and times are stored as typed wall-clock. "Today" (calendar
 marker, upcoming lists, `Match#started?`, calendar-entry / external-event upcoming) now uses `PlayClock.today` (Eastern);
 it used `Date.current` (UTC), so after 7 PM Eastern tomorrow showed as today (Muse sweep, Nov 27). **USTA NorCal, HLTA and
