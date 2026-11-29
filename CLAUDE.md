@@ -285,6 +285,12 @@ while `users.beta_welcomed_at` is nil; "Got it" or sending feedback sets it). Fe
 (user or typed name, message, page path) and read by admins at **/admin/feedback** ("Beta feedback (N)" in the admin menu).
 Styles live in `app/assets/stylesheets/beta.css` (the public home page links it). Rate limit: 10 messages/hour. **Send anonymously** checkbox (Tara, Nov 24): `feedbacks.anonymous`; no account or name saved; admin page shows "Anonymous". **Floating "Feedback" pill** (Tara, Nov 24, from a SitterLink screenshot; in Court Report blue, not their colors): `shared/_feedback_fab`, bottom right on every page, opens the same popup; on phones it sits 84px up so it clears the bottom menu bar. **Popup (Tara, Nov 24):** opens in the LOWER RIGHT just above the pill (also when opened from the BETA tag), compact (2-line box that grows on focus/typing), with a round **✕** to close; the old "Close" link is gone.
 
+**LOGO (Tara's own file, Nov 29 2026):** header tile #7bad82, ball #e9f06a with tile-green seams (`app/assets/images/logo-ball.svg`),
+"YOUR" #496b87, "Court Report" Fraunces 700 #1e2a48, a dotted bounce trail + small ball after the wordmark (`.cr-brand-trail`,
+computers only; hidden ≤720px). The ball hops (`cr-logo-hop` on `.cr-brand-ball-inner`) and slowly turns (`cr-logo-spin` on its
+`::before`; kept on separate elements so the turn never tilts the hop). Reduced-motion users get a still ball. Block "LOGO" at the end of
+application.css. The public home page uses the same ball file but has no trail yet.
+
 **Time zones (Tara, Nov 28 2026):** the app runs on UTC and times are stored as typed wall-clock. "Today" (calendar
 marker, upcoming lists, `Match#started?`, calendar-entry / external-event upcoming) now uses `PlayClock.today` (Eastern);
 it used `Date.current` (UTC), so after 7 PM Eastern tomorrow showed as today (Muse sweep, Nov 27). **USTA NorCal, HLTA and

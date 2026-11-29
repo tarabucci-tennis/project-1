@@ -27,6 +27,8 @@
         <%= link_to (current_user ? teams_path : root_path), class: "cr-brand" do %>
           <span class="cr-brand-ball"><span class="cr-brand-ball-inner" aria-hidden="true"></span></span>
           <span class="cr-brand-text"><span class="cr-brand-your">YOUR</span>Court <span class="cr-brand-gold">Report</span></span>
+          <%# Dotted bounce trail + small ball from Tara's logo (Nov 29 2026). Computers only. %>
+          <svg class="cr-brand-trail" viewBox="0 0 132 36" aria-hidden="true" focusable="false"><path d="M2 30 Q42 -12 80 10 Q98 22 112 8" fill="none" stroke="#96a8b7" stroke-width="2.2" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="122" cy="5" r="5" fill="#e9f06a" stroke="#c9d62a" stroke-width="1"/></svg>
         <% end %>
         <%# "Beta" tag next to the logo; tap it for a feedback popup (Tara, Nov 24 2026). %>
         <%= render "shared/beta_popover" %>
