@@ -7960,7 +7960,8 @@ html body .cr-fr-pair {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0;
   border: 1px solid #cfd9e4; border-radius: 8px; overflow: hidden; background: #fff;
 }
-html body .cr-fr-pair-side-0 { background: #EEF4FA; }
+html body .cr-fr-pair-side-0 { background: #D3E4F2; border-color: #a9c3da; }
+html body .cr-fr-pair-side-0 .cr-fr-chip + .cr-fr-chip { border-left-color: #a9c3da; }
 html body .cr-fr-pair .cr-fr-chip {
   justify-content: flex-start; text-align: left; min-height: 40px; padding: 8px 12px; margin: 0;
   border: 0; border-radius: 0; background: transparent; color: #1B2A4A;
