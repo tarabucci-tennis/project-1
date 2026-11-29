@@ -7939,3 +7939,86 @@ html body .cr-brand-ball-inner::after {
 @media (prefers-reduced-motion: reduce) {
   html body .cr-brand-ball-inner, html body .cr-brand-ball-skin { animation: none; }
 }
+
+/* LOGO, Nov 29 2026 (Tara, later): the rolling seams gave her a headache. The ball no longer turns: it keeps the same
+   slow hop (1.8s) with still white seams and "YCR" printed on it like a brand on a real ball. Supersedes the roll above. */
+html body .cr-brand-ball-inner { width: 64%; height: 64%; margin-left: -32%; bottom: 7%; container-type: inline-size; }
+html body .cr-brand-ball-skin {
+  width: 100%; animation: none; transform: none;
+  background: url("/ball-seams.svg") center / 100% 100% no-repeat; opacity: .9;
+  display: flex; align-items: center; justify-content: center;
+}
+html body .cr-brand-ball-skin::before {
+  content: "YCR"; font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 7px; font-size: 31cqw;
+  letter-spacing: -0.02em; line-height: 1; color: var(--cr-deep-green); transform: translateY(4%);
+}
+
+/* FRIENDLY LINEUP NAMES (Tara, Nov 29 2026: the chips looked "kid-like" and some were grey for no reason).
+   Each pair is one quiet box; the names inside are plain text with a thin divider. Same on every court:
+   left pair = pale tint, right pair = white, so the two sides of the net read at a glance. */
+html body .cr-fr-pair {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0;
+  border: 1px solid #cfd9e4; border-radius: 8px; overflow: hidden; background: #fff;
+}
+html body .cr-fr-pair-side-0 { background: #EEF4FA; }
+html body .cr-fr-pair .cr-fr-chip {
+  justify-content: flex-start; text-align: left; min-height: 40px; padding: 8px 12px; margin: 0;
+  border: 0; border-radius: 0; background: transparent; color: #1B2A4A;
+  font-size: 0.95rem; font-weight: 600; line-height: 1.25;
+}
+html body .cr-fr-pair .cr-fr-chip + .cr-fr-chip { border-left: 1px solid #cfd9e4; }
+html body .cr-fr-pair button.cr-fr-chip:hover { background: rgba(27, 107, 90, 0.08); }
+html body .cr-fr-pair .cr-fr-chip.is-picked { background: var(--cr-deep-green); color: #fff; }
+html body .cr-fr-vs { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1B2A4A; }
+@media (min-width: 721px) {
+  html body .cr-fr-match { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+}
+@media (max-width: 720px) {
+  html body .cr-fr-pair .cr-fr-chip { font-size: 0.86rem; padding: 8px 10px; }
+  html body .cr-fr-vs { padding-left: 2px; }
+}
+html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; background: #fff; font-weight: 600; min-height: 36px; }
+.cr-fr-score-blank { display: none; }
+
+/* FRIENDLY PRINTOUT (Tara, Nov 29 2026: "professional on one page"). Only the title, date, place and the lineup
+   print: sets side by side, each court as a small box with a write-in score line. Everything else is hidden. */
+@media print {
+  @page { size: letter portrait; margin: 0.45in; }
+  html, html body { background: #fff !important; }
+  html body::before, html body .cr-shell-main::before, html body .cr-shell-main::after { display: none !important; content: none !important; }
+  html body .cr-sb, html body .cr-sb-backdrop, html body .cr-fb-fab, html body .cr-site-footer, html body .cr-header, html body .cr-bottom-nav { display: none !important; }
+  html body .cr-shell, html body .cr-shell-main, html body main, html body .cr-main { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+  html body .cr-fr-page { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  html body .cr-fr-page > *:not(.cr-rp-hero):not(.cr-fr-place):not(.cr-fr-lineup) { display: none !important; }
+  html body * { box-shadow: none !important; color: #1B2A4A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  html body .cr-fr-page .cr-rp-hero { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 12px;
+    padding: 0 0 6px !important; margin: 0 !important; border: 0 !important; border-bottom: 2px solid #1B6B5A !important; border-radius: 0 !important; background: none !important; min-height: 0 !important; }
+  html body .cr-fr-page .cr-rp-hero, html body .cr-fr-page .cr-rp-hero * { color: #1B2A4A !important; }
+  html body .cr-fr-page .cr-rp-name { font-size: 18pt !important; margin: 2px 0 !important; }
+  html body .cr-fr-page .cr-rp-eyebrow, html body .cr-fr-page .cr-rp-sub { font-size: 9pt !important; }
+  html body .cr-fr-page .cr-rp-hero-level { background: none !important; border: 0 !important; padding: 0 !important; text-align: right; min-width: 0 !important; }
+  html body .cr-fr-page .cr-rp-level-val { font-size: 14pt !important; }
+  html body .cr-fr-page .cr-rp-level-cap { font-size: 8pt !important; }
+  html body .cr-fr-place { margin: 6px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 9pt; }
+  html body .cr-fr-place .cr-venue { font-size: 9pt; margin: 0; }
+
+  html body .cr-fr-lineup { margin: 10px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  html body .cr-fr-lineup-head { margin: 0 0 6px !important; }
+  html body .cr-fr-lineup-title { font-size: 11pt !important; text-transform: uppercase; letter-spacing: 0.08em; }
+  html body .cr-fr-sets { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  html body .cr-fr-set { break-inside: avoid; padding: 0 !important; border: 1px solid #b9c6d4 !important; border-radius: 6px !important; background: #fff !important; overflow: hidden; }
+  html body .cr-fr-set-head { margin: 0 !important; padding: 4px 8px !important; background: #1B6B5A !important; }
+  html body .cr-fr-set-head h3, html body .cr-fr-set-head h3 * { color: #fff !important; font-size: 10pt !important; }
+  html body .cr-fr-court-row { padding: 8px 8px 9px !important; border-top: 1px solid #dde3ea !important; break-inside: avoid; }
+  html body .cr-fr-court-row:first-of-type { border-top: 0 !important; }
+  html body .cr-fr-court-label { font-size: 7.5pt !important; margin: 0 0 4px !important; }
+  html body .cr-fr-match { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 2px !important; }
+  html body .cr-fr-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; border-radius: 4px !important; width: 100% !important; }
+  html body .cr-fr-pair .cr-fr-chip { min-height: 0 !important; padding: 5px 6px !important; font-size: 9.5pt !important; font-weight: 600 !important; }
+  html body .cr-fr-vs { font-size: 6.5pt !important; text-align: center; padding: 0 !important; }
+  html body .cr-fr-score { margin: 7px 0 0 !important; font-size: 8.5pt; }
+  html body .cr-fr-score-val { font-size: 9pt !important; }
+  html body .cr-fr-score-blank { display: inline !important; font-size: 8.5pt; letter-spacing: 0.02em; }
+  html body .cr-fr-sitting { padding: 4px 8px !important; font-size: 8pt; }
+}
