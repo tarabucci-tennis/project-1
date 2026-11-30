@@ -19,17 +19,21 @@ LOG_PREFIX="[$(date '+%H:%M:%S')]"
 
 cd "$APP_DIR"
 
-echo "$LOG_PREFIX Pulling latest main from GitHub..."
-git fetch origin main --quiet
-git checkout main 2>&1 || true
-git reset --hard origin/main
-echo "$LOG_PREFIX Now at: $(git rev-parse --short HEAD) $(git log -1 --pretty=%s)"
+# App secret + GitHub sign-in for private repos (see bin/server-secrets.sh).
+source "$APP_DIR/bin/server-secrets.sh"
 
-MASTER_KEY=$(cat "$APP_DIR/config/master.key" | tr -d '[:space:]')
-if [ -z "$MASTER_KEY" ]; then
-  echo "$LOG_PREFIX ERROR: master.key is empty or missing. Aborting."
-  exit 1
+# SKIP_FETCH=1 rebuilds the code already on the droplet without contacting
+# GitHub. Use it for a manual recovery when the repository is private:
+#   SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh
+if [ "$SKIP_FETCH" = "1" ]; then
+  echo "$LOG_PREFIX SKIP_FETCH=1: rebuilding the code already here (no GitHub download)."
+else
+  echo "$LOG_PREFIX Pulling latest main from GitHub..."
+  cr_git_fetch
+  git checkout main 2>&1 || true
+  git reset --hard origin/main
 fi
+echo "$LOG_PREFIX Now at: $(git rev-parse --short HEAD) $(git log -1 --pretty=%s)"
 
 echo "$LOG_PREFIX Building Docker image..."
 docker build -t project-1 .
@@ -42,7 +46,7 @@ echo "$LOG_PREFIX Starting new container..."
 docker run -d \
   -p 80:80 \
   -p 443:443 \
-  -e "RAILS_MASTER_KEY=$MASTER_KEY" \
+  -e "SECRET_KEY_BASE=$SECRET_KEY_BASE" \
   -e "TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com" \
   -v /root/storage:/rails/storage \
   -v /root/thruster-storage:/rails/.thruster \

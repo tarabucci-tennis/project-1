@@ -17,8 +17,13 @@ LOG_PREFIX="[$(date '+%Y-%m-%d %H:%M:%S')]"
 
 cd "$APP_DIR"
 
+# App secret + GitHub fetch helper (see bin/server-secrets.sh). With no
+# GH_TOKEN here, the fetch is anonymous, so this cron path only works while
+# the repository is public; the GitHub Actions deploy works either way.
+source "$APP_DIR/bin/server-secrets.sh"
+
 # Fetch the latest from origin
-git fetch origin main --quiet
+cr_git_fetch
 
 # Compare local HEAD to origin/main
 LOCAL=$(git rev-parse main 2>/dev/null || git rev-parse HEAD)
@@ -37,14 +42,6 @@ echo "$LOG_PREFIX Remote: $REMOTE"
 git checkout main 2>&1 || true
 git reset --hard origin/main
 
-# Read the master key
-MASTER_KEY=$(cat "$APP_DIR/config/master.key" | tr -d '[:space:]')
-
-if [ -z "$MASTER_KEY" ]; then
-  echo "$LOG_PREFIX ERROR: master.key is empty or missing. Aborting."
-  exit 1
-fi
-
 # Build the new image
 echo "$LOG_PREFIX Building Docker image..."
 docker build -t project-1 . || { echo "$LOG_PREFIX ERROR: docker build failed"; exit 1; }
@@ -59,7 +56,7 @@ echo "$LOG_PREFIX Starting new container..."
 docker run -d \
   -p 80:80 \
   -p 443:443 \
-  -e "RAILS_MASTER_KEY=$MASTER_KEY" \
+  -e "SECRET_KEY_BASE=$SECRET_KEY_BASE" \
   -e "TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com" \
   -v /root/storage:/rails/storage \
   -v /root/thruster-storage:/rails/.thruster \
