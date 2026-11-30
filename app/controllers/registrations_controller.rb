@@ -21,6 +21,11 @@ class RegistrationsController < ApplicationController
       return render :new, status: :unprocessable_entity
     end
 
+    unless Turnstile.passed?(params["cf-turnstile-response"], request.remote_ip)
+      flash.now[:alert] = "Please finish the \"are you human?\" check, then press Sign Up."
+      return render :new, status: :unprocessable_entity
+    end
+
     email                 = params[:email].to_s.downcase.strip
     name                  = params[:name].to_s.strip
     password              = params[:password].to_s

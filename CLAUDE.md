@@ -341,6 +341,11 @@ typed an email ("so nobody gets locked out" while email isn't set up), so anyone
 admin's, and sign in as them (reproduced in a test). Now it only emails (SMTP still not configured, so nothing arrives) and
 gives the same answer for every email; 5 requests/hour per address. A locked-out player asks the admin, who opens Site
 members → Edit → **Make reset link** (`users#reset_link`) and texts it. Never show a reset link to the requester again.
+**CAPTCHA = Cloudflare Turnstile (Tara approved Nov 30 2026)** on sign-up and forgot-password only (not sign-in).
+`app/services/turnstile.rb`, `shared/_turnstile`. Keys ONLY on the droplet: `/root/secrets/turnstile_site_key` and
+`/root/secrets/turnstile_secret_key`, read by `bin/server-secrets.sh` and passed to the container by force-/auto-deploy.
+No keys = check off (forms work as before). If Cloudflare can't be reached, the person is let through (honeypot, timing,
+rate limits still apply). Sandbox can't load Cloudflare's script, so the widget was never seen rendered here.
 **Stale form = friendly message (Tara, Nov 24 2026):** adding a name to a round robin showed the bare "422 Unprocessable Entity"
 page: the form's hidden security code had gone stale (adding players works; reproduced every path). `ApplicationController`
 now rescues `InvalidAuthenticityToken` and sends you back to the page with "That page had been open a while… Please try again."

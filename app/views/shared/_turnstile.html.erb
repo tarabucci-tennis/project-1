@@ -1,0 +1,7 @@
+<%# Cloudflare "are you human?" check (Nov 30 2026). Renders nothing until the keys are on the server. %>
+<% if Turnstile.enabled? %>
+  <div class="cr-turnstile">
+    <div class="cf-turnstile" data-sitekey="<%= Turnstile.site_key %>" data-theme="light" data-size="flexible"></div>
+  </div>
+  <script src="<%= Turnstile::SCRIPT_URL %>" async defer></script>
+<% end %>

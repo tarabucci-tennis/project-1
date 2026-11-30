@@ -11,6 +11,7 @@
           <%= f.label :email, "Email address" %>
           <%= f.email_field :email, placeholder: "you@example.com", autofocus: true %>
         </div>
+        <%= render "shared/turnstile" %>
         <%= f.submit "Send Reset Link →" %>
       <% end %>
 
