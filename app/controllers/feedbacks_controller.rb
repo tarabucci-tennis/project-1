@@ -1,7 +1,11 @@
-# Beta feedback from the Beta tag popup and the welcome card (Tara, Nov 24 2026).
+# Beta feedback from the Feedback pill popup and the welcome card (Tara, Nov 24 2026).
+# Signed-in members only (Tara, Nov 30 2026): spam bots were posting from the public home
+# page without an account, under typed names like "RobertMah".
 class FeedbacksController < ApplicationController
-  rate_limit to: 10, within: 1.hour, only: :create,
+  rate_limit to: 10, within: 1.hour, only: :create, by: -> { current_user&.id || request.remote_ip },
              with: -> { redirect_back fallback_location: root_path, alert: "Thanks! That's a lot of feedback at once. Please try again a bit later." }
+
+  before_action :require_sign_in, only: :create
 
   before_action :require_admin, only: :index
 
@@ -10,10 +14,9 @@ class FeedbacksController < ApplicationController
     # "Send anonymously": keep no account and no name with the message.
     anon = params[:anonymous] == "1"
     fb = Feedback.new(message: params[:message].to_s.strip, anonymous: anon,
-                      name: (params[:name].to_s.strip.presence unless current_user || anon),
                       user: (current_user unless anon), page: safe_page)
     if fb.save
-      current_user&.update_column(:beta_welcomed_at, Time.current) unless current_user&.beta_welcomed_at
+      current_user.update_column(:beta_welcomed_at, Time.current) unless current_user.beta_welcomed_at
       redirect_back fallback_location: root_path, notice: "Thank you! Your feedback was sent."
     else
       redirect_back fallback_location: root_path, alert: "Please type a message first."
@@ -32,6 +35,10 @@ class FeedbacksController < ApplicationController
   end
 
   private
+
+  def require_sign_in
+    redirect_to login_path, alert: "Please sign in to send feedback." unless current_user
+  end
 
   # The page they were on, as a path only (no other sites, no query strings).
   def safe_page
