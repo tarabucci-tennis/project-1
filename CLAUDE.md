@@ -20,6 +20,30 @@
 - **Jaclyn ("Jaci") Staples** — Tara's teammate, first "real" user beyond Tara.
 - **Tara's husband** — built the tiiny.host mockup as a design example to show Tara what Claude could do. **Not involved in building the Rails app.**
 
+## TARA'S OPEN LIST — show it at the END of every reply until each item is done (Tara, Nov 30 2026)
+
+Tara asked: "Keep reminding me… it gets lost in my ongoing list." End EVERY reply with a short "Your open list" (just
+the open items, one line each). When she says she did one, CHECK it yourself (live site, curl, DigitalOcean connector)
+before ticking it here; never tick on her word alone if it can be checked. Keep this list current in the same PR as the work.
+
+Waiting on Tara (things only she can do):
+- [ ] **Cloudflare CAPTCHA keys** → droplet Console: `echo 'SITE' > /root/secrets/turnstile_site_key`, same for
+      `turnstile_secret_key`, then `SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh`. Check: `curl -s https://yourcourtreport.com/signup | grep cf-turnstile`.
+- [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.
+- [ ] **Password-reset check** (read-only, droplet Console) → did anyone use the reset hole before Nov 30?
+- [ ] **Player Stats**: answer "team tab, profile, or both?" so the fix can start.
+- [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
+- [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
+- [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
+
+Claude features — using: Claude Code on the web, PR watching, DigitalOcean connector (read-only checks: droplet on,
+backups). Recommended next: daily scheduled site check. Optional: Claude desktop app + Claude in Chrome on her computer
+so Claude can run the droplet Console checks for her instead of copy-paste. Not recommended: multi-agent workflows (cost).
+
+Done (keep the last few for context):
+- [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
+      CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
+
 ## Critical Dates
 
 **Known real first-match dates for each of Tara's four teams:**
