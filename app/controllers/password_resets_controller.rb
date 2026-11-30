@@ -11,6 +11,10 @@ class PasswordResetsController < ApplicationController
   # Until email sending is set up on the server, a locked-out player asks the
   # site admin, who makes a link on the player's edit page (Site members → Edit).
   def create
+    unless Turnstile.passed?(params["cf-turnstile-response"], request.remote_ip)
+      return redirect_to forgot_password_path, alert: "Please finish the \"are you human?\" check, then try again."
+    end
+
     user = User.find_by(email: params[:email].to_s.downcase.strip)
 
     if user&.email.present?

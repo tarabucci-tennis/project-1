@@ -38,6 +38,19 @@ if [ ${#SECRET_KEY_BASE} -lt 64 ]; then
 fi
 export SECRET_KEY_BASE
 
+# 3. Cloudflare Turnstile (the sign-up "are you human?" check, Nov 30 2026). Optional:
+#    put the keys in these two files (never in GitHub). No files = the check is off.
+TURNSTILE_SITE_KEY=""
+TURNSTILE_SECRET_KEY=""
+[ -s "$SECRETS_DIR/turnstile_site_key" ] && TURNSTILE_SITE_KEY=$(tr -d '[:space:]' < "$SECRETS_DIR/turnstile_site_key")
+[ -s "$SECRETS_DIR/turnstile_secret_key" ] && TURNSTILE_SECRET_KEY=$(tr -d '[:space:]' < "$SECRETS_DIR/turnstile_secret_key")
+export TURNSTILE_SITE_KEY TURNSTILE_SECRET_KEY
+if [ -n "$TURNSTILE_SITE_KEY" ] && [ -n "$TURNSTILE_SECRET_KEY" ]; then
+  echo "[secrets] Turnstile check: ON"
+else
+  echo "[secrets] Turnstile check: off (no keys in $SECRETS_DIR)"
+fi
+
 cr_git_fetch() {
   if [ -n "$GH_TOKEN" ]; then
     local auth

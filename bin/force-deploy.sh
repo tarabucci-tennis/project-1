@@ -47,6 +47,8 @@ docker run -d \
   -p 80:80 \
   -p 443:443 \
   -e "SECRET_KEY_BASE=$SECRET_KEY_BASE" \
+  -e "TURNSTILE_SITE_KEY=$TURNSTILE_SITE_KEY" \
+  -e "TURNSTILE_SECRET_KEY=$TURNSTILE_SECRET_KEY" \
   -e "TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com" \
   -v /root/storage:/rails/storage \
   -v /root/thruster-storage:/rails/.thruster \

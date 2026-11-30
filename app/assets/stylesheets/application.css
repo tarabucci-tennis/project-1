@@ -8114,3 +8114,4 @@ html body .cr-ft-row form { margin: 0; }
 .cr-reset-admin h2 { font-size: 1.05rem; margin: 0 0 6px; }
 .cr-reset-admin p { font-size: 0.88rem; margin: 0 0 10px; }
 .cr-reset-admin-link { width: 100%; padding: 10px 12px; border: 1px solid #cfd9e4; border-radius: 8px; font-size: 0.85rem; color: #1B2A4A; background: #fff; }
+.cr-turnstile { margin: 4px 0 12px; min-height: 65px; }
