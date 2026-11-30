@@ -327,6 +327,15 @@ names → Court Report profile, **Matches** → `player_path(user, anchor: "leag
 "Profile", scoresheet chart icons and the Ratings "TennisRecord" chip gone. The nightly `TennisrecordPlayoffs` import still
 runs (it's not a link); Tara hasn't decided on it.
 
+**SPAM / ACCESS (Tara, Nov 30 2026, after "RobertMah" bot posts):** (1) **Beta feedback = signed-in members only**
+(#383); signed-out visitors see "Sign in to send feedback"; 10/hour per account. (2) **Find a Team = "Ask to join"**: it no
+longer hands out the team's join link (that let anyone join any team and see rosters/lineups/scores). A `join_requests`
+row waits for a captain, co-captain, the team's creator or an admin (`TennisTeam#can_approve_joins?`) to Approve/Decline on
+the team page ("Asking to join (N)" card, `teams/_join_requests`); My Teams shows a banner. Approving someone whose name
+matches ONE never-signed-in roster spot on that team merges them (`JoinRequest#roster_match`, `UserMerge`). Captain-sent
+join links still add you instantly. (3) **Sign-up no longer claims a roster spot by name** (#324's `claimable_roster_entry`
+removed: typing "Helen Lee" took over Helen's teams). Still open: honeypot on feedback, admin approval of cold sign-ups,
+Turnstile; and any join code a stranger already saw via Find a Team still works (captains can't reset it yet).
 **Stale form = friendly message (Tara, Nov 24 2026):** adding a name to a round robin showed the bare "422 Unprocessable Entity"
 page: the form's hidden security code had gone stale (adding players works; reproduced every path). `ApplicationController`
 now rescues `InvalidAuthenticityToken` and sends you back to the page with "That page had been open a while… Please try again."

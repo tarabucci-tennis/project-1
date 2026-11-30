@@ -45,6 +45,8 @@
   <% end %>
 
   <%# ── Hero ────────────────────────────────────────── %>
+  <% if @join_requests.any? %><%= render "teams/join_requests", team: @team, requests: @join_requests %><% end %>
+
   <div class="cr-team-hero">
     <div class="cr-team-hero-content">
       <div class="cr-team-hero-label">

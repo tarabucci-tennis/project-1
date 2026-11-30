@@ -6,6 +6,7 @@ class TennisTeam < ApplicationRecord
   has_many :matches, dependent: :destroy
   has_many :team_events, dependent: :destroy
   has_many :division_teams, dependent: :destroy
+  has_many :join_requests, dependent: :destroy
 
   # Only a Google Sheets link may be saved as the team's stats sheet.
   validates :stats_sheet_url, format: { with: %r{\Ahttps://docs\.google\.com/spreadsheets/}i,
@@ -212,6 +213,13 @@ class TennisTeam < ApplicationRecord
   def can_enter_results?(user)
     return false unless user
     user.admin? || can_set_lineup?(user)
+  end
+
+  # Who may approve or decline "Ask to join" requests: captains, co-captains,
+  # the team's creator and admins.
+  def can_approve_joins?(user)
+    return false unless user
+    user.admin? || user_id == user.id || can_set_lineup?(user)
   end
 
   def co_captains

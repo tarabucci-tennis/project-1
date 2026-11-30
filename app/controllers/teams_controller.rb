@@ -3,6 +3,10 @@ class TeamsController < ApplicationController
 
   def index
     all_teams = current_user.member_teams.includes(:matches, :team_memberships)
+    # People waiting on "Ask to join" for teams this person can approve (Nov 30 2026).
+    @join_waiting = JoinRequest.pending.includes(:tennis_team).to_a
+                               .select { |r| r.tennis_team.can_approve_joins?(current_user) }
+                               .group_by(&:tennis_team)
 
     # Archived teams drop out of the active view and into a "Past Seasons"
     # section; they stay full team records so their results are still viewable.
@@ -151,6 +155,7 @@ class TeamsController < ApplicationController
                              .order(match_date: :desc)
     @player_count     = active_memberships.count
     @is_captain       = @team.can_set_lineup?(current_user) || current_user.admin?
+    @join_requests    = @team.can_approve_joins?(current_user) ? @team.join_requests.pending.includes(:user).order(:created_at).to_a : []
     @wins             = @team.matches.where(result: "win").count
     @losses           = @team.matches.where(result: "loss").count
     @ties             = @team.matches.where(result: "tie").count

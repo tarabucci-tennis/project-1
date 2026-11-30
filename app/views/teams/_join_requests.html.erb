@@ -1,0 +1,31 @@
+<%# People who tapped "Ask to join" in Find a Team (Tara, Nov 30 2026). Only captains,
+    co-captains, the team's creator and admins see this. One row each:
+    name | asked | roster note | Approve · Decline. %>
+<section class="cr-jr-card" id="join-requests">
+  <div class="cr-jr-head">
+    <h2 class="cr-jr-title">Asking to join (<%= requests.size %>)</h2>
+    <span class="cr-jr-note">Only approve people you know. Approved players see the roster, lineups and scores.</span>
+  </div>
+  <ul class="cr-jr-list">
+    <% requests.each do |req| %>
+      <% match = req.roster_match %>
+      <li class="cr-jr-row">
+        <div class="cr-jr-name">
+          <strong><%= req.user.name %></strong>
+          <span><%= req.user.email %></span>
+        </div>
+        <div class="cr-jr-when">Asked <%= req.created_at.in_time_zone("Eastern Time (US & Canada)").strftime("%b %-d") %></div>
+        <div class="cr-jr-match">
+          <% if match %>Matches <strong><%= match.name %></strong> on your roster: approving links her lineups and scores.
+          <% else %>New to the roster<% end %>
+        </div>
+        <div class="cr-jr-actions">
+          <%= button_to "Approve", approve_join_request_path(req), method: :patch, class: "cr-chip-btn cr-chip-btn-primary",
+                form: { data: { turbo_confirm: "Add #{req.user.name} to #{team.name}?" } } %>
+          <%= button_to "Decline", decline_join_request_path(req), method: :patch, class: "cr-chip-btn",
+                form: { data: { turbo_confirm: "Decline #{req.user.name}? They won't be added." } } %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>
