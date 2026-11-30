@@ -22,7 +22,7 @@ class BetaFeedbackTest < ActionDispatch::IntegrationTest
     assert_select ".cr-beta-welcome", count: 0
   end
 
-  test "players and guests can send feedback; only admins read it" do
+  test "players can send feedback; only admins read it" do
     sign_in(@me)
     post feedback_path, params: { message: "Love the round robins!" }, headers: { "Referer" => "http://www.example.com/friendlies" }
     fb = Feedback.last
@@ -36,20 +36,23 @@ class BetaFeedbackTest < ActionDispatch::IntegrationTest
     get admin_feedback_path
     assert_redirected_to root_path
 
-    delete session_path
-    post feedback_path, params: { message: "Guest idea", name: "Pat" }
-    assert_equal "Pat", Feedback.last.from_label
-
     sign_in(@admin)
     get admin_feedback_path
-    assert_select ".cr-fb-item", 2
+    assert_select ".cr-fb-item", 1
     assert_match(/Love the round robins!/, response.body)
   end
 
-  test "the public home page has no Beta tag but keeps the feedback popup" do
+  test "the public home page has no Beta tag; its feedback popup asks you to sign in" do
     get root_path
     assert_select "button.cr-beta-pill", count: 0
-    assert_select "#cr-beta-pop textarea[name=message]"
+    assert_select "#cr-beta-pop textarea[name=message]", count: 0
+    assert_select "#cr-beta-pop a[href=?]", login_path, text: "Sign in to send feedback"
+  end
+
+  test "signed-out visitors (spam bots) can't post feedback" do
+    post feedback_path, params: { message: "Buy cheap stuff", name: "RobertMah" }
+    assert_redirected_to login_path
+    assert_equal 0, Feedback.count
   end
 
   test "Send anonymously keeps no account or name" do
