@@ -297,6 +297,10 @@ standalone tennis ball"). Header and public home page. Supersedes the roll below
 position math). Now each pair is one quiet box with plain names and a thin divider; LEFT pair blue #D3E4F2 (darkened from #EEF4FA, Tara: "so the names pop"), RIGHT pair
 white, on every court (`.cr-fr-pair-side-0/1`). **Print = one page:** only title, date, place and the lineup print; sets
 side by side in three columns, each court boxed with a "Score ___ – ___" write-in line (block "FRIENDLY PRINTOUT").
+**PRINTOUT LAYOUT LOCKED (Tara, Nov 30 2026: "moving forward, please keep those margins the way they are"):** don't change
+the friendly printout's margins or layout: kind · organizer, title and date on the LEFT above the green line, "N courts
+needed" on the RIGHT of the same line, place under the line, then LINEUP and the three set columns (partners stacked one
+per line, equal court heights). Phone printing must match (#382).
 **LOGO update (Tara, Nov 29 2026, later):** tile = the site deep green `var(--cr-deep-green)` (same as the Team Standings bar); the ball ROLLS like a real ball: round yellow ball (`.cr-brand-ball-inner`, overflow hidden) with its seams (`ball-seams.svg`) sliding across it (`.cr-brand-ball-skin`, `cr-logo-roll` 2.4s) plus soft shading, and a lower, slower hop (`cr-logo-hop-soft` 1.8s). Seams are WHITE like a real ball (Tara, Nov 29). The public home page logo (`pages/courtreport.html.erb`, `.cr-logo-*`) matches: same tile, rolling white-seam ball, hop, text colours and dotted trail. Supersedes the tile colour and flat spin below. **LOGO (Tara's own file, Nov 29 2026):** header tile #7bad82, ball #e9f06a with tile-green seams (`app/assets/images/logo-ball.svg`),
 "YOUR" #496b87, "Court Report" Fraunces 700 #1e2a48, a dotted bounce trail + small ball after the wordmark (`.cr-brand-trail`,
 computers only; hidden ≤720px). The ball hops (`cr-logo-hop` on `.cr-brand-ball-inner`) and slowly turns (`cr-logo-spin` on its

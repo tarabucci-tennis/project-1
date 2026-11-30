@@ -7996,6 +7996,11 @@ html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; back
   html body .cr-fr-page .cr-rp-hero { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 12px;
     padding: 0 0 6px !important; margin: 0 !important; border: 0 !important; border-bottom: 2px solid #1B6B5A !important; border-radius: 0 !important; background: none !important; min-height: 0 !important; }
   html body .cr-fr-page .cr-rp-hero, html body .cr-fr-page .cr-rp-hero * { color: #1B2A4A !important; }
+  /* Title block always on the left, courts-needed on the right, on one line, even when printed from a phone
+     (the phone layout stacks the banner, which pushed the title to the right). */
+  html body .cr-fr-page .cr-rp-hero { flex-direction: row !important; flex-wrap: nowrap !important; }
+  html body .cr-fr-page .cr-rp-hero-main { flex: 1 1 auto; min-width: 0; text-align: left !important; align-self: flex-end; }
+  html body .cr-fr-page .cr-rp-hero-level { flex: 0 0 auto; margin: 0 !important; text-align: right !important; }
   html body .cr-fr-page .cr-rp-name { font-size: 18pt !important; margin: 2px 0 !important; }
   html body .cr-fr-page .cr-rp-eyebrow, html body .cr-fr-page .cr-rp-sub { font-size: 9pt !important; }
   html body .cr-fr-page .cr-rp-hero-level { background: none !important; border: 0 !important; padding: 0 !important; text-align: right; min-width: 0 !important; }
