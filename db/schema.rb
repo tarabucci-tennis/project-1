@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   create_table "availabilities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "match_id", null: false
@@ -127,6 +127,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_150000) do
     t.integer "user_id"
     t.index ["friendly_id"], name: "index_friendly_spots_on_friendly_id"
     t.index ["user_id"], name: "index_friendly_spots_on_user_id"
+  end
+
+  create_table "join_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "decided_at"
+    t.integer "decided_by_id"
+    t.string "status", default: "pending", null: false
+    t.integer "tennis_team_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["tennis_team_id"], name: "index_join_requests_on_tennis_team_id"
+    t.index ["user_id", "tennis_team_id"], name: "index_join_requests_on_user_id_and_tennis_team_id", unique: true
+    t.index ["user_id"], name: "index_join_requests_on_user_id"
   end
 
   create_table "lineup_slots", force: :cascade do |t|
@@ -406,6 +419,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_150000) do
   add_foreign_key "friendly_scores", "friendlies"
   add_foreign_key "friendly_spots", "friendlies"
   add_foreign_key "friendly_spots", "users"
+  add_foreign_key "join_requests", "tennis_teams"
+  add_foreign_key "join_requests", "users"
   add_foreign_key "lineup_slots", "lineups"
   add_foreign_key "lineup_slots", "users"
   add_foreign_key "lineups", "matches"

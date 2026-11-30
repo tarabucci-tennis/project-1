@@ -3,7 +3,8 @@
 <div class="cr-page" style="max-width: 600px; margin: 0 auto; padding: 32px 24px;">
   <h1 class="cr-page-title" style="margin-bottom: 8px;">Find a Team</h1>
   <p style="color: var(--cr-text-muted); font-size: 0.9rem; margin-bottom: 24px;">
-    Search by team name to find and join your team.
+    Search by team name, then ask to join. A captain of the team approves it.
+    (Got a join link from your captain? That one adds you right away.)
   </p>
 
   <%= form_with url: find_team_path, method: :get, local: true do |f| %>
@@ -19,11 +20,12 @@
       <% if @results.any? %>
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <% @results.each do |team| %>
-            <% joined = team.team_memberships.exists?(user: current_user) %>
+            <% joined = team.team_memberships.active.exists?(user: current_user) %>
+            <% asked = !joined && team.join_requests.pending.exists?(user: current_user) %>
             <div class="cr-match-card"
                  style="padding: 14px 18px;<%= ' cursor: pointer;' if joined %>"
                  <%= "onclick=\"location.href='#{team_path(team)}'\" role=\"link\" tabindex=\"0\"".html_safe if joined %>>
-              <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div class="cr-ft-row">
                 <div>
                   <div style="font-size: 0.6rem; font-weight: 700; color: var(--cr-gold); letter-spacing: 1px; text-transform: uppercase;">
                     <%= team.league_category == "Local" ? "DEL-TRI" : team.league_category %>
@@ -37,9 +39,12 @@
                 </div>
                 <% if joined %>
                   <span style="font-size: 0.8rem; color: var(--cr-green); font-weight: 600;">Joined</span>
+                <% elsif asked %>
+                  <span style="font-size: 0.8rem; font-weight: 600;">Requested</span>
                 <% else %>
-                  <%= button_to "Join", join_team_path(team.ensure_join_code!), method: :get,
-                      class: "cr-btn cr-btn-gold", style: "padding: 8px 20px; font-size: 0.8rem;" %>
+                  <%# Never hand out the team's join link here: that let anyone join any team (Nov 30 2026). %>
+                  <%= button_to "Ask to join", ask_to_join_team_path(team, q: @query), method: :post,
+                      class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.8rem; white-space: nowrap;" %>
                 <% end %>
               </div>
             </div>

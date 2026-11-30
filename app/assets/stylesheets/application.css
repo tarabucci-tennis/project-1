@@ -8081,3 +8081,30 @@ html body #players > .cr-fr-claim { margin: 0; padding: 12px 18px; border-bottom
 }
 .cr-sched-place-col { display: none; font-size: 0.85rem; }
 @media (min-width: 900px) { .cr-sched-place-col { display: block; } }
+
+/* ASK TO JOIN (Tara, Nov 30 2026): captains approve people who asked from Find a Team.
+   Balanced row on computers: name | asked | roster note | buttons; stacked on phones. */
+.cr-jr-card { background: #fff; border: 1px solid #cfd9e4; border-left: 4px solid var(--cr-deep-green); border-radius: 14px; margin: 0 0 16px; overflow: hidden; color: #1B2A4A; }
+.cr-jr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 18px 10px; border-bottom: 1px solid #dde3ea; }
+.cr-jr-title { margin: 0; font-size: 1.1rem; }
+.cr-jr-note { font-size: 0.82rem; }
+.cr-jr-list { list-style: none; margin: 0; padding: 0; }
+.cr-jr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name actions" "when actions" "match match"; gap: 4px 12px; padding: 12px 18px; border-top: 1px solid #e6ebf1; align-items: center; }
+.cr-jr-row:first-child { border-top: 0; }
+.cr-jr-name { grid-area: name; display: flex; flex-direction: column; min-width: 0; }
+.cr-jr-name span { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-jr-when { grid-area: when; font-size: 0.8rem; }
+.cr-jr-match { grid-area: match; font-size: 0.82rem; }
+.cr-jr-actions { grid-area: actions; display: flex; gap: 8px; }
+.cr-jr-actions form { margin: 0; }
+@media (min-width: 721px) {
+  .cr-jr-row { grid-template-columns: minmax(0, 1.2fr) 100px minmax(0, 1.3fr) 190px; grid-template-areas: "name when match actions"; column-gap: 18px; }
+  .cr-jr-actions { justify-content: flex-end; }
+}
+.cr-jr-banner { max-width: var(--cr-col); margin-left: auto !important; margin-right: auto !important; background: #fff; border: 1px solid #cfd9e4; border-left: 4px solid var(--cr-deep-green); border-radius: 12px; padding: 10px 16px; margin: 0 0 14px; color: #1B2A4A; font-size: 0.92rem; }
+.cr-jr-banner a { color: #1B2A4A; font-weight: 600; }
+/* Find a Team rows: team info left-aligned, the Joined / Requested / Ask to join cell a fixed width on the right. */
+html body .cr-ft-row { flex: 1 1 auto; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 120px; column-gap: 12px; align-items: center; text-align: left; }
+html body .cr-ft-row > div:first-child { min-width: 0; }
+html body .cr-ft-row > :last-child { justify-self: end; text-align: right; }
+html body .cr-ft-row form { margin: 0; }

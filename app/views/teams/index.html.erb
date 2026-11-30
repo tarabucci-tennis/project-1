@@ -2,6 +2,13 @@
 
 <div class="cr-home-page">
 
+  <% if @join_waiting.any? %>
+    <div class="cr-jr-banner">
+      <strong>Asking to join:</strong>
+      <% @join_waiting.each_with_index do |(team, reqs), i| %><%= ", " if i > 0 %><%= link_to "#{team.name} (#{reqs.size})", team_path(team, anchor: "join-requests") %><% end %>
+    </div>
+  <% end %>
+
   <div class="cr-page-header cr-page-header-row">
     <div>
       <h1 class="cr-page-title">My Teams</h1>

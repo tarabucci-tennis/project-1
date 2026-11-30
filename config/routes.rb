@@ -78,7 +78,11 @@ Rails.application.routes.draw do
   get "join/:code", to: "joins#show", as: :join_team
 
   # Find / create teams
-  get  "find-team", to: "teams#search", as: :find_team
+  get "find-team", to: "teams#search", as: :find_team
+  # "Ask to join" a team found in Find a Team; a captain approves (Tara, Nov 30 2026).
+  post  "teams/:id/ask-to-join", to: "join_requests#create", as: :ask_to_join_team
+  patch "join-requests/:id/approve", to: "join_requests#approve", as: :approve_join_request
+  patch "join-requests/:id/decline", to: "join_requests#decline", as: :decline_join_request
   get  "create-team", to: "teams#new", as: :new_team
   post "create-team", to: "teams#create", as: :create_team
 
