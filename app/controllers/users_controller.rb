@@ -32,6 +32,19 @@ class UsersController < ApplicationController
     end
   end
 
+  # POST /users/:id/reset_link — admin makes a password reset link to text to a
+  # locked-out player (the forgot-password page no longer shows one, Nov 30 2026).
+  def reset_link
+    user = User.find(params[:id])
+    if user.email.blank?
+      return redirect_to edit_user_path(user, return_to: params[:return_to]), alert: "Add an email for #{user.name} first."
+    end
+    token = user.generate_reset_token!
+    flash[:reset_link] = edit_password_reset_url(token: token, host: request.host,
+                                                 protocol: request.protocol.sub(%r{://\z}, ""))
+    redirect_to edit_user_path(user, return_to: params[:return_to])
+  end
+
   def destroy
     user = User.find(params[:id])
     user.destroy

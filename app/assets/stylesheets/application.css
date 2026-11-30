@@ -8108,3 +8108,9 @@ html body .cr-ft-row { flex: 1 1 auto; width: 100%; display: grid; grid-template
 html body .cr-ft-row > div:first-child { min-width: 0; }
 html body .cr-ft-row > :last-child { justify-self: end; text-align: right; }
 html body .cr-ft-row form { margin: 0; }
+
+/* Admin-made password reset link on Edit player (Nov 30 2026). */
+.cr-reset-admin { margin-top: 24px; padding-top: 16px; border-top: 1px solid #dde3ea; color: #1B2A4A; }
+.cr-reset-admin h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.cr-reset-admin p { font-size: 0.88rem; margin: 0 0 10px; }
+.cr-reset-admin-link { width: 100%; padding: 10px 12px; border: 1px solid #cfd9e4; border-radius: 8px; font-size: 0.85rem; color: #1B2A4A; background: #fff; }

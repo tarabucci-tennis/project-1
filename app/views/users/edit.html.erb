@@ -53,5 +53,18 @@
         <%= link_to "Cancel", params[:return_to] == "members" ? admin_members_path : users_path, class: "cr-btn cr-btn-secondary" %>
       </div>
     <% end %>
+
+    <%# Password reset link for a locked-out player (admin only; the page is admin-only). %>
+    <div class="cr-reset-admin">
+      <h2>Password reset link</h2>
+      <% if flash[:reset_link].present? %>
+        <p>Text this to <strong><%= @user.name %></strong>. It works once and expires in 2 hours. Don't post it anywhere public.</p>
+        <input type="text" readonly value="<%= flash[:reset_link] %>" onclick="this.select()" class="cr-reset-admin-link">
+      <% else %>
+        <p>Locked out? Make a link and text it to them. Only send it to the real person.</p>
+        <%= button_to "Make reset link", reset_link_user_path(@user, return_to: params[:return_to]), method: :post, class: "cr-btn cr-btn-secondary",
+              form: { data: { turbo_confirm: "Make a password reset link for #{@user.name}?" } } %>
+      <% end %>
+    </div>
   </div>
 </div>

@@ -336,6 +336,11 @@ matches ONE never-signed-in roster spot on that team merges them (`JoinRequest#r
 join links still add you instantly. (3) **Sign-up no longer claims a roster spot by name** (#324's `claimable_roster_entry`
 removed: typing "Helen Lee" took over Helen's teams). Still open: honeypot on feedback, admin approval of cold sign-ups,
 Turnstile; and any join code a stranger already saw via Find a Team still works (captains can't reset it yet).
+**PASSWORD RESET HOLE CLOSED (found Nov 30 2026):** /forgot-password used to SHOW the reset link on the page to whoever
+typed an email ("so nobody gets locked out" while email isn't set up), so anyone could reset ANY account, including the
+admin's, and sign in as them (reproduced in a test). Now it only emails (SMTP still not configured, so nothing arrives) and
+gives the same answer for every email; 5 requests/hour per address. A locked-out player asks the admin, who opens Site
+members → Edit → **Make reset link** (`users#reset_link`) and texts it. Never show a reset link to the requester again.
 **Stale form = friendly message (Tara, Nov 24 2026):** adding a name to a round robin showed the bare "422 Unprocessable Entity"
 page: the form's hidden security code had gone stale (adding players works; reproduced every path). `ApplicationController`
 now rescues `InvalidAuthenticityToken` and sends you back to the page with "That page had been open a while… Please try again."
