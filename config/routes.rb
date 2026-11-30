@@ -18,6 +18,7 @@ Rails.application.routes.draw do
 
   # Admin: user management
   resources :users, only: [ :index, :new, :create, :edit, :update, :destroy ]
+  post "users/:id/reset-link", to: "users#reset_link", as: :reset_link_user
 
   # Admin: TennisLink fetch POC (Session 15)
   get "admin/members", to: "admin#members", as: :admin_members

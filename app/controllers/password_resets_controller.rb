@@ -1,43 +1,31 @@
 class PasswordResetsController < ApplicationController
+  rate_limit to: 5, within: 1.hour, only: :create,
+             with: -> { redirect_to forgot_password_path, alert: "Too many reset requests. Please try again in an hour." }
   # GET /forgot-password — show the form
   def new
   end
 
-  # POST /forgot-password — generate a reset link. SMTP is not yet
-  # configured on the droplet, so emails would never arrive. For this
-  # beta we show the reset link directly on the login page to every
-  # user who requests one, regardless of admin status, so nobody gets
-  # locked out. We also still try to email — once SMTP_USERNAME /
-  # SMTP_PASSWORD are set on the server, the email path will start
-  # working in parallel.
+  # POST /forgot-password — email a reset link. The link is NEVER shown on the page
+  # (Tara, Nov 30 2026): it used to be, so anyone who typed someone else's email —
+  # including the admin's — could reset that password and sign in as them.
+  # Until email sending is set up on the server, a locked-out player asks the
+  # site admin, who makes a link on the player's edit page (Site members → Edit).
   def create
     user = User.find_by(email: params[:email].to_s.downcase.strip)
 
     if user&.email.present?
       token = user.generate_reset_token!
-
-      # Try to email. If SMTP isn't configured, the job will quietly
-      # fail in the background — we don't want to block the request.
       begin
         PasswordResetMailer.reset_email(user, token).deliver_later
       rescue => e
         Rails.logger.warn "[password_reset] deliver_later failed: #{e.message}"
       end
-
-      reset_url = edit_password_reset_url(
-        token:    token,
-        host:     request.host,
-        protocol: request.protocol.sub(/:\/\/$/, "")
-      )
-      flash[:admin_reset_url] = reset_url
-      redirect_to login_path,
-                  notice: "Here's your reset link — tap the gold button below to set a new password."
-      return
     end
 
-    # Email not found (and don't reveal whether it exists)
+    # Same answer whether or not the email exists, so it reveals nothing.
     redirect_to login_path,
-                notice: "If that email is registered, you'll see a reset link below."
+                notice: "If that email has an account, we've sent it a reset link. No email after a few minutes? " \
+                        "Ask the Court Report admin to send you one."
   end
 
   # GET /reset-password/:token — show reset form
