@@ -15,8 +15,19 @@
 # `plan` describes the changes without saving (for the preview); `apply!`
 # saves them in one transaction. Both are safe to run again.
 class UstaTeamSummaryImport
-  Plan = Struct.new(:our_row, :rivals, :matches_new, :matches_updated,
-                    :players_new, :ratings_changed, :warnings, keyword_init: true)
+  Plan = Struct.new(:our_row, :rivals, :matches_new, :matches_updated, :matches_unchanged,
+                    :calendar_merges, :players_new, :ratings_changed, :warnings, keyword_init: true) do
+    # For the "X new, Y updated, Z already up to date" line.
+    def counts
+      { "new" => matches_new.size, "updated" => matches_updated.size, "same" => matches_unchanged.size,
+        "calendar" => calendar_merges.size }
+    end
+  end
+
+  def self.counts_text(counts)
+    c = counts.to_h.transform_keys(&:to_s)
+    "#{c['new'].to_i} new, #{c['updated'].to_i} updated, #{c['same'].to_i} already up to date"
+  end
 
   def initialize(team, parsed)
     @team = team
@@ -33,12 +44,19 @@ class UstaTeamSummaryImport
 
     new_m = []
     upd_m = []
+    same_m = []
+    merges = []
     @parsed.matches.each do |m|
       existing = find_match(m)
       if existing.nil?
         new_m << m
+        if (event = find_calendar_entry(m))
+          merges << event
+        end
       elsif m.played? && (existing.score_summary != score_for(m) || existing.usta_status != m.status)
         upd_m << m
+      else
+        same_m << m
       end
     end
 
@@ -53,7 +71,8 @@ class UstaTeamSummaryImport
     end
 
     Plan.new(our_row: our, rivals: @parsed.standings - [ our ].compact,
-             matches_new: new_m, matches_updated: upd_m,
+             matches_new: new_m, matches_updated: upd_m, matches_unchanged: same_m,
+             calendar_merges: merges,
              players_new: new_p, ratings_changed: rating_changes, warnings: warnings)
   end
 
@@ -62,6 +81,7 @@ class UstaTeamSummaryImport
       save_standings
       save_matches
       save_roster
+      @team.update!(usta_summary_uploaded_at: Time.current) if @team.usta_refresh_loop? && @parsed.summary_file?
     end
   end
 
@@ -90,7 +110,7 @@ class UstaTeamSummaryImport
 
   def save_matches
     @parsed.matches.each do |m|
-      match = find_match(m) ||
+      match = find_match(m) || match_from_calendar_entry(m) ||
               @team.matches.new(match_date: Time.zone.local(m.date.year, m.date.month, m.date.day, 12, 0),
                                 opponent: m.opponent,
                                 home_away: (m.home.nil? ? nil : (m.home ? "home" : "away")))
@@ -124,6 +144,32 @@ class UstaTeamSummaryImport
     same_day = @team.matches.select { |x| x.match_date.to_date == m.date && x.playoff_level.blank? }
     same_day.detect { |x| normalize(x.opponent) == normalize(m.opponent) } ||
       (same_day.one? ? same_day.first : nil)
+  end
+
+  # A captain may have typed the schedule into the calendar ("Kiss My Ace
+  # Winter vs Ball Busters (Away)"). A calendar entry can't hold a score, so
+  # the file's match takes its place, keeping its time and place, instead of
+  # showing the date twice. Refresh-loop teams only for now.
+  def find_calendar_entry(m)
+    return nil unless @team.usta_refresh_loop?
+
+    same_day = @team.team_events.select { |e| e.event_date == m.date && e.match_like? }
+    same_day.detect { |e| normalize(e.opponent) == normalize(m.opponent) } ||
+      (same_day.one? && same_day.first.opponent.blank? ? same_day.first : nil)
+  end
+
+  def match_from_calendar_entry(m)
+    event = find_calendar_entry(m)
+    return nil unless event
+
+    side = m.home.nil? ? event.side&.downcase : (m.home ? "home" : "away")
+    match = @team.matches.new(
+      match_date: TeamEventsController.match_time_for(event.event_date, event.start_time),
+      match_time: event.start_time, location: event.location, notes: event.notes,
+      opponent: m.opponent, home_away: side
+    )
+    @team.team_events.destroy(event)
+    match
   end
 
   def find_user(name)

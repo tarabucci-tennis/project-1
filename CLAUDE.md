@@ -35,6 +35,8 @@ Waiting on Tara (things only she can do):
 - [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
 - [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
 - [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
+- [ ] **Kiss My Ace Winter Team Summary**: on the team page tap "Upload latest Team Summary", pick the TennisLink file,
+      Save, then report what the green box says. Check: Schedule shows each date once, scores right. Then the other winter teams.
 
 Claude features — using: Claude Code on the web, PR watching, DigitalOcean connector (read-only checks: droplet on,
 backups). Recommended next: daily scheduled site check. Optional: Claude desktop app + Claude in Chrome on her computer
@@ -43,6 +45,20 @@ so Claude can run the droplet Console checks for her instead of copy-paste. Not 
 Done (keep the last few for context):
 - [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
       CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
+
+## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
+
+Team page Schedule header (`.cr-usta-refresh`): "Upload latest Team Summary" (a label around a hidden file box; picking
+the file opens the usual preview, nothing saves until Save; captains/co-captains/admins/team creator only) + "Last Team
+Summary upload <time>" (`tennis_teams.usta_summary_uploaded_at`, set only by a Team Summary save, for everyone to see).
+After Save: green box "X new, Y updated, Z already up to date" (`UstaTeamSummaryImport::Plan#counts`, passed in
+`flash[:usta_import]`), the played matches still without a score, and how many have a team score but no line scores.
+**The Team Summary has NO line scores** — only each match's Scorecard file has them. Fixed: a calendar entry ("Kiss My
+Ace Winter vs Ball Busters (Away)") on a date the file covers became a SECOND copy of that match; now the file's match
+takes its place (time, place, home/away kept) and the entry is removed. Gate: `TennisTeam::USTA_REFRESH_TEAMS`
+(`usta_refresh_loop?`); add a team's name there to switch it on. Matching/scoring logic unchanged. Known limit: a match
+TennisLink moved to a new date is added as a new match (old date stays; captain deletes it). Tests:
+`test/integration/usta_refresh_loop_test.rb`.
 
 ## Critical Dates
 

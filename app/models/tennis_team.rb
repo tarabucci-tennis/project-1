@@ -121,6 +121,23 @@ class TennisTeam < ApplicationRecord
     matches.any? { |m| m.result.present? || m.over? }
   end
 
+  # The USTA refresh loop (Tara, Dec 1 2026): "Last Team Summary upload" +
+  # "Upload latest Team Summary" on the team page, an "X new, Y updated,
+  # Z already up to date" summary after each upload, and calendar entries the
+  # file covers turned into its matches. One team first; add the other winter
+  # teams here once Tara has checked this one on the live site.
+  USTA_REFRESH_TEAMS = %w[kissmyacewinter].freeze
+
+  def usta_refresh_loop?
+    league_group == "USTA" && USTA_REFRESH_TEAMS.include?(UstaTeamSummaryParser.name_key(name))
+  end
+
+  # Who may upload the team-wide Team Summary / Match Summary.
+  def can_upload_usta_summary?(user)
+    return false unless user
+    can_enter_results?(user) || user_id == user.id
+  end
+
   # The My Teams section a team belongs under. Unlike league_label, this
   # folds every USTA league_name ("USTA Adult Tri-Level" etc.) into "USTA".
   def league_group
