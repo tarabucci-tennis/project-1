@@ -239,6 +239,23 @@
               <% end %>
             </div>
           <% end %>
+          <% if @team.usta_refresh_loop? %>
+            <%# USTA refresh loop (Tara, Dec 1 2026): pick the Team Summary file and
+                the preview opens straight away; nothing saves until "Save". %>
+            <div class="cr-sync cr-usta-refresh">
+              <% if @team.can_upload_usta_summary?(current_user) %>
+                <%= form_with url: usta_upload_team_path(@team), method: :post, multipart: true, data: { turbo: false }, class: "cr-usta-refresh-form" do %>
+                  <label class="cr-btn cr-btn-outline cr-sync-btn cr-usta-refresh-btn">
+                    <%= icon(:refresh, size: 15) %> Upload latest Team Summary
+                    <input type="file" name="file" accept=".xls,.xlsx,.html,.htm,text/html" class="cr-usta-refresh-file"
+                           onchange="if (this.files.length) this.form.submit();">
+                  </label>
+                <% end %>
+              <% end %>
+              <span class="cr-sync-note">Last Team Summary upload
+                <%= @team.usta_summary_uploaded_at ? @team.usta_summary_uploaded_at.in_time_zone("Eastern Time (US & Canada)").strftime("%b %-d, %-l:%M %p") : "none yet" %></span>
+            </div>
+          <% end %>
           <% if @is_captain %>
             <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.85rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
               + Add Match
@@ -254,7 +271,34 @@
       <% awaiting = @past_matches.reject(&:played?).reject(&:playoff?) %>
       <% auto_synced = @team.tenniscores_url.present? %>
       <% usta_team = @team.league_group == "USTA" %>
-      <% if awaiting.any? %>
+      <% usta_counts = (flash[:usta_import] if @team.usta_refresh_loop?) %>
+      <% if usta_counts %>
+        <%# Right after a Team Summary upload: what changed, and what's still missing. %>
+        <% no_lines = results.select { |m| m.match_lines.none? { |l| l.result.present? } } %>
+        <div class="cr-awaiting-alert cr-usta-refresh-result" role="status">
+          <span class="cr-awaiting-alert-icon"><%= icon(:check, size: 18) %></span>
+          <div class="cr-awaiting-alert-text">
+            <strong>Team Summary saved: <%= UstaTeamSummaryImport.counts_text(usta_counts) %>.</strong>
+            <% if usta_counts["calendar"].to_i.positive? %>
+              <%= pluralize(usta_counts["calendar"].to_i, "calendar entry", plural: "calendar entries") %> became <%= usta_counts["calendar"].to_i == 1 ? "its match" : "their matches" %>, so nothing shows twice.
+            <% end %>
+            <% if awaiting.any? %>
+              Played, but no score on TennisLink yet:
+              <ul class="cr-usta-refresh-missing">
+                <% awaiting.sort_by(&:match_date).each do |m| %>
+                  <li><%= m.match_date.strftime("%a %b %-d") %> · vs <%= m.opponent %></li>
+                <% end %>
+              </ul>
+            <% else %>
+              Every match played so far has its team score.
+            <% end %>
+            <% if no_lines.any? %>
+              <span class="cr-usta-refresh-lines"><%= pluralize(no_lines.size, "match") %> <%= no_lines.size == 1 ? "has" : "have" %> the team score but no line scores. The Team Summary doesn't include them: upload each match's Scorecard file.</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      <% if awaiting.any? && !usta_counts %>
         <div class="cr-awaiting-alert" role="status">
           <span class="cr-awaiting-alert-icon"><%= icon(:alert, size: 18) %></span>
           <div class="cr-awaiting-alert-text">
