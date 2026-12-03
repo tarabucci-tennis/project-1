@@ -9,10 +9,14 @@
     <ul class="cr-fb-list">
       <% @feedbacks.each do |fb| %>
         <li class="cr-rp-card cr-fb-item">
-          <div class="cr-fb-meta">
-            <strong><%= fb.from_label %></strong>
-            · <%= fb.created_at.in_time_zone("America/New_York").strftime("%b %-d, %Y · %-l:%M %p") %>
-            <% if fb.page.present? %> · on <code><%= fb.page %></code><% end %>
+          <div class="cr-fb-head">
+            <div class="cr-fb-meta">
+              <strong><%= fb.from_label %></strong>
+              · <span class="cr-fb-when"><%= fb.created_at.in_time_zone("America/New_York").strftime("%b %-d, %Y · %-l:%M %p") %></span>
+              <% if fb.page.present? %> · on <code><%= fb.page %></code><% end %>
+            </div>
+            <%= button_to "Delete", admin_feedback_item_path(fb), method: :delete, class: "cr-chip-btn cr-fb-delete",
+                  form: { class: "cr-fb-delete-form", data: { turbo_confirm: "Delete this message? This can't be undone." } } %>
           </div>
           <div class="cr-fb-message"><%= simple_format(fb.message) %></div>
         </li>

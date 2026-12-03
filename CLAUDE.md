@@ -27,6 +27,8 @@ the open items, one line each). When she says she did one, CHECK it yourself (li
 before ticking it here; never tick on her word alone if it can be checked. Keep this list current in the same PR as the work.
 
 Waiting on Tara (things only she can do):
+- [ ] **Delete the 2 RobertMah spam messages**: /admin/feedback → **Delete** on each (button added Dec 3 2026, admins only,
+      asks to confirm, can't be undone). Don't reply: it's a bot ("what's your price" in Danish/Afrikaans), and no reply route exists.
 - [ ] **Cloudflare CAPTCHA keys** → droplet Console: `echo 'SITE' > /root/secrets/turnstile_site_key`, same for
       `turnstile_secret_key`, then `SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh`. Check: `curl -s https://yourcourtreport.com/signup | grep cf-turnstile`.
 - [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.

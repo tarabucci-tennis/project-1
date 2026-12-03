@@ -66,4 +66,18 @@ class BetaFeedbackTest < ActionDispatch::IntegrationTest
     get teams_path
     assert_select "#cr-beta-pop input[type=checkbox][name=anonymous]"
   end
+
+  test "an admin can delete a message; nobody else can" do
+    fb = Feedback.create!(name: "RobertMah", message: "Hallo, ek wou jou prys ken.")
+    sign_in(@me)
+    delete admin_feedback_item_path(fb)
+    assert Feedback.exists?(fb.id)
+
+    sign_in(@admin)
+    get admin_feedback_path
+    assert_select "form[action=?] button", admin_feedback_item_path(fb), text: "Delete"
+    delete admin_feedback_item_path(fb)
+    assert_redirected_to admin_feedback_path
+    assert_not Feedback.exists?(fb.id)
+  end
 end

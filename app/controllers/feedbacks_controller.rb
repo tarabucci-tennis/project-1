@@ -7,7 +7,7 @@ class FeedbacksController < ApplicationController
 
   before_action :require_sign_in, only: :create
 
-  before_action :require_admin, only: :index
+  before_action :require_admin, only: %i[index destroy]
 
   # POST /feedback
   def create
@@ -26,6 +26,12 @@ class FeedbacksController < ApplicationController
   # GET /admin/feedback
   def index
     @feedbacks = Feedback.includes(:user).order(created_at: :desc).limit(500)
+  end
+
+  # DELETE /admin/feedback/:id — an admin removes a message (spam, Tara Dec 3 2026).
+  def destroy
+    Feedback.find_by(id: params[:id])&.destroy
+    redirect_to admin_feedback_path, notice: "Message deleted."
   end
 
   # PATCH /beta/welcomed: "Got it" on the one-time welcome card.
