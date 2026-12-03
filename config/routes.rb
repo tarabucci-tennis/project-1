@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   # Beta feedback (Tara, Nov 24 2026).
   post  "feedback", to: "feedbacks#create", as: :feedback
   get   "admin/feedback", to: "feedbacks#index", as: :admin_feedback
+  delete "admin/feedback/:id", to: "feedbacks#destroy", as: :admin_feedback_item
   patch "beta/welcomed", to: "feedbacks#welcomed", as: :beta_welcomed
   get "admin/duplicates", to: "admin#duplicates", as: :admin_duplicates
   post "admin/merge", to: "admin#merge", as: :admin_merge

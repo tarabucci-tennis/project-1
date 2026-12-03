@@ -66,3 +66,10 @@ button.cr-beta-pill:focus-visible { outline: 2px solid #3F6C8A; outline-offset: 
 .cr-beta-form textarea { min-height: 52px; transition: min-height .15s ease; }
 .cr-beta-form textarea:focus, .cr-beta-form textarea:not(:placeholder-shown) { min-height: 120px; }
 .cr-beta-form .cr-btn { padding: 8px 14px; font-size: .82rem; }
+
+/* Admin feedback: Delete sits at the top right of each message (Tara, Dec 3 2026). */
+.cr-fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cr-fb-head .cr-fb-meta { min-width: 0; }
+.cr-fb-delete-form { margin: 0; flex-shrink: 0; }
+.cr-fb-delete { padding: 6px 12px; cursor: pointer; }
+.cr-fb-when { white-space: nowrap; }
