@@ -37,6 +37,9 @@ Waiting on Tara (things only she can do):
 - [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
 - [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
 - [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
+- [ ] **Privacy Policy + Terms of Use (PR "Add Privacy Policy and Terms of Use pages")**: read /privacy and /terms and
+      confirm the facts flagged in the PR (who runs the site, 18+, Pennsylvania law, $50 limit, 30-day deletion, deleted
+      players' scores stay with name removed). It's a starting template, NOT legal advice: have the trademark lawyer glance at it.
 - [ ] **Kiss My Ace Winter Team Summary**: on the team page tap "Upload latest Team Summary", pick the TennisLink file,
       Save, then report what the green box says. Check: Schedule shows each date once, scores right. Then the other winter teams.
 
@@ -47,6 +50,16 @@ so Claude can run the droplet Console checks for her instead of copy-paste. Not 
 Done (keep the last few for context):
 - [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
       CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
+
+## PRIVACY POLICY + TERMS OF USE (Dec 4 2026)
+
+Public pages `/privacy` and `/terms` (`pages#privacy` / `pages#terms`, `app/views/pages/*.html.erb`, CSS block "LEGAL
+PAGES" at the end of application.css). Linked from every footer: signed-in footer, a signed-out footer (now shown on every
+main-layout page except sign-in, which has its own), the sign-in page footer, the public home page footer, and a "By
+signing up you agree…" line under Sign Up. The text states facts about the code: **if you add an outside service (anything
+that receives visitor data), a new kind of personal data, or change who can see what, update the pages and
+`PagesController::LEGAL_UPDATED_ON` in the same PR.** Today's providers: DigitalOcean (hosting, backups), Google (Analytics,
+Fonts, Gmail SMTP), Cloudflare (Turnstile). Draft template, not legal advice; Tara has not yet confirmed the flagged facts.
 
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 

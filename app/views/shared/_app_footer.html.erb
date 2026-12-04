@@ -1,11 +1,20 @@
-<%# Simple footer at the bottom of every signed-in page. %>
+<%# Simple footer at the bottom of every page that uses the main layout
+    (signed-in pages, plus sign-up / forgot password / Privacy / Terms when
+    signed out). The sign-in page and the public home page have their own
+    footers, which carry the same Privacy and Terms links. %>
 <footer class="cr-app-footer">
   <div class="cr-app-footer-inner">
     <span class="cr-app-footer-brand">Your Court Report <span class="cr-app-footer-year">© <%= Date.current.year %></span></span>
     <nav class="cr-app-footer-links" aria-label="Footer">
-      <%= link_to "My Teams", teams_path %>
-      <%= link_to "Players & Teams", lookup_path %>
-      <%= link_to "Settings", settings_path %>
+      <% if current_user %>
+        <%= link_to "My Teams", teams_path %>
+        <%= link_to "Players & Teams", lookup_path %>
+        <%= link_to "Settings", settings_path %>
+      <% else %>
+        <%= link_to "Sign In", login_path %>
+      <% end %>
+      <%= link_to "Privacy", privacy_path %>
+      <%= link_to "Terms", terms_path %>
     </nav>
   </div>
 </footer>
