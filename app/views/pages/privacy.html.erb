@@ -1,0 +1,120 @@
+<% content_for :title, "Privacy Policy · Your Court Report" %>
+
+<%# Plain-English privacy policy. Facts here must match the code: if you add a
+    new outside service, a new kind of data, or change who can see what,
+    update this page and @updated_on (PagesController::LEGAL_UPDATED_ON). %>
+<article class="cr-legal">
+  <header class="cr-legal-head">
+    <h1 class="cr-legal-title">Privacy Policy</h1>
+    <p class="cr-legal-meta">Last updated <%= @updated_on.strftime("%B %-d, %Y") %> · <%= link_to "Terms of Use", terms_path %></p>
+  </header>
+
+  <section class="cr-legal-summary" aria-label="Summary">
+    <h2>The short version</h2>
+    <ul>
+      <li>We keep what you and your teams put in: names, contact details, teams, ratings, schedules, availability and scores.</li>
+      <li>Teammates and other members can see your name, teams, ratings and results. Your email, phone number and private links are not shown on your profile.</li>
+      <li>We don't sell your information and there are no ads.</li>
+      <li>Email <a href="mailto:tara@yourcourtreport.com">tara@yourcourtreport.com</a> to see, fix or delete your information.</li>
+    </ul>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>1. Who we are</h2>
+    <p>Your Court Report (yourcourtreport.com) puts a tennis player's teams, schedules, lineups and results from different leagues in one place. It is in an early test period ("beta"). In this policy, "we" and "us" mean Your Court Report, and "you" means anyone who uses the site.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>2. What we collect</h2>
+    <h3>Your account</h3>
+    <p>Your name, email address and password. Passwords are stored scrambled (hashed), so nobody, including us, can read them. If you add them, we also keep your city and phone number.</p>
+
+    <h3>Your tennis</h3>
+    <p>The teams you're on and your role (player, captain, co-captain), your USTA (NTRP) rating and any league ratings, match schedules, lineups, your availability answers, scores and line results, and the friendlies and round robins you organize or join.</p>
+
+    <h3>Information from leagues and captains</h3>
+    <p>Some information comes from league websites and files rather than from you: rosters, schedules, results and standings that leagues publish (for example USTA, Del-Tri, Bux-Mont and Inter-Club), and USTA TennisLink files a captain uploads. This means your name and results can appear on Your Court Report because a captain added you to a roster or your league publishes them, even if you haven't signed up yourself.</p>
+
+    <h3>Links you choose to give us</h3>
+    <p>On the Settings page you can add your Google Calendar's secret iCal link and your league player-page link. Only you can see these. We use the calendar link to show your calendar to you, and nobody else.</p>
+
+    <h3>Messages and entries</h3>
+    <p>Feedback you send (with your name, or anonymously if you tick that box), and the name you type when you enter friendly scores without signing in.</p>
+
+    <h3>How the site is used</h3>
+    <p>When you sign in and which days you visit. Google Analytics counts page visits for us; we remove names and IDs from page addresses before they reach Google. Like most websites, our server also keeps basic logs (such as IP address and browser type) for security and fixing problems.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>3. How we use it</h2>
+    <ul>
+      <li>To run the site: show your schedules, teams, lineups, standings, results and stats.</li>
+      <li>To send you emails the site needs to send, such as a posted lineup or a password reset link.</li>
+      <li>To keep the site safe: blocking spam, limiting repeated attempts, and the "I'm not a robot" check on sign-up.</li>
+      <li>To see which pages are used so we can improve them.</li>
+    </ul>
+    <p>We do not sell your information, show ads, or share it with anyone for their marketing.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>4. Who can see what</h2>
+    <ul>
+      <li><strong>Your teammates</strong> see the team's roster, schedule, lineups, availability and scores. A team's captain contact details (phone and email, if added) are shown to that team's members.</li>
+      <li><strong>Signed-in members</strong> can open your player profile: your name, city (if you added it), teams, ratings, results and match history. Members can also find you in Players &amp; Teams search.</li>
+      <li><strong>Anyone with a friendly or round robin link</strong> can see the names signed up for it and its scores.</li>
+      <li><strong>The site administrator</strong> can see account information when needed to run the site, help you or fix a problem.</li>
+      <li><strong>Only you</strong> see your email address, phone number and Settings links on your own account (except captain contact details, above).</li>
+    </ul>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>5. Companies that help run the site</h2>
+    <p>We use a small number of service providers. They handle information only to provide their service to us.</p>
+    <ul>
+      <li><strong>DigitalOcean</strong> hosts the site and its database, and keeps daily backups, on servers in the United States.</li>
+      <li><strong>Google</strong> provides Google Analytics (page visit counts), the fonts the site uses, and the email account that sends site emails.</li>
+      <li><strong>Cloudflare</strong> provides the "I'm not a robot" check on the sign-up and forgot-password pages.</li>
+    </ul>
+    <p>We may also share information if the law requires it, or to protect the safety of our members or the site.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>6. Cookies</h2>
+    <p>We use a cookie to keep you signed in, one that protects forms from misuse, and one that remembers the name you typed for friendly scores. Google Analytics and Cloudflare set their own cookies. We don't use advertising cookies. You can block cookies in your browser, but you won't be able to sign in.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>7. How long we keep it</h2>
+    <p>We keep your information while your account is active so your teams' history stays complete. If you ask us to delete your account, we delete your account and contact details within 30 days. Results that belong to a team's record (for example, a line score) may stay, with your name removed, so the team's record stays correct. Backups are kept for 7 days, so deleted information is fully gone after that.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>8. Your choices</h2>
+    <ul>
+      <li>See, correct or delete your information: email <a href="mailto:tara@yourcourtreport.com">tara@yourcourtreport.com</a>. We'll answer within 30 days.</li>
+      <li>Change your city and private links yourself on your profile and Settings page.</li>
+      <li>If your name was added by a captain or a league and you'd rather not appear here, email us and we'll remove or hide it.</li>
+      <li>To stop Google Analytics in your browser, use Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>.</li>
+    </ul>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>9. Age</h2>
+    <p>Your Court Report is for adult players aged 18 and over. We don't knowingly collect information from children. If you believe a child's information is on the site, email us and we'll delete it.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>10. Security</h2>
+    <p>The site uses an encrypted connection (HTTPS), stores passwords scrambled, limits repeated sign-up and password-reset attempts, and is backed up daily. No website can promise perfect security, so please use a password you don't use anywhere else.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>11. Changes to this policy</h2>
+    <p>If we change this policy, we'll update the date at the top. If a change is significant, we'll let members know on the site before it takes effect.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>12. Contact</h2>
+    <p>Questions or requests: <a href="mailto:tara@yourcourtreport.com">tara@yourcourtreport.com</a>.</p>
+  </section>
+</article>

@@ -45,6 +45,7 @@
       </div>
       <%= render "shared/turnstile" %>
       <%= f.submit "Sign Up →", class: "cr-auth-submit" %>
+      <p class="cr-auth-legal">By signing up you agree to the <%= link_to "Terms of Use", terms_path %> and <%= link_to "Privacy Policy", privacy_path %>.</p>
     <% end %>
 
     <p class="cr-auth-switch">
