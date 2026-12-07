@@ -7,10 +7,10 @@ class FriendliesController < ApplicationController
   GUEST_COOKIE = :friendly_guest_keys
 
   before_action :require_login, only: [ :index, :new, :create, :edit, :update, :destroy, :archive, :archive_all,
-                                        :add_player, :toggle_spot, :generate, :swap, :set_done,
+                                        :add_player, :toggle_spot, :set_level, :generate, :swap, :set_done,
                                         :remove_score, :lock_scores ]
   before_action :load_friendly, except: [ :index, :new, :create, :archive_all ]
-  before_action :require_organizer, only: [ :edit, :update, :destroy, :archive, :add_player, :toggle_spot,
+  before_action :require_organizer, only: [ :edit, :update, :destroy, :archive, :add_player, :toggle_spot, :set_level,
                                             :generate, :swap, :set_done, :remove_score, :lock_scores ]
 
   # GET /friendlies — every friendly I organized or joined, newest first.
@@ -124,6 +124,16 @@ class FriendliesController < ApplicationController
     redirect_to friendly_path(@friendly, anchor: "lineup")
   end
 
+  # PATCH /f/:token/spots/:spot_id/level — organizer sets a player's level
+  # (blank = use the USTA rating on their account, if they have one).
+  def set_level
+    spot = @friendly.spots.find_by(id: params[:spot_id])
+    value = Float(params[:level], exception: false)
+    value = nil unless Friendly::LEVEL_CHOICES.include?(value)
+    spot&.update!(level: value)
+    redirect_to friendly_path(@friendly, anchor: "players")
+  end
+
   # POST /f/:token/lineup — (re)generate every set not marked played.
   def generate
     unless @friendly.can_generate?
@@ -218,7 +228,8 @@ class FriendliesController < ApplicationController
   end
 
   def friendly_params
-    params.require(:friendly).permit(:kind, :format, :title, :starts_at, :start_date, :start_time, :duration, :end_time, :location, :sets_count, :notes)
+    params.require(:friendly).permit(:kind, :format, :title, :starts_at, :start_date, :start_time, :duration, :end_time, :location, :sets_count, :notes,
+                                     :max_courts, :level_mode)
   end
 
   def organizer?
@@ -233,6 +244,7 @@ class FriendliesController < ApplicationController
     @friendly.reload
     place = @friendly.waitlist.index(spot)
     return "You're in! ✓" unless place
+    return "You're on the waitlist (##{place + 1}). All #{@friendly.max_courts} courts are full, so you'll get in if someone drops out." if @friendly.courts_full?
     more = @friendly.players_for_next_court
     "You're on the waitlist (##{place + 1}). #{more} more #{more == 1 ? 'person makes' : 'people make'} #{@friendly.courts_needed.zero? ? 'the first' : 'another'} court."
   end

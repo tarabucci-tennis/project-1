@@ -43,7 +43,7 @@
       <% if @my_spot %>
         <div class="cr-fr-status">
           <% wait_place = waitlist.index(@my_spot) %>
-          <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
+          <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place && @friendly.courts_full? then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. All #{@friendly.max_courts} courts are full; you're in if someone drops out." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
           <%= button_to "Can't make it anymore", claim_friendly_path(@friendly), method: :delete,
                 params: { spot_id: @my_spot.id }, class: "cr-chip-btn",
                 form: { style: "display:inline;", data: { turbo_confirm: "Take your name off this #{@friendly.kind_label.downcase}?" } } %>
@@ -59,18 +59,29 @@
     </div>
     <div class="cr-rp-card-head">
       <h2 class="cr-rp-card-title">Who's playing (<%= n_players %>)</h2>
-      <span class="cr-rp-card-note"><%= @friendly.singles? ? "Singles · every 2 names = 1 court" : "Every 4 names = 1 court" %></span>
+      <span class="cr-rp-card-note"><%= @friendly.singles? ? "Singles · every 2 names = 1 court" : "Every 4 names = 1 court" %><%= " · #{pluralize(@friendly.max_courts, 'court')} booked" if @friendly.max_courts %></span>
     </div>
     <p class="cr-fr-courts-summary">
       <% if courts.zero? %>
         <strong><%= @friendly.players_for_next_court %> more <%= "player".pluralize(@friendly.players_for_next_court) %></strong> needed for the first court.
       <% else %>
         <strong><%= n_players %> players = <%= courts %> <%= "court".pluralize(courts) %></strong>
-        <% if waitlist.any? %>
+        <% if waitlist.any? && @friendly.courts_full? %>
+          · all <%= @friendly.max_courts %> courts full · <%= waitlist.size %> on the waitlist
+        <% elsif waitlist.any? %>
           · <%= waitlist.size %> on the waitlist · <%= @friendly.players_for_next_court %> more makes court <%= courts + 1 %>
         <% end %>
       <% end %>
     </p>
+    <% if @friendly.by_level? %>
+      <% no_level = @friendly.playing_spots.count { |s| @friendly.level_for(s).nil? } %>
+      <p class="cr-fr-courts-summary cr-fr-level-note">
+        <strong>Courts by level:</strong> <%= @friendly.level_mode_label %>.
+        <% if no_level.positive? %>
+          <%= no_level %> <%= no_level == 1 ? "player has" : "players have" %> no level<%= organizer? ? ": pick one next to the name, or they're grouped together" : " yet and are grouped together" %>.
+        <% end %>
+      </p>
+    <% end %>
     <ul class="cr-fr-list">
       <%= render "roster_rows", list: (courts.zero? ? waitlist : @friendly.playing_spots), numbered: false %>
       <% if @friendly.spots.empty? %>
@@ -179,7 +190,7 @@
             </div>
             <% Array(set["courts"]).each_with_index do |court, ci| %>
               <div class="cr-fr-court-row">
-                <div class="cr-fr-court-label">Court <%= ci + 1 %></div>
+                <div class="cr-fr-court-label">Court <%= ci + 1 %><%= " · #{@friendly.court_level_label(court)}" if @friendly.by_level? %></div>
                 <div class="cr-fr-match">
                   <% (court.size == 2 ? [ [ 0 ], [ 1 ] ] : [ [ 0, 1 ], [ 2, 3 ] ]).each_with_index do |pair, side| %>
                     <% if side == 1 %><span class="cr-fr-vs">vs</span><% end %>

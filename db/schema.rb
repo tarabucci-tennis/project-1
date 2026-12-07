@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   create_table "availabilities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "match_id", null: false
@@ -87,8 +87,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "ends_at"
     t.string "format", default: "doubles", null: false
     t.string "kind", default: "friendly", null: false
+    t.string "level_mode", default: "any", null: false
     t.text "lineup"
     t.string "location"
+    t.integer "max_courts"
     t.text "notes"
     t.integer "organizer_id", null: false
     t.datetime "scores_locked_at"
@@ -122,6 +124,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.integer "friendly_id", null: false
     t.string "guest_key"
     t.boolean "in_lineup", default: true, null: false
+    t.decimal "level", precision: 2, scale: 1
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"

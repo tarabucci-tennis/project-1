@@ -8127,3 +8127,23 @@ html body .cr-ft-row form { margin: 0; }
 .cr-usta-refresh-lines { display: block; margin-top: 4px; }
 .cr-usta-refresh-result { align-items: flex-start; }
 .cr-usta-refresh-result .cr-awaiting-alert-icon { margin-top: 1px; }
+
+/* ── FRIENDLY LEVELS (Tara, Dec 7 2026): courts by level ──────────────────
+   A small level picker (organizer) or tag (everyone else) after each name. */
+.cr-fr-level-form { display: inline-flex; margin: 0; flex-shrink: 0; }
+.cr-fr-level-select {
+  min-height: 36px; width: 72px; padding: 4px 4px; font: inherit; font-size: 0.85rem;
+  color: var(--cr-text, #1B2A4A); background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: 8px;
+}
+.cr-fr-level-tag {
+  flex-shrink: 0; min-width: 38px; text-align: center; font-size: 0.8rem; font-weight: 700;
+  color: #1B2A4A; background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: 999px; padding: 2px 8px;
+}
+.cr-fr-level-note { padding-top: 0; }
+/* Phones: with a level picker the row is too tight for long names, so the
+   picker, Out and × move to a second line under the name. */
+@media (max-width: 480px) {
+  html body #players .cr-fr-list li:has(.cr-fr-level-form) { flex-wrap: wrap; row-gap: 6px; }
+  html body #players .cr-fr-list li:has(.cr-fr-level-form) .cr-fr-name { flex: 1 1 calc(100% - 40px); }
+  html body #players .cr-fr-list li:has(.cr-fr-level-form) .cr-fr-level-form { margin-left: 34px; }
+}

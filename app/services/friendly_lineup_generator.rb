@@ -12,19 +12,39 @@
 #      everyone has sat once. Ties go to whoever sat longest ago.
 #   2. New partners every set whenever possible.
 #   3. New opponents where possible.
+#
+# Levels (Tara, Dec 7 2026), optional: pass levels: { name => 3.5, ... } (nil =
+# no level) and level_mode:
+#   "any"      - ignore levels (the default, same as before).
+#   "same"     - one level per court (3.5s with 3.5s). When a level doesn't
+#                fill whole courts, the extras share a court with the nearest
+#                level. Players with no level are kept together the same way.
+#   "adjacent" - neighbouring levels may share a court (3.5 with 4.0, 4.0 with
+#                4.5), never two steps apart (3.5 with 4.5) unless the numbers
+#                force it.
+# In both level modes the two pairs on a court are kept as even as possible
+# (3.5 + 4.0 vs 3.5 + 4.0, not 3.5 + 3.5 vs 4.0 + 4.0). Levels outrank
+# partners: a court of four 3.5s still gets new partners each set (three
+# ways to pair four people = three sets).
 class FriendlyLineupGenerator
   PER_COURT = 4
   TRIES = 60
   PARTNER_COST = 100
   OPPONENT_COST = 10
+  LEVEL_COST = 1000   # per level step (0.5) beyond what the mode allows
+  BALANCE_COST = 20   # per 0.5 difference between the two pairs' totals
+  LEVEL_STEP = 0.5
+  LEVEL_MODES = %w[any same adjacent].freeze
 
   def self.courts_for(player_count, per_court = PER_COURT)
     player_count.to_i / per_court
   end
 
   # per_court: 4 = doubles ([a, b, c, d] = a+b vs c+d), 2 = singles ([a, b] = a vs b).
-  def initialize(names, history: [], rng: Random.new, per_court: PER_COURT)
+  def initialize(names, history: [], rng: Random.new, per_court: PER_COURT, levels: {}, level_mode: "any")
     @per_court = per_court
+    @levels = (levels || {}).transform_values { |v| v.nil? ? nil : v.to_f }
+    @level_mode = LEVEL_MODES.include?(level_mode.to_s) ? level_mode.to_s : "any"
     @names = names.uniq
     @rng = rng
     @partners = Hash.new(0)
@@ -41,7 +61,8 @@ class FriendlyLineupGenerator
 
     sitting = pick_sitters(@names.size - courts * @per_court)
     playing = @names - sitting
-    set = { "courts" => best_courts(playing), "sitting" => sitting, "done" => false }
+    drawn = levels? ? pools(playing).flat_map { |pool| best_courts(pool) } : best_courts(playing)
+    set = { "courts" => drawn, "sitting" => sitting, "done" => false }
     record(set)
     set
   end
@@ -94,7 +115,7 @@ class FriendlyLineupGenerator
     best_cost = nil
     TRIES.times do
       courts = playing.shuffle(random: @rng).each_slice(2).to_a
-      cost = courts.sum { |a, b| @opponents[key(a, b)] }
+      cost = courts.sum { |a, b| @opponents[key(a, b)] * OPPONENT_COST + level_cost([ a, b ]) }
       best, best_cost = courts, cost if best_cost.nil? || cost < best_cost
       break if best_cost.zero?
     end
@@ -135,7 +156,63 @@ class FriendlyLineupGenerator
 
   def court_cost((a, b, c, d))
     PARTNER_COST * (@partners[key(a, b)] + @partners[key(c, d)]) +
-      OPPONENT_COST * [ a, b ].sum { |x| [ c, d ].sum { |y| @opponents[key(x, y)] } }
+      OPPONENT_COST * [ a, b ].sum { |x| [ c, d ].sum { |y| @opponents[key(x, y)] } } +
+      level_cost([ a, b, c, d ]) + balance_cost(a, b, c, d)
+  end
+
+  def levels?
+    @level_mode != "any"
+  end
+
+  # Level groups ("pools") for this set. Players are sorted by level (highest
+  # first, no level last; ties shuffled so the odd one out changes) and cut
+  # into courts. Courts that fit together under the mode join one pool, and
+  # each pool's courts are drawn up on their own, so partners rotate inside a
+  # level but never across. "adjacent" draws the groups from the top in odd
+  # sets and from the bottom in even ones, so with 3.5s, 4.0s and 4.5s the
+  # 4.0s play with the 4.5s one set and with the 3.5s the next.
+  def pools(playing)
+    sorted = playing.shuffle(random: @rng).sort_by.with_index { |n, i| [ @levels[n].nil? ? 1 : 0, -(@levels[n] || 0), i ] }
+    bands = sorted.each_slice(@per_court).to_a
+    from_bottom = @level_mode == "adjacent" && @round.odd?
+    bands = bands.reverse if from_bottom
+    groups = bands.each_with_object([]) do |band, acc|
+      if acc.any? && fits_together?(acc.last + band)
+        acc.last.concat(band)
+      else
+        acc << band.dup
+      end
+    end
+    from_bottom ? groups.reverse : groups
+  end
+
+  def fits_together?(group)
+    vals = group.map { |n| @levels[n] }
+    return vals.uniq.size == 1 if @level_mode == "same"
+    known = vals.compact
+    return known.empty? if known.size < vals.size # no level only with no level
+    known.max - known.min <= LEVEL_STEP + 1e-9
+  end
+
+  # How far a court is from what the level mode allows.
+  def level_cost(group)
+    return 0 unless levels?
+    rated = group.map { |n| @levels[n] }
+    known = rated.compact
+    cost = 0
+    cost += LEVEL_COST if known.any? && known.size < rated.size # rated + unrated together
+    return cost if known.size < 2
+    steps = ((known.max - known.min) / LEVEL_STEP).round
+    allowed = @level_mode == "adjacent" ? 1 : 0
+    cost + LEVEL_COST * [ steps - allowed, 0 ].max
+  end
+
+  # Keep the two pairs even when everyone on the court has a level.
+  def balance_cost(a, b, c, d)
+    return 0 unless levels?
+    vals = [ a, b, c, d ].map { |n| @levels[n] }
+    return 0 if vals.any?(&:nil?)
+    BALANCE_COST * (((vals[0] + vals[1]) - (vals[2] + vals[3])).abs / LEVEL_STEP).round
   end
 
   def key(x, y)

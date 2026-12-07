@@ -49,6 +49,13 @@
   <label>Sets to plan
     <%= f.select :sets_count, [ [ "1 set", 1 ], [ "2 sets", 2 ], [ "3 sets (if time allows)", 3 ] ] %>
   </label>
+  <label>Courts available <span>(how many you booked)</span>
+    <%= f.select :max_courts, [ [ "No limit: every 4 names = a court", "" ] ] + (1..Friendly::MAX_COURTS).map { |n| [ pluralize(n, "court"), n ] } %>
+  </label>
+  <label>Courts by level
+    <%= f.select :level_mode, Friendly::LEVEL_MODES.map { |k, v| [ v, k ] } %>
+    <span class="cr-fr-kind-hint">Levels come from each player's USTA rating. Guests have none: you can pick a level next to their name.</span>
+  </label>
   <label>Note <span>(optional)</span>
     <%= f.text_area :notes, rows: 2, placeholder: "e.g. 4.0 level, bring a can of balls" %>
   </label>
@@ -57,6 +64,6 @@
       <%= check_box_tag :im_playing, "1", true %> I'm playing (add my name)
     </label>
   <% end %>
-  <p class="cr-fr-hint-block">No need to count courts. People add their names from your link, and Court Report works out the courts: every 4 names (2 for singles) = 1 court.</p>
+  <p class="cr-fr-hint-block">People add their names from your link, and Court Report works out the courts: every 4 names (2 for singles) = 1 court, up to the courts you booked. Anyone past that waits on the waitlist.</p>
   <button type="submit" class="cr-btn cr-btn-gold"><%= friendly.new_record? ? "Book it & get the link" : "Save" %></button>
 <% end %>
