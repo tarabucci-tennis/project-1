@@ -4,7 +4,9 @@
 # see who entered what; the organizer can lock scores when play is over.
 class FriendlyScore < ApplicationRecord
   MAX_SETS = 3
-  MAX_COURT = 20
+  # No real limit on courts (Tara, Dec 7 2026: coaches, teams and clubs book as many as they want).
+  # This only stops junk numbers.
+  MAX_COURT = 500
 
   belongs_to :friendly
 
