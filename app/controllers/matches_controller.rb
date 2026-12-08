@@ -22,7 +22,8 @@ class MatchesController < ApplicationController
     @is_captain = @team.captain?(current_user) || @team.user_id == current_user.id
     @can_enter_results = @team.can_enter_results?(current_user)
     # Players on a line enter just their own line; captains use the full form.
-    @can_enter_my_line = !@can_enter_results && @match.started? && @match.on_a_line?(current_user)
+    @can_enter_my_line = !@can_enter_results && @match.started? &&
+      (@match.on_a_line?(current_user) || @match.can_add_my_score?(current_user))
     @my_availability = @match.availability_for(current_user)
 
     if @lineup&.published?
@@ -99,17 +100,42 @@ class MatchesController < ApplicationController
   # saved scores, or in the posted lineup. Captains can still change it all.
   def edit_my_line
     @match = @team.matches.find(params[:id])
-    @line = my_line_for(@match, current_user)
-    return redirect_to(team_match_path(@team, @match), alert: "You're not on a line for this match.") unless @line
-    @partner_options = partner_options(@line)
+    load_my_line_form
+  end
+
+  # POST /teams/:team_id/matches/:id/read_score — a screenshot or photo of the
+  # scorecard; Claude reads it and the form opens filled in (nothing saves
+  # until she taps Save). Paid, so ScoreReader caps it (Tara, Dec 8 2026).
+  def read_score
+    @match = @team.matches.find(params[:id])
+    return if load_my_line_form
+
+    result = ScoreReader.new(user: current_user, match: @match, file: params[:screenshot]).call
+    if result.ok
+      @prefill = prefill_from_read(result.read)
+      flash.now[:notice] = @prefill[:found] ? "Read it! Check your score below, then tap Save." :
+        "Read it, but I couldn't find your name. Here's what it says; please pick your line and type your score."
+    else
+      flash.now[:alert] = result.message
+    end
+    render :edit_my_line
   end
 
   def update_my_line
     @match = @team.matches.find(params[:id])
-    @line = my_line_for(@match, current_user)
-    return redirect_to(team_match_path(@team, @match), alert: "You're not on a line for this match.") unless @line
-
     data = params[:line] || {}
+    @line = my_line_for(@match, current_user)
+    unless @line
+      # She claims an open line (no score, no players yet).
+      return redirect_to(team_match_path(@team, @match), alert: "Scores can be added once the match day comes.") unless @match.started?
+      prepare_open_lines(@match)
+      @line = @match.open_lines.find { |l| l.position == data[:position].to_i }
+      unless @line
+        return redirect_to(my_line_team_match_path(@team, @match),
+                           alert: data[:position].present? ? "Someone just took that line. Please pick another." : "Please pick your line.")
+      end
+    end
+
     mode = LineScoring.mode_for(@team)
     ActiveRecord::Base.transaction do
       sets = (1..3).map { |n| set_string(data, n, @line.public_send("set#{n}_score")) }
@@ -235,7 +261,7 @@ class MatchesController < ApplicationController
 
   # Partner choices: the current partner first, then the roster, then subs.
   def partner_options(line)
-    current = line.match_line_players.includes(:user).map(&:user).compact
+    current = line ? line.match_line_players.includes(:user).map(&:user).compact : []
     roster = @team.team_memberships.active.includes(:user).map(&:user).compact
     subs = @team.team_subs.includes(:user).map(&:user).compact
     (current + roster.sort_by { |u| u.name.to_s.downcase } + subs.sort_by { |u| u.name.to_s.downcase })
@@ -278,6 +304,68 @@ class MatchesController < ApplicationController
 
   # Lines in the team's format. Singles take the first positions, doubles
   # follow (positions are unique per match).
+  # Sets @line (or @open_lines) for her score form. Redirects and returns
+  # true when there's nothing she can fill in.
+  def load_my_line_form
+    @line = my_line_for(@match, current_user)
+    unless @line
+      # Not on a line (no lineup posted, Tara Dec 8 2026): pick an open line.
+      unless @match.started?
+        redirect_to(team_match_path(@team, @match), alert: "Scores can be added once the match day comes.")
+        return true
+      end
+      prepare_open_lines(@match)
+      @open_lines = @match.open_lines.sort_by(&:position)
+      if @open_lines.empty?
+        redirect_to(team_match_path(@team, @match), alert: "Every line already has a score or players. Ask your captain to change it.")
+        return true
+      end
+    end
+    @partner_options = partner_options(@line)
+    @can_read_screenshot = ScoreReader.configured? && @match.result.blank?
+    false
+  end
+
+  # What a screenshot read means for HER line: position, sets, partner,
+  # opponents, W/L. found: false when her name isn't on it.
+  def prefill_from_read(read)
+    lines = read.lines
+    mine = lines.find { |l| Array(l["our_players"]).any? { |n| UstaPlayerResultsImport.same_person?(n, current_user.name) } }
+    return { found: false, lines: lines } unless mine
+
+    partner_name = Array(mine["our_players"]).reject { |n| UstaPlayerResultsImport.same_person?(n, current_user.name) }.first
+    partner = partner_name && @partner_options.find { |u| UstaPlayerResultsImport.same_person?(u.name, partner_name) }
+    {
+      found: true, lines: lines,
+      position: read_position(mine),
+      sets: Array(mine["sets"]).first(3).map { |st| [ st["ours"], st["theirs"] ] },
+      partner_id: partner&.id,
+      opponents: Array(mine["their_players"]).join(" / ").presence,
+      result: (mine["our_result"] if %w[win loss].include?(mine["our_result"]))
+    }
+  end
+
+  def read_position(line)
+    plan = @team.lineup_slot_plan.keys
+    singles = plan.count { |(t, _)| t == "singles" }
+    if line["line_type"] == "singles"
+      line["line_number"].to_i
+    else
+      level = line["line_label"].to_s[/\d\.\d/]
+      by_level = level && (1..plan.size).find { |p| @team.doubles_line_level(p) == level }
+      singles + (by_level || line["line_number"].to_i)
+    end
+  end
+
+  # Lines to claim: the league's usual lines, made if the match has none (or
+  # its unused lines are the wrong layout).
+  def prepare_open_lines(match)
+    rebuild_unused_lines(match) if wrong_layout?(match)
+    build_default_lines(match) if match.match_lines.reload.empty?
+    populate_players_from_lineup(match) if match.lineup&.published?
+    match.match_lines.reset
+  end
+
   def build_default_lines(match)
     default_line_types(match).each_with_index do |line_type, i|
       MatchLine.create!(match: match, line_type: line_type, position: i + 1)

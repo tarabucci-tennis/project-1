@@ -13,7 +13,7 @@
 <%
   label, url =
     if needs_scores && captain then [ "Enter scores", edit_results_team_match_path(team, match) ]
-    elsif needs_scores && match.on_a_line?(current_user) then [ "Enter my line", my_line_team_match_path(team, match) ]
+    elsif !captain && over && match.can_add_my_score?(current_user) then [ "Add my score", my_line_team_match_path(team, match) ]
     elsif captain && match.finished? then [ "Edit scores", edit_results_team_match_path(team, match) ]
     elsif match.finished? then [ (lineup&.published? ? "View lineup" : "View match"), team_match_path(team, match) ]
     elsif captain then [ "Set lineup", edit_team_match_lineup_path(team, match) ]

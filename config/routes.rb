@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   # Beta feedback (Tara, Nov 24 2026).
   post  "feedback", to: "feedbacks#create", as: :feedback
   get   "admin/feedback", to: "feedbacks#index", as: :admin_feedback
+  get   "admin/score-reads", to: "admin#score_reads", as: :admin_score_reads
   delete "admin/feedback/:id", to: "feedbacks#destroy", as: :admin_feedback_item
   patch "beta/welcomed", to: "feedbacks#welcomed", as: :beta_welcomed
   get "admin/duplicates", to: "admin#duplicates", as: :admin_duplicates
@@ -104,6 +105,7 @@ Rails.application.routes.draw do
         # A player enters just her own line (captains still use results).
         get   "my_line", to: "matches#edit_my_line", as: :my_line
         patch "my_line", to: "matches#update_my_line"
+        post  "read_score", to: "matches#read_score", as: :read_score
       end
       resource :lineup, only: [ :edit, :update ] do
         get "confirm", on: :member

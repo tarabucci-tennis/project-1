@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_184500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_190000) do
   create_table "availabilities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "match_id", null: false
@@ -263,6 +263,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184500) do
     t.index ["user_id"], name: "index_player_matches_on_user_id"
   end
 
+  create_table "score_reads", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "error"
+    t.integer "input_tokens", default: 0
+    t.integer "match_id", null: false
+    t.string "model"
+    t.integer "output_tokens", default: 0
+    t.text "result_json"
+    t.string "status", default: "ok", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["created_at"], name: "index_score_reads_on_created_at"
+    t.index ["match_id"], name: "index_score_reads_on_match_id"
+    t.index ["user_id"], name: "index_score_reads_on_user_id"
+  end
+
   create_table "team_events", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "event_date", null: false
@@ -440,6 +456,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184500) do
   add_foreign_key "notifications", "users"
   add_foreign_key "notifications", "users", column: "actor_id"
   add_foreign_key "player_matches", "users"
+  add_foreign_key "score_reads", "matches"
+  add_foreign_key "score_reads", "users"
   add_foreign_key "team_events", "tennis_teams"
   add_foreign_key "team_memberships", "tennis_teams"
   add_foreign_key "team_memberships", "users"
