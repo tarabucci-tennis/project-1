@@ -3,7 +3,7 @@
 <div class="cr-landing">
   <div class="cr-landing-signin">
     <div class="cr-login-card">
-      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Set a new password</h2>
+      <h2 style="font-size: 1.125rem; margin-bottom: 4px;">Set a new password</h2>
       <p class="cr-login-sub">Choose a password (at least 6 characters).</p>
 
       <%= form_with url: reset_password_path(token: params[:token]), method: :patch do |f| %>
@@ -21,7 +21,7 @@
             <button type="button" class="cr-password-toggle" onclick="togglePassword(this)" aria-label="Show password">Show</button>
           </div>
         </div>
-        <%= f.submit "Reset Password →" %>
+        <%= f.submit "Reset password →" %>
       <% end %>
     </div>
   </div>

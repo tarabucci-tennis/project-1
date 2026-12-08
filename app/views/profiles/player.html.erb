@@ -165,7 +165,7 @@
               <span class="cr-fact-name"><%= @playing_stats[:best_partner][:name] %></span>
               <span class="cr-fact-sub"><%= @playing_stats[:best_partner][:pct] %>% · <%= pluralize(@playing_stats[:best_partner][:total], "match") %></span>
             <% else %>
-              <span style="color: var(--cr-text-muted); font-weight: 500; font-size: 0.85rem;">Needs <%= ProfilesController::MIN_SAMPLE %>+ matches together</span>
+              <span style="color: var(--cr-text-muted); font-weight: 500; font-size: 0.875rem;">Needs <%= ProfilesController::MIN_SAMPLE %>+ matches together</span>
             <% end %>
           </div>
         </div>
@@ -181,7 +181,7 @@
       <% end %>
 
       <% if @playing_stats[:is_empty] %>
-        <p style="text-align: center; padding: 10px; color: var(--cr-text-muted); font-size: 0.82rem; font-style: italic;">
+        <p style="text-align: center; padding: 10px; color: var(--cr-text-muted); font-size: 0.875rem; font-style: italic;">
           Stats will fill in here as match results are entered.
         </p>
       <% end %>
@@ -296,7 +296,7 @@
       <% end %>
       </div>
       <% if @playing_stats[:partners].any? %>
-        <div style="margin-top: 10px; font-size: 0.85rem; color: var(--cr-text-muted);">
+        <div style="margin-top: 10px; font-size: 0.875rem; color: var(--cr-text-muted);">
           <% if @playing_stats[:best_partner] %>
             Best Doubles Partner: <strong><%= @playing_stats[:best_partner][:name] %></strong> (<%= @playing_stats[:best_partner][:pct] %>%, <%= @playing_stats[:best_partner][:won] %>–<%= @playing_stats[:best_partner][:lost] %>)
           <% end %>
@@ -307,7 +307,7 @@
       <%# Recent Matches — tap a row to see the line's players + opponents %>
       <% if @playing_stats[:recent].any? %>
         <h3 class="cr-section-subtitle" style="margin-top: 14px;">Recent Matches</h3>
-        <p style="font-size: 0.78rem; color: var(--cr-text-muted); margin: 0 0 8px;">Tap a match to see who played and who they faced.</p>
+        <p style="font-size: 0.75rem; color: var(--cr-text-muted); margin: 0 0 8px;">Tap a match to see who played and who they faced.</p>
         <div class="cr-playing-stats-table cr-ps-recent">
           <div class="cr-playing-stats-header">
             <span class="cr-ps-col-name">Opponent</span>
@@ -320,7 +320,7 @@
               <summary class="cr-playing-stats-row cr-ps-summary">
                 <span class="cr-ps-col-name">
                   <span class="cr-ps-caret">▸</span> <%= match[:from_league_site] ? match[:opponent].presence || "League match" : "vs. #{match[:opponent]}" %>
-                  <div style="font-size: 0.7rem; color: var(--cr-text-light);"><%= match[:team] %> · <%= match[:date].strftime("%-m/%-d/%y") %></div>
+                  <div style="font-size: 0.75rem; color: var(--cr-text-light);"><%= match[:team] %> · <%= match[:date].strftime("%-m/%-d/%y") %></div>
                 </span>
                 <span class="cr-ps-col-line"><%= match[:line_label] %></span>
                 <span class="cr-ps-col-stat cr-ps-col-score"><%= match[:score].presence || "—" %></span>
@@ -418,10 +418,10 @@
             <% list.sort_by { |e| e.date || Date.new(0) }.reverse_each do |e| %>
               <div class="cr-match-row cr-deltri-match">
                 <div class="cr-match-date cr-mh-date">
-                  <div class="cr-match-date-month" style="font-size: 0.62rem;"><%= e.date&.strftime("%-m/%-d/%y") || "—" %></div>
+                  <div class="cr-match-date-month" style="font-size: 0.75rem;"><%= e.date&.strftime("%-m/%-d/%y") || "—" %></div>
                 </div>
                 <div class="cr-match-info">
-                  <div class="cr-match-opponent" style="font-size: 0.9rem;"><%= e.source == :league_site ? (e.opponent.presence || "League match") : "vs. #{e.opponent}" %></div>
+                  <div class="cr-match-opponent" style="font-size: 0.875rem;"><%= e.source == :league_site ? (e.opponent.presence || "League match") : "vs. #{e.opponent}" %></div>
                   <div class="cr-match-location">
                     <%= [ e.line_label, (e.partners.any? ? "with #{e.partners.join(' & ')}" : nil), (e.opponents.present? ? "vs #{e.opponents}" : nil) ].compact.join(" · ") %>
                   </div>
