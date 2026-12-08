@@ -3,7 +3,7 @@
 <div class="cr-main">
   <div class="cr-section" style="max-width: 640px; margin: 24px auto;">
     <h1 class="cr-section-title" style="margin-bottom: 8px;">Edit Match</h1>
-    <p style="font-size: 0.9rem; color: var(--cr-text-muted); margin-bottom: 20px;">
+    <p style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 20px;">
       <%= @team.name %> vs. <%= @match.opponent %>
     </p>
 
@@ -63,7 +63,7 @@
       </div>
 
       <% if @team.league_group == "USTA" %>
-        <p style="font-size: 0.8rem; color: var(--cr-text-muted); margin: 4px 0 0;">
+        <p style="font-size: 0.75rem; color: var(--cr-text-muted); margin: 4px 0 0;">
           Line scores come from TennisLink: open the match's scorecard, tap Send To Excel, then
           <%= link_to "upload the file", usta_upload_team_path(@team) %>.
         </p>
@@ -75,7 +75,7 @@
       </div>
 
       <div style="display: flex; gap: 12px; margin-top: 20px;">
-        <%= f.submit "Save Changes", class: "cr-btn cr-btn-gold" %>
+        <%= f.submit "Save changes", class: "cr-btn cr-btn-gold" %>
         <%= link_to "Cancel", team_path(@team), class: "cr-btn cr-btn-outline" %>
       </div>
     <% end %>

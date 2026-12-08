@@ -2,7 +2,7 @@
 
 <div class="cr-page" style="max-width: 600px; margin: 0 auto; padding: 32px 24px;">
   <h1 class="cr-page-title" style="margin-bottom: 8px;">Find a Team</h1>
-  <p style="color: var(--cr-text-muted); font-size: 0.9rem; margin-bottom: 24px;">
+  <p style="color: var(--cr-text-muted); font-size: 0.875rem; margin-bottom: 24px;">
     Search by team name, then ask to join. A captain of the team approves it.
     (Got a join link from your captain? That one adds you right away.)
   </p>
@@ -27,24 +27,24 @@
                  <%= "onclick=\"location.href='#{team_path(team)}'\" role=\"link\" tabindex=\"0\"".html_safe if joined %>>
               <div class="cr-ft-row">
                 <div>
-                  <div style="font-size: 0.6rem; font-weight: 700; color: var(--cr-gold); letter-spacing: 1px; text-transform: uppercase;">
+                  <div style="font-size: 0.75rem; font-weight: 700; color: var(--cr-gold); letter-spacing: 1px; text-transform: uppercase;">
                     <%= team.league_category == "Local" ? "DEL-TRI" : team.league_category %>
                   </div>
-                  <div style="font-weight: 700; font-size: 0.95rem;"><%= team.name %></div>
-                  <div style="font-size: 0.8rem; color: var(--cr-text-muted);">
+                  <div style="font-weight: 700; font-size: 1rem;"><%= team.name %></div>
+                  <div style="font-size: 0.75rem; color: var(--cr-text-muted);">
                     <%= team.team_memberships.active.count %> players
                     <% if team.section.present? %>· <%= team.section %><% end %>
                     <% if team.rating.present? %>· <%= team.rating %><% end %>
                   </div>
                 </div>
                 <% if joined %>
-                  <span style="font-size: 0.8rem; color: var(--cr-green); font-weight: 600;">Joined</span>
+                  <span style="font-size: 0.75rem; color: var(--cr-green); font-weight: 600;">Joined</span>
                 <% elsif asked %>
-                  <span style="font-size: 0.8rem; font-weight: 600;">Requested</span>
+                  <span style="font-size: 0.75rem; font-weight: 600;">Requested</span>
                 <% else %>
                   <%# Never hand out the team's join link here: that let anyone join any team (Nov 30 2026). %>
                   <%= button_to "Ask to join", ask_to_join_team_path(team, q: @query), method: :post,
-                      class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.8rem; white-space: nowrap;" %>
+                      class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.75rem; white-space: nowrap;" %>
                 <% end %>
               </div>
             </div>
@@ -53,7 +53,7 @@
       <% else %>
         <div style="text-align: center; padding: 40px 20px; color: var(--cr-text-light);">
           <p>No teams found for "<%= @query %>"</p>
-          <p style="margin-top: 8px; font-size: 0.85rem;">
+          <p style="margin-top: 8px; font-size: 0.875rem;">
             Don't see your team? <%= link_to "Create it", new_team_path, style: "color: var(--cr-gold); font-weight: 600;" %>
           </p>
         </div>
@@ -62,7 +62,7 @@
   <% end %>
 
   <div style="text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--cr-border);">
-    <p style="font-size: 0.9rem; color: var(--cr-text-muted); margin-bottom: 12px;">
+    <p style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 12px;">
       Want to start a new team?
     </p>
     <%= link_to "Create a Team", new_team_path, class: "cr-btn cr-btn-outline", style: "padding: 10px 24px;" %>

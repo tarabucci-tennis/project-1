@@ -4,7 +4,7 @@
   <%= link_to "← My Teams", teams_path, class: "cr-back-link" %>
 
   <h1 class="cr-section-title" style="margin-top: 8px;">Import USTA Results</h1>
-  <p style="color: var(--cr-text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 18px;">
+  <p style="color: var(--cr-text-muted); font-size: 0.875rem; line-height: 1.5; margin-bottom: 18px;">
     On your USTA record page, tap <strong>Send To Excel</strong>, then upload that file here.
     This shows you everything we can read from it, from your point of view. <strong>Nothing is saved yet</strong> —
     this is the check step so we know the scores are right before they go into your teams.
@@ -18,14 +18,14 @@
   <% end %>
 
   <% if @error.present? %>
-    <div style="margin-top: 16px; padding: 14px 16px; background: #fdecea; border: 1px solid #f5c6cb; border-radius: 10px; color: #a12a2a; font-size: 0.9rem;">
+    <div style="margin-top: 16px; padding: 14px 16px; background: #fdecea; border: 1px solid #f5c6cb; border-radius: 10px; color: #a12a2a; font-size: 0.875rem;">
       <%= @error %>
     </div>
   <% end %>
 
   <% if @result && @result.leagues.any? %>
     <div style="margin-top: 22px;">
-      <div style="font-size: 0.95rem; margin-bottom: 6px;">
+      <div style="font-size: 1rem; margin-bottom: 6px;">
         Read <strong><%= @result.match_count %></strong> matches for
         <strong><%= @result.player_name %></strong> across
         <strong><%= @result.leagues.size %></strong> USTA leagues:
@@ -65,7 +65,7 @@
         </div>
       <% end %>
 
-      <p style="margin-top: 18px; color: var(--cr-text-muted); font-size: 0.85rem; line-height: 1.5;">
+      <p style="margin-top: 18px; color: var(--cr-text-muted); font-size: 0.875rem; line-height: 1.5;">
         To save these, use <%= link_to "Upload your USTA results", ratings_upload_path %> on the Ratings page.
       </p>
     </div>
