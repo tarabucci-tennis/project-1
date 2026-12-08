@@ -51,4 +51,11 @@ class SiteSearchTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input.cr-search-page-input"
   end
+
+  test "Your teams leaves out a team I created but am not on" do
+    TennisTeam.create!(user: @me, name: "Lobster Tri Me", league_category: "Local", league_name: "Del-Tri")
+    get search_path(q: "lobster")
+    assert_select ".cr-search-rowlink[href=?]", team_path(@team)
+    assert_no_match "Lobster Tri Me", response.body
+  end
 end
