@@ -49,18 +49,17 @@
 
   <div class="cr-team-hero">
     <div class="cr-team-hero-content">
-      <div class="cr-team-hero-label">
-        — <%= @team.name %>
-        <% if @captain %>
-          · Captain: <%= @captain.name %>
-        <% end %>
-        <% if @team.team_type.present? %>
-          · <%= @team.team_type %>
-        <% end %>
-      </div>
+      <% hero_eyebrow = [ ("Captain: #{@captain.name}" if @captain), @team.team_type.presence ].compact %>
+      <% if hero_eyebrow.any? %>
+        <%# The team name is the big title below, so it isn't repeated here (design rulebook, Dec 8 2026). %>
+        <div class="cr-team-hero-label"><%= safe_join(hero_eyebrow.map { |part| tag.span(part, style: "white-space: nowrap;") }, " · ") %></div>
+      <% end %>
 
       <h1 class="cr-team-hero-name"><%= @team.name %></h1>
-      <%# Always shown, in navy, so every team page reads the same (Tara's list #19/#75). %>
+      <%# Shown in navy when set. "not set" is only a reminder for the people who can
+          fill it in (captains, co-captains, the team's creator, admins); players don't
+          see an empty line (design rulebook, Dec 8 2026). %>
+      <% if @team.team_colors.present? || @is_captain || @team.user_id == current_user&.id %>
       <div class="cr-team-colors" title="Team colors">
         <% if @team.team_colors.present? %>
           <% legend = @team.color_legend %>
@@ -75,6 +74,7 @@
           <span class="cr-team-colors-text"><span class="cr-team-colors-label">Team colors:</span> not set</span>
         <% end %>
       </div>
+      <% end %>
 
       <div class="cr-team-hero-sub">
         <% if @team.home_court.present? %>
@@ -99,6 +99,10 @@
           <div class="cr-hero-stat-value"><%= @sched[:total] %></div>
           <%# The season total, not matches played: the line below splits it up (Tara, #27). %>
           <div class="cr-hero-stat-label">Scheduled</div>
+        </div>
+        <div class="cr-hero-stat">
+          <div class="cr-hero-stat-value"><%= @player_count %></div>
+          <div class="cr-hero-stat-label">Players</div>
         </div>
         <%# The next match shows once: in the card on the right when there is one
             (Tara, #27/#50). The tile stays for "Starts" and for a next date that's
@@ -165,25 +169,8 @@
     </div>
   <% end %>
 
-  <%# ── Stat cards ───────────────────────────────────── %>
-  <div class="cr-stat-cards">
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @wins %></div>
-      <div class="cr-stat-card-label">Wins</div>
-    </div>
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @losses %></div>
-      <div class="cr-stat-card-label">Losses</div>
-    </div>
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @sched[:to_play] %></div>
-      <div class="cr-stat-card-label">To play</div>
-    </div>
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @player_count %></div>
-      <div class="cr-stat-card-label">Players</div>
-    </div>
-  </div>
+  <%# The four Wins / Losses / To play / Players boxes were removed (Tara, Dec 8 2026):
+      the banner above already shows the record, the breakdown and the player count. %>
 
   <%# ── Sub-tabs ─────────────────────────────────────── %>
   <div data-controller="team-tabs">
@@ -192,7 +179,7 @@
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Availability</button>
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Roster</button>
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Subs</button>
-      <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Player Stats</button>
+      <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Player stats</button>
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Standings</button>
       <% if @is_captain %>
         <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Captain</button>
@@ -258,7 +245,7 @@
           <% end %>
           <% if @is_captain %>
             <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
-              + Add Match
+              + Add match
             <% end %>
           <% end %>
         </div>
@@ -575,7 +562,7 @@
               </div>
             <% else %>
               <div class="cr-empty" style="padding: 40px 20px; text-align: center; color: var(--cr-text-light);">
-                No <%= stage %> matches added yet.<% if @is_captain %><br>Tap <strong>+ Add Match</strong> and set the <strong>Stage</strong> to <strong><%= stage %></strong>.<% end %>
+                No <%= stage %> matches added yet.<% if @is_captain %><br>Tap <strong>+ Add match</strong> and set the <strong>Stage</strong> to <strong><%= stage %></strong>.<% end %>
               </div>
             <% end %>
           </div>
