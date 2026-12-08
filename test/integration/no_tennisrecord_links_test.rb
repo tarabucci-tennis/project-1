@@ -17,8 +17,8 @@ class NoTennisrecordLinksTest < ActionDispatch::IntegrationTest
     get team_path(@team)
     assert_response :success
     assert_no_match(/tennisrecord\.com/i, response.body)
-    assert_select "a.cr-roster-history-link[href=?]", player_path(@mate, anchor: "league-history"), text: "Matches"
-    assert_select "a.cr-roster-name[href=?]", player_path(@mate)
+    assert_select "a.cr-roster-history-link[href=?]", player_path(@mate, team: @team.id, anchor: "league-history"), text: "Matches"
+    assert_select "a.cr-roster-name[href=?]", player_path(@mate, team: @team.id)
   end
 
   test "Captain tab Player Analytics has a Profile column linking to Court Report" do
@@ -31,6 +31,6 @@ class NoTennisrecordLinksTest < ActionDispatch::IntegrationTest
     analytics = tables.find { |t| t.text.include?("W-L") }
     assert analytics, "Player Analytics table should render for a captain"
     assert_includes analytics.css(".cr-captain-analytics-header").text, "Profile"
-    assert analytics.css("a[href='#{player_path(@mate)}']").size >= 2, "name and Profile both link to the profile"
+    assert analytics.css("a[href='#{player_path(@mate, team: @team.id)}']").size >= 2, "name and Profile both link to the profile"
   end
 end
