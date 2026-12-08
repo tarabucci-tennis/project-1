@@ -8115,6 +8115,81 @@ html body .cr-ft-row form { margin: 0; }
 .cr-usta-refresh-result { align-items: flex-start; }
 .cr-usta-refresh-result .cr-awaiting-alert-icon { margin-top: 1px; }
 
+/* ============================================================
+   USTA UPLOAD GUIDE (Dec 8 2026) — /profile/usta-results
+   Any player adds their own USTA matches. One centered 680px column,
+   white cards, navy text, deep-green marks, blue button (locked palette).
+   ============================================================ */
+.cr-ur { display: flex; flex-direction: column; gap: 18px; }
+.cr-ur .cr-back-link { align-self: flex-start; margin-bottom: -4px; }
+.cr-ur-head { padding: 4px 2px 2px; }
+.cr-ur-eyebrow { margin: 0 0 6px; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--cr-deep-green, #1B6B5A); }
+.cr-ur-title { margin: 0 0 8px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-title); line-height: 1.15; color: #1B2A4A; }
+.cr-ur-lede { margin: 0; font-size: var(--cr-fs-body); line-height: 1.6; color: #1B2A4A; max-width: 60ch; }
+
+.cr-ur-card { background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); padding: 20px 22px; box-shadow: 0 1px 2px rgba(27, 42, 74, 0.04); }
+.cr-ur-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e8edf3; }
+.cr-ur-card-title { margin: 0; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-item); color: #1B2A4A; }
+.cr-ur-status { font-size: var(--cr-fs-label); color: #1B2A4A; opacity: 0.8; }
+
+.cr-ur-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
+.cr-ur-drop { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px dashed #a9bccd; border-radius: 12px; background: #f6f9fc; cursor: pointer; min-width: 0; transition: border-color .15s, background .15s; }
+.cr-ur-drop:hover, .cr-ur-drop:focus-within { border-color: #3F6C8A; background: #eef4fa; }
+.cr-ur-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.cr-ur-drop-icon { flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #E4F3E8; color: var(--cr-deep-green, #1B6B5A); }
+.cr-ur-drop-text { display: flex; flex-direction: column; min-width: 0; color: #1B2A4A; }
+.cr-ur-drop-text strong { font-size: var(--cr-fs-body); }
+.cr-ur-drop-name { font-size: var(--cr-fs-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-ur-submit { align-self: center; padding: 12px 22px; font-weight: 700; white-space: nowrap; }
+.cr-ur-fine { margin: 12px 0 0; font-size: var(--cr-fs-label); color: #1B2A4A; opacity: 0.8; }
+
+.cr-ur-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cr-ur-step { display: grid; grid-template-columns: 34px minmax(0, 1fr) 190px; gap: 16px; align-items: start; padding: 18px 0; border-top: 1px solid #eef2f6; }
+.cr-ur-step:first-child { border-top: 0; padding-top: 4px; }
+.cr-ur-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cr-deep-green, #1B6B5A); color: #fff; font-weight: 700; font-size: var(--cr-fs-detail); margin-top: 1px; }
+.cr-ur-step-body h3 { margin: 4px 0 6px; font-size: var(--cr-fs-item); font-weight: 700; color: #1B2A4A; }
+.cr-ur-step-body p { margin: 0; font-size: var(--cr-fs-detail); line-height: 1.6; color: #1B2A4A; }
+.cr-ur-step-body p + p { margin-top: 8px; }
+.cr-ur-step-body a { color: #3F6C8A; text-decoration: underline; }
+.cr-ur-tip { padding: 8px 10px; border-left: 3px solid #6CAF7E; background: #f3f9f5; border-radius: 0 8px 8px 0; font-size: var(--cr-fs-detail) !important; }
+
+/* Drawn "screens" beside each step (illustrations, not real screenshots). */
+.cr-ur-mock { border: 1px solid #d5dee8; border-radius: 10px; background: #fff; overflow: hidden; box-shadow: 0 6px 16px rgba(27, 42, 74, 0.07); }
+.cr-ur-mock-bar { display: flex; gap: 4px; padding: 6px 8px; background: #eef2f6; border-bottom: 1px solid #dde3ea; }
+.cr-ur-mock-bar i { width: 6px; height: 6px; border-radius: 50%; background: #c3ceda; }
+.cr-ur-mock-body { padding: 10px; display: flex; flex-direction: column; gap: 7px; font-size: var(--cr-fs-label); color: #1B2A4A; }
+.cr-ur-mock-line { height: 6px; border-radius: 3px; background: #e3e9f0; }
+.cr-ur-mock-line.w60 { width: 60%; } .cr-ur-mock-line.w70 { width: 70%; } .cr-ur-mock-line.w80 { width: 80%; } .cr-ur-mock-line.w90 { width: 90%; }
+.cr-ur-mock-field { height: 16px; border: 1px solid #d5dee8; border-radius: 4px; background: #fafcfe; }
+.cr-ur-mock-btn { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #3F6C8A; color: #fff; font-weight: 700; }
+.cr-ur-mock-label { font-weight: 700; }
+.cr-ur-mock-search { display: flex; align-items: center; gap: 6px; }
+.cr-ur-mock-search span { flex: 1; min-width: 0; padding: 3px 6px; border: 1px solid #d5dee8; border-radius: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cr-ur-mock-search b { padding: 3px 8px; border-radius: 4px; background: #1B2A4A; color: #fff; }
+.cr-ur-mock-row { padding: 4px 6px; border-radius: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cr-ur-mock-tools { display: flex; gap: 6px; }
+.cr-ur-mock-tools span { padding: 3px 7px; border: 1px solid #d5dee8; border-radius: 4px; }
+.cr-ur-mock .is-hit { background: #E4F3E8; border-color: #6CAF7E; color: #1B6B5A; font-weight: 700; box-shadow: 0 0 0 2px rgba(108, 175, 126, 0.35); }
+.cr-ur-mock-file { padding: 5px 7px; border: 1px dashed #a9bccd; border-radius: 6px; background: #f6f9fc; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.cr-ur-faq-list { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.cr-ur-faq-list dt { font-weight: 700; font-size: var(--cr-fs-detail); color: #1B2A4A; margin-bottom: 3px; }
+.cr-ur-faq-list dd { margin: 0; font-size: var(--cr-fs-detail); line-height: 1.55; color: #1B2A4A; }
+.cr-ur-faq-list a { color: #3F6C8A; text-decoration: underline; }
+
+/* Entry point on your own profile's Match History. */
+.cr-lmh-actions { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.cr-lmh-actions form { margin: 0; }
+
+@media (max-width: 640px) {
+  .cr-ur-card { padding: 16px; }
+  .cr-ur-title { font-size: var(--cr-fs-figure); }
+  .cr-ur-form { grid-template-columns: 1fr; }
+  .cr-ur-submit { width: 100%; text-align: center; }
+  .cr-ur-step { grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+  .cr-ur-art { grid-column: 2; max-width: 240px; }
+  .cr-ur-faq-list { grid-template-columns: 1fr; }
+}
 /* ── FRIENDLY LEVELS (Tara, Dec 7 2026): courts by level ──────────────────
    A small level picker (organizer) or tag (everyone else) after each name. */
 .cr-fr-level-form { display: inline-flex; margin: 0; flex-shrink: 0; }

@@ -39,6 +39,8 @@ Waiting on Tara (things only she can do):
 - [ ] **Privacy Policy + Terms of Use (PR "Add Privacy Policy and Terms of Use pages")**: read /privacy and /terms and
       confirm the facts flagged in the PR (who runs the site, 18+, Pennsylvania law, $50 limit, 30-day deletion, deleted
       players' scores stay with name removed). It's a starting template, NOT legal advice: have the trademark lawyer glance at it.
+- [ ] **Try "Add USTA matches" with your own file**: Profile → Add USTA matches, follow the 4 steps, upload. Report what
+      the green note says and whether your matches look right under Match History. Then share the page with players.
 - [ ] **Kiss My Ace Winter Team Summary**: on the team page tap "Upload latest Team Summary", pick the TennisLink file,
       Save, then report what the green box says. Check: Schedule shows each date once, scores right. Then the other winter teams.
 
@@ -59,6 +61,16 @@ signing up you agree…" line under Sign Up. The text states facts about the cod
 that receives visitor data), a new kind of personal data, or change who can see what, update the pages and
 `PagesController::LEGAL_UPDATED_ON` in the same PR.** Today's providers: DigitalOcean (hosting, backups), Google (Analytics,
 Fonts, Gmail SMTP), Cloudflare (Turnstile). Draft template, not legal advice; Tara has not yet confirmed the flagged facts.
+
+## PLAYERS ADD THEIR OWN USTA MATCHES (Dec 8 2026)
+
+Any signed-in player: profile → Match History → **Add USTA matches** → `/profile/usta-results` (4-step guide with drawn
+illustrations + upload box). File = the player's TennisLink **Individual Player Record** "Send To Excel" (HTML, parsed by
+`UstaResultsParser`). `UstaPlayerResultsImport` saves `player_matches` rows (source "usta", key "matchid-#1 Doubles"; re-upload
+adds only new, never deletes) and the same lines into `UstaLine` (Ratings). The file's name must match the uploader (same last
+name + first initial; admins exempt). `PlayerRecord` counts a USTA row once when the player has a Court Report USTA line that
+day. Not verified against a REAL file in this PR (parser was built on one earlier; tests use made-up data). Tests:
+`test/integration/usta_player_upload_test.rb`. The team-level Team Summary button is still Kiss My Ace Winter only.
 
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 

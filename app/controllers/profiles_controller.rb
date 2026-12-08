@@ -48,6 +48,44 @@ class ProfilesController < ApplicationController
     end
   end
 
+  # GET /profile/usta-results — how to download your USTA file, and the upload box.
+  def usta_results
+    @user = current_user
+    @usta_count = current_user.player_matches.where(source: UstaPlayerResultsImport::SOURCE).count
+    @usta_last = current_user.player_matches.where(source: UstaPlayerResultsImport::SOURCE).maximum(:updated_at)
+  end
+
+  USTA_MAX_BYTES = 2.megabytes
+
+  # POST /profile/usta-results — save the matches in your TennisLink
+  # "Individual Player Record" file to your own profile. Safe to repeat.
+  def upload_usta_results
+    file = params[:file]
+    return redirect_to(profile_usta_results_path, alert: "Choose your USTA file first.") if file.blank?
+    return redirect_to(profile_usta_results_path, alert: "That file is too big to be a USTA download.") if file.size > USTA_MAX_BYTES
+
+    html = file.read.to_s.force_encoding("UTF-8").scrub
+    outcome = UstaPlayerResultsImport.call(current_user, html)
+    case outcome.status
+    when :ok
+      note = if outcome.added.zero? && outcome.updated.zero?
+        "Your USTA matches are already up to date (#{outcome.total} in that file)."
+      else
+        "Saved your USTA results: #{outcome.added} new, #{outcome.updated} updated."
+      end
+      redirect_to profile_path(anchor: "league-history"), notice: note
+    when :wrong_player
+      redirect_to profile_usta_results_path,
+                  alert: "That file is #{outcome.file_name.presence || 'someone else'}'s record, not yours. Each player uploads their own file from their own USTA account."
+    else
+      redirect_to profile_usta_results_path,
+                  alert: "No matches found in that file. It needs to be your Individual Player Record, downloaded with \"Send To Excel\" (see the steps below)."
+    end
+  rescue StandardError => e
+    Rails.logger.warn("USTA results upload failed: #{e.class}: #{e.message}")
+    redirect_to profile_usta_results_path, alert: "Couldn't read that file. Make sure it's the Send To Excel download from your Individual Player Record."
+  end
+
   # GET /settings — your private links and your synced calendar.
   def settings
     @user = current_user

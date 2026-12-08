@@ -15,7 +15,7 @@
 class PlayerRecord
   Entry = Struct.new(:date, :league, :team_name, :singles, :position, :result,
                      :partners, :opponent, :opponents, :score, :source, :match_id, :player_ids,
-                     keyword_init: true) do
+                     :usta, keyword_init: true) do
     def won? = result == "win"
     def lost? = result == "loss"
     def year = date&.year
@@ -52,7 +52,8 @@ class PlayerRecord
           position: line.position, result: line.result,
           partners: players.reject { |u| u.id == user.id }.map(&:name),
           opponent: match.opponent, opponents: line.opponents, score: line.score_display, source: :court_report,
-          match_id: match.id, player_ids: players.map { |u| { id: u.id, name: u.name } }
+          match_id: match.id, player_ids: players.map { |u| { id: u.id, name: u.name } },
+          usta: match.tennis_team.league_group == "USTA"
         )
       end
     end
@@ -65,7 +66,7 @@ class PlayerRecord
     @league_site_entries ||= paired_league_site_rows[:kept].map do |pm, date|
       Entry.new(
         date: date, league: pm.league.presence || "Other",
-        team_name: [ pm.league, pm.division ].compact_blank.join(" · ").presence, singles: false,
+        team_name: [ pm.league, pm.division ].compact_blank.join(" · ").presence, singles: pm.source == UstaPlayerResultsImport::SOURCE && pm.line_label.to_s.end_with?("S"),
         position: pm.line_label.to_s[/\d+/]&.to_i, result: pm.result,
         partners: [ pm.partner ].compact_blank, opponent: pm.match_label, opponents: pm.opponents,
         score: pm.score, source: :league_site, match_id: nil,
@@ -114,6 +115,9 @@ class PlayerRecord
 
   def self.same_fixture?(entry, pm, date)
     return false unless entry.date && date && entry.date == date
+    # A player's own TennisLink file (UstaPlayerResultsImport) names no
+    # teams: the same day on a Court Report USTA team is the same match.
+    return entry.usta == true if pm.source == UstaPlayerResultsImport::SOURCE
 
     label = norm(pm.match_label)
     # No fixture label on the row: fall back to same day + same league.
