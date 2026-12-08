@@ -7,10 +7,10 @@ class FriendliesController < ApplicationController
   GUEST_COOKIE = :friendly_guest_keys
 
   before_action :require_login, only: [ :index, :new, :create, :edit, :update, :destroy, :archive, :archive_all,
-                                        :add_player, :toggle_spot, :set_level, :generate, :swap, :set_done,
+                                        :add_player, :toggle_spot, :set_court_levels, :generate, :swap, :set_done,
                                         :remove_score, :lock_scores ]
   before_action :load_friendly, except: [ :index, :new, :create, :archive_all ]
-  before_action :require_organizer, only: [ :edit, :update, :destroy, :archive, :add_player, :toggle_spot, :set_level,
+  before_action :require_organizer, only: [ :edit, :update, :destroy, :archive, :add_player, :toggle_spot, :set_court_levels,
                                             :generate, :swap, :set_done, :remove_score, :lock_scores ]
 
   # GET /friendlies — every friendly I organized or joined, newest first.
@@ -80,6 +80,7 @@ class FriendliesController < ApplicationController
     end
 
     spot = @friendly.spots.new
+    spot.level = level_param if @friendly.by_level?
     if current_user
       spot.user = current_user
       spot.name = current_user.name
@@ -124,14 +125,21 @@ class FriendliesController < ApplicationController
     redirect_to friendly_path(@friendly, anchor: "lineup")
   end
 
-  # PATCH /f/:token/spots/:spot_id/level — organizer sets a player's level
-  # (blank = use the USTA rating on their account, if they have one).
+  # PATCH /f/:token/spots/:spot_id/level — the organizer, or the player
+  # themselves (Tara, Dec 8 2026), sets a level (blank = use the USTA rating
+  # on their account, if they have one).
   def set_level
     spot = @friendly.spots.find_by(id: params[:spot_id])
-    value = Float(params[:level], exception: false)
-    value = nil unless Friendly::LEVEL_CHOICES.include?(value)
-    spot&.update!(level: value)
+    return redirect_to(friendly_path(@friendly), alert: "You can only change your own level.") unless spot && can_set_level?(spot)
+    spot.update!(level: level_param)
     redirect_to friendly_path(@friendly, anchor: "players")
+  end
+
+  # PATCH /f/:token/court_levels — organizer picks a level for each court.
+  def set_court_levels
+    @friendly.set_court_levels!(params[:levels])
+    redirect_to friendly_path(@friendly, anchor: "court-levels"),
+                notice: @friendly.lineup? ? "Court levels saved. Regenerate the unplayed sets to use them." : "Court levels saved."
   end
 
   # POST /f/:token/lineup — (re)generate every set not marked played.
@@ -268,6 +276,16 @@ class FriendliesController < ApplicationController
     @friendly.spot_for(current_user) ||
       @friendly.spots.detect { |s| s.guest_key.present? && guest_keys.include?(s.guest_key) }
   end
+
+  def level_param
+    value = Float(params[:level], exception: false)
+    Friendly::LEVEL_CHOICES.include?(value) ? value : nil
+  end
+
+  def can_set_level?(spot)
+    organizer? || spot == my_spot
+  end
+  helper_method :can_set_level?
 
   def can_remove?(spot)
     organizer? ||

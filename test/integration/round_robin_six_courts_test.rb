@@ -98,7 +98,7 @@ class RoundRobinSixCourtsTest < ActionDispatch::IntegrationTest
     patch friendly_path(rr), params: { friendly: { level_mode: "same" } }
     get friendly_path(rr)
     assert_match(/2 players have no level/, response.body)
-    assert_select "select[name=level]", count: 24
+    assert_select ".cr-fr-list select[name=level]", count: 24
 
     patch friendly_spot_level_path(rr, spot_id: g1.id), params: { level: "3.5" }
     patch friendly_spot_level_path(rr, spot_id: g2.id), params: { level: "3.5" }
@@ -138,5 +138,58 @@ class RoundRobinSixCourtsTest < ActionDispatch::IntegrationTest
     assert_nil rr.max_courts
     get friendly_path(rr)
     assert_select "select[name=level]", count: 0
+  end
+
+  test "levels per court: organizer sets Court 1–2 = 4.0, Courts 3–6 = 3.5; players pick their own level" do
+    rr = book_with(0)
+    patch friendly_path(rr), params: { friendly: { level_mode: "courts" } }
+    assert_equal "courts", rr.reload.level_mode
+
+    # Players pick their own level when they add their name (signed out = guest).
+    reset!
+    8.times { |i| post claim_friendly_path(rr), params: { name: "Four #{i}", level: "4.0" }; reset! }
+    16.times { |i| post claim_friendly_path(rr), params: { name: "ThreeFive #{i}", level: "3.5" }; reset! }
+    rr.reload
+    assert_equal 24, rr.spots.size
+    assert_equal 4.0, rr.level_for(rr.spots.find_by(name: "Four 0"))
+
+    # A guest can change their own level, not someone else's.
+    post claim_friendly_path(rr), params: { name: "Late Guest", level: "4.5" }
+    late = rr.reload.spots.find_by(name: "Late Guest")
+    assert_equal 4.5, late.level.to_f
+    patch friendly_spot_level_path(rr, spot_id: late.id), params: { level: "4.0" }
+    assert_equal 4.0, late.reload.level.to_f
+    other = rr.spots.find_by(name: "Four 0")
+    patch friendly_spot_level_path(rr, spot_id: other.id), params: { level: "3.0" }
+    assert_equal 4.0, other.reload.level.to_f, "can't change someone else's level"
+
+    # Organizer sets the court levels.
+    post session_path, params: { email: @org.email, password: "tennis-123" }
+    patch friendly_court_levels_path(rr), params: { levels: [ "4.0", "4.0", "3.5", "3.5", "3.5", "3.5" ] }
+    assert_equal [ 4.0, 4.0, 3.5, 3.5, 3.5, 3.5 ], rr.reload.court_level_list
+    get friendly_path(rr)
+    assert_select "form#court-levels select[name='levels[]']", count: 6
+    assert_match(/Court 1: 4\.0 · Court 2: 4\.0 · Court 3: 3\.5/, response.body)
+
+    post friendly_lineup_path(rr)
+    follow_redirect!
+    levels = rr.reload.levels_by_name
+    rr.lineup_sets.each do |set|
+      set["courts"].first(2).each { |c| assert c.all? { |n| levels[n] == 4.0 }, "courts 1–2 are all 4.0: #{c}" }
+      set["courts"].drop(2).each { |c| assert c.all? { |n| levels[n] == 3.5 }, "courts 3–6 are all 3.5: #{c}" }
+    end
+    assert_empty rr.repeat_partners(rr.lineup_sets)
+    assert_select ".cr-fr-court-label", text: /Court 1 · 4\.0/
+    assert_select ".cr-fr-court-label", text: /Court 6 · 3\.5/
+
+    # Organizer swaps two players across courts in set 1: it sticks, later sets stay as they were.
+    set2_before = rr.lineup_sets[1]
+    a = rr.lineup_sets[0]["courts"][0][0]
+    b = rr.lineup_sets[0]["courts"][2][0]
+    patch swap_friendly_lineup_path(rr), params: { set: 0, a: "0-0", b: "2-0" }
+    rr.reload
+    assert_equal b, rr.lineup_sets[0]["courts"][0][0]
+    assert_equal a, rr.lineup_sets[0]["courts"][2][0]
+    assert_equal set2_before, rr.lineup_sets[1]
   end
 end

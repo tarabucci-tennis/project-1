@@ -54,6 +54,7 @@ Rails.application.routes.draw do
   post   "f/:token/players", to: "friendlies#add_player", as: :friendly_players
   patch  "f/:token/spots/:spot_id/toggle", to: "friendlies#toggle_spot", as: :toggle_friendly_spot
   patch  "f/:token/spots/:spot_id/level", to: "friendlies#set_level", as: :friendly_spot_level
+  patch  "f/:token/court_levels", to: "friendlies#set_court_levels", as: :friendly_court_levels
   post   "f/:token/lineup", to: "friendlies#generate", as: :friendly_lineup
   patch  "f/:token/lineup/swap", to: "friendlies#swap", as: :swap_friendly_lineup
   patch  "f/:token/lineup/sets/:set/done", to: "friendlies#set_done", as: :friendly_set_done

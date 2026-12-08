@@ -5,8 +5,8 @@
     <span class="cr-fr-name"><%= spot.name %></span>
     <% if @friendly.by_level? %>
       <% lv = @friendly.level_for(spot) %>
-      <% if organizer? %>
-        <%# Organizer sets a level (guests have none); blank = their account's USTA rating. %>
+      <% if can_set_level?(spot) %>
+        <%# The organizer, or the player themselves, sets a level (guests have none); blank = their account's USTA rating. %>
         <%= form_with url: friendly_spot_level_path(@friendly, spot_id: spot.id), method: :patch,
               data: { turbo: false }, class: "cr-fr-level-form" do %>
           <% rated = spot.user&.ntrp_rating %>
