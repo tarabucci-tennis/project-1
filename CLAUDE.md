@@ -82,6 +82,22 @@ has none (`prepare_open_lines`). A line someone else took meanwhile → "Someone
 fills only when every line is in (`fill_team_result`). Tests: `test/integration/quick_score_entry_test.rb`. Next: a paid
 screenshot reader (Claude API) with cost caps; Tara chose both (Dec 8).
 
+## SCREENSHOT READER (Tara, Dec 8 2026: chose "Both": free typing + paid photo reading)
+
+On "Add my score" (`matches/edit_my_line`), a "Have a screenshot of the scores?" box (`.cr-sr-box`, block "SCREENSHOT
+READER") posts the picture to `matches#read_score`. `ScoreReader` sends it to the Claude API (Ruby gem `anthropic`, model
+`claude-opus-5-5` unless `SCORE_READER_MODEL` is set, effort low, JSON schema output) and the form opens FILLED (her line
+by her name via `UstaPlayerResultsImport.same_person?`, sets, partner, opponents, W/L). Nothing saves until she taps Save.
+**Cost guardrails (Tara worried about runaway bills):** sign-in + team member; off with no key; one paid read per match
+(teammates reuse the match's successful read free; at most `ScoreReader::PER_MATCH` = 3 paid tries); none once the team
+result is in; `ScoreRead::PER_USER_PER_DAY` = 5 a player a day; site-wide `ScoreRead.monthly_limit` (300, or the number in
+`/root/secrets/score_reader_monthly_limit`) pauses it for the month; pictures only, max 5 MB. Every paid call is a
+`score_reads` row (tokens, status); admins see **/admin/score-reads** ("Screenshot reads (N)" in the menu): count vs cap +
+estimated $. **Key ONLY on the droplet:** `/root/secrets/anthropic_api_key`, read by `bin/server-secrets.sh`, passed by
+force-/auto-deploy as `ANTHROPIC_API_KEY`. Tara must also set a monthly spend limit (~$20) in the Anthropic Console.
+Never tested against the real API from here (tests use a fake client; request shape checked against a local stub).
+Tests: `test/integration/screenshot_reader_test.rb`.
+
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 
 Team page Schedule header (`.cr-usta-refresh`): "Upload latest Team Summary" (a label around a hidden file box; picking

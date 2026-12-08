@@ -8516,3 +8516,32 @@ html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); 
 }
 .cr-ml-pick-opt input:checked + span { background: #3F6C8A; border-color: #3F6C8A; color: #fff; }
 .cr-ml-pick-opt input:focus-visible + span { outline: 2px solid #1B6B5A; outline-offset: 2px; }
+
+/* ── SCREENSHOT READER (Tara, Dec 8 2026) ──
+   "Have a screenshot?" box above the score form; the file box hides inside
+   a Second button so phones show one tidy row. */
+.cr-sr-box {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: center;
+  margin: 0 0 16px; padding: 16px; background: #fff; border: 1px solid #cfd9e4; border-radius: 14px;
+}
+.cr-sr-text { display: flex; flex-direction: column; gap: 4px; color: #1B2A4A; font-size: 14px; }
+.cr-sr-text strong { font-size: 16px; }
+.cr-sr-actions { display: flex; gap: 8px; }
+.cr-sr-pick { position: relative; overflow: hidden; cursor: pointer; }
+.cr-sr-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cr-sr-name { grid-column: 1 / -1; font-size: 14px; color: #1B2A4A; }
+.cr-sr-name:empty { display: none; }
+.cr-sr-read { margin: 0 0 16px; padding: 12px 16px; background: #E4F3E8; border-radius: 14px; color: #1B2A4A; font-size: 14px; }
+.cr-sr-read summary { cursor: pointer; font-weight: 600; }
+.cr-sr-read ul { margin: 8px 0 0; padding-left: 18px; }
+.cr-sr-read li { margin: 4px 0; }
+@media (max-width: 720px) {
+  .cr-sr-box { grid-template-columns: 1fr; }
+  .cr-sr-actions > * { flex: 1 1 0; justify-content: center; }
+}
+.cr-sr-admin-list { display: grid; gap: 0; margin-top: 12px; }
+.cr-sr-admin-row {
+  display: grid; grid-template-columns: 130px minmax(0, 0.8fr) minmax(0, 1.4fr) 130px 70px; gap: 12px;
+  padding: 10px 0; border-top: 1px solid #dde3ea; font-size: 14px; color: #1B2A4A;
+}
+@media (max-width: 720px) { .cr-sr-admin-row { grid-template-columns: 1fr 1fr; } }

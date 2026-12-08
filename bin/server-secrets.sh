@@ -51,6 +51,21 @@ else
   echo "[secrets] Turnstile check: off (no keys in $SECRETS_DIR)"
 fi
 
+# 4. Screenshot reader (Claude API, Dec 8 2026). Optional: the Anthropic API key in
+#    $SECRETS_DIR/anthropic_api_key (never in GitHub). No file = the reader is off
+#    and players type their scores. A number in score_reader_monthly_limit
+#    changes the site's monthly read cap (default 300).
+ANTHROPIC_API_KEY=""
+SCORE_READER_MONTHLY_LIMIT=""
+[ -s "$SECRETS_DIR/anthropic_api_key" ] && ANTHROPIC_API_KEY=$(tr -d '[:space:]' < "$SECRETS_DIR/anthropic_api_key")
+[ -s "$SECRETS_DIR/score_reader_monthly_limit" ] && SCORE_READER_MONTHLY_LIMIT=$(tr -dc '0-9' < "$SECRETS_DIR/score_reader_monthly_limit")
+export ANTHROPIC_API_KEY SCORE_READER_MONTHLY_LIMIT
+if [ -n "$ANTHROPIC_API_KEY" ]; then
+  echo "[secrets] Screenshot reader: ON"
+else
+  echo "[secrets] Screenshot reader: off (no key in $SECRETS_DIR)"
+fi
+
 cr_git_fetch() {
   if [ -n "$GH_TOKEN" ]; then
     local auth

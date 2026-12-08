@@ -100,15 +100,25 @@ class MatchesController < ApplicationController
   # saved scores, or in the posted lineup. Captains can still change it all.
   def edit_my_line
     @match = @team.matches.find(params[:id])
-    @line = my_line_for(@match, current_user)
-    unless @line
-      # Not on a line (no lineup posted, Tara Dec 8 2026): pick an open line.
-      return redirect_to(team_match_path(@team, @match), alert: "Scores can be added once the match day comes.") unless @match.started?
-      prepare_open_lines(@match)
-      @open_lines = @match.open_lines.sort_by(&:position)
-      return redirect_to(team_match_path(@team, @match), alert: "Every line already has a score or players. Ask your captain to change it.") if @open_lines.empty?
+    load_my_line_form
+  end
+
+  # POST /teams/:team_id/matches/:id/read_score — a screenshot or photo of the
+  # scorecard; Claude reads it and the form opens filled in (nothing saves
+  # until she taps Save). Paid, so ScoreReader caps it (Tara, Dec 8 2026).
+  def read_score
+    @match = @team.matches.find(params[:id])
+    return if load_my_line_form
+
+    result = ScoreReader.new(user: current_user, match: @match, file: params[:screenshot]).call
+    if result.ok
+      @prefill = prefill_from_read(result.read)
+      flash.now[:notice] = @prefill[:found] ? "Read it! Check your score below, then tap Save." :
+        "Read it, but I couldn't find your name. Here's what it says; please pick your line and type your score."
+    else
+      flash.now[:alert] = result.message
     end
-    @partner_options = partner_options(@line)
+    render :edit_my_line
   end
 
   def update_my_line
@@ -294,6 +304,59 @@ class MatchesController < ApplicationController
 
   # Lines in the team's format. Singles take the first positions, doubles
   # follow (positions are unique per match).
+  # Sets @line (or @open_lines) for her score form. Redirects and returns
+  # true when there's nothing she can fill in.
+  def load_my_line_form
+    @line = my_line_for(@match, current_user)
+    unless @line
+      # Not on a line (no lineup posted, Tara Dec 8 2026): pick an open line.
+      unless @match.started?
+        redirect_to(team_match_path(@team, @match), alert: "Scores can be added once the match day comes.")
+        return true
+      end
+      prepare_open_lines(@match)
+      @open_lines = @match.open_lines.sort_by(&:position)
+      if @open_lines.empty?
+        redirect_to(team_match_path(@team, @match), alert: "Every line already has a score or players. Ask your captain to change it.")
+        return true
+      end
+    end
+    @partner_options = partner_options(@line)
+    @can_read_screenshot = ScoreReader.configured? && @match.result.blank?
+    false
+  end
+
+  # What a screenshot read means for HER line: position, sets, partner,
+  # opponents, W/L. found: false when her name isn't on it.
+  def prefill_from_read(read)
+    lines = read.lines
+    mine = lines.find { |l| Array(l["our_players"]).any? { |n| UstaPlayerResultsImport.same_person?(n, current_user.name) } }
+    return { found: false, lines: lines } unless mine
+
+    partner_name = Array(mine["our_players"]).reject { |n| UstaPlayerResultsImport.same_person?(n, current_user.name) }.first
+    partner = partner_name && @partner_options.find { |u| UstaPlayerResultsImport.same_person?(u.name, partner_name) }
+    {
+      found: true, lines: lines,
+      position: read_position(mine),
+      sets: Array(mine["sets"]).first(3).map { |st| [ st["ours"], st["theirs"] ] },
+      partner_id: partner&.id,
+      opponents: Array(mine["their_players"]).join(" / ").presence,
+      result: (mine["our_result"] if %w[win loss].include?(mine["our_result"]))
+    }
+  end
+
+  def read_position(line)
+    plan = @team.lineup_slot_plan.keys
+    singles = plan.count { |(t, _)| t == "singles" }
+    if line["line_type"] == "singles"
+      line["line_number"].to_i
+    else
+      level = line["line_label"].to_s[/\d\.\d/]
+      by_level = level && (1..plan.size).find { |p| @team.doubles_line_level(p) == level }
+      singles + (by_level || line["line_number"].to_i)
+    end
+  end
+
   # Lines to claim: the league's usual lines, made if the match has none (or
   # its unused lines are the wrong layout).
   def prepare_open_lines(match)
