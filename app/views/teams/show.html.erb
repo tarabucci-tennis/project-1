@@ -3,6 +3,7 @@
 <div class="cr-team-page">
 
   <%= link_to "← My Teams", teams_path, class: "cr-back-link" %>
+  <% if @season_teams.any? %><%= render "teams/season_switch", teams: @season_teams, current: @team %><% end %>
 
   <% can_archive = @is_captain || @team.user_id == current_user.id %>
   <% if @team.archived? %>

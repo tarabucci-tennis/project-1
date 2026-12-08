@@ -561,7 +561,10 @@ partial; `@captain_team_ids` in teams#index. /friendlies uses the full column wi
   Davidse was skipped by the data update** (both can sign in, or not exactly 2 records): check Possible duplicates.
 - **Why duplicates appear:** sign-up and the captain's "add player by name + email" create a new person without reusing a
   same-name roster placeholder. Deliberately NOT auto-claiming (anyone could join a stranger's teams by typing a name).
-- Kiss My Ace and Kiss My Ace Winter are two teams (separate seasons). Tri Hards dropped to Past Seasons on Nov 16–17
+- Kiss My Ace and Kiss My Ace Winter are two teams (separate seasons). **Season link (Tara, Dec 8 2026):** `tennis_teams.next_season_team_id`
+  (Kiss My Ace → Kiss My Ace Winter, set by a database update). `/teams/:id` and `/teams/:id/matches` redirect to the newest
+  linked season the viewer is on; `?season=ID` keeps an older one. Season row `teams/_season_switch` (`.cr-season-switch`).
+  Other teams have no link yet: set the column to link a new season. Tri Hards dropped to Past Seasons on Nov 16–17
   because someone tapped Archive (nothing archives by date); a captain can tap **Restore to active**.
 
 **Lessons:**

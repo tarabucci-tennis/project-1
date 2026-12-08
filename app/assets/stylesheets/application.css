@@ -8365,3 +8365,12 @@ html body .cr-peek a.cr-peek-btn, html body .cr-peek a.cr-peek-btn:visited { col
   html body .cr-subtab:nth-child(5):last-child { grid-column: span 3; }
   html body .cr-subtab:nth-child(7):last-child { grid-column: 1 / -1; }
 }
+
+/* ── SEASON SWITCH (Tara, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
+   Small row under "← My Teams": the newest season opens by default, older
+   seasons one tap away. Current season = deep green, others outlined. Sizes follow the RULEBOOK. */
+.cr-season-switch { max-width: var(--cr-col); margin: 0 auto 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #1B2A4A; }
+.cr-season-switch-label { font-size: var(--cr-fs-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-right: 4px; }
+html body .cr-season-switch-item { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid #cfd9e4; background: #fff; color: #1B2A4A; font-size: var(--cr-fs-detail); font-weight: 600; text-decoration: none; white-space: nowrap; }
+html body a.cr-season-switch-item:hover { border-color: var(--cr-deep-green); }
+html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); border-color: var(--cr-deep-green); color: #fff; }
