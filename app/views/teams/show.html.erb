@@ -243,6 +243,10 @@
                 <%= @team.usta_summary_uploaded_at ? @team.usta_summary_uploaded_at.in_time_zone("Eastern Time (US & Canada)").strftime("%b %-d, %-l:%M %p") : "none yet" %></span>
             </div>
           <% end %>
+          <% if @team.league_category == "USTA" %>
+            <%# Anyone on the team: one or many TennisLink Scorecards, Districts too (Tara, Dec 8 2026). %>
+            <%= link_to "Upload USTA scorecards", usta_upload_team_path(@team), class: "cr-btn cr-btn-outline cr-usta-cards-btn" %>
+          <% end %>
           <% if @is_captain %>
             <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
               + Add match

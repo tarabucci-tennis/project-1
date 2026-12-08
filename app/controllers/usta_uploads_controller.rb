@@ -5,6 +5,7 @@
 # in the cache between the preview and the save, keyed by a random token.
 class UstaUploadsController < ApplicationController
   MAX_BYTES = 2.megabytes
+  BULK_MAX = 30
   CAPTAINS_ONLY = "Only captains can upload the Team Summary or Match Summary. Players can upload a match's Scorecard.".freeze
 
   before_action :require_login
@@ -16,7 +17,10 @@ class UstaUploadsController < ApplicationController
 
   # POST /teams/:id/usta_upload — parse the file and show the preview.
   def preview
-    file = params[:file]
+    files = Array(params[:files]).compact_blank
+    return bulk_scorecards(files) if files.size > 1
+
+    file = files.first || params[:file]
     if file.blank?
       return redirect_to usta_upload_team_path(@team), alert: "Choose the Team Summary file first."
     end
@@ -84,6 +88,37 @@ class UstaUploadsController < ApplicationController
   end
 
   private
+
+  # Several Scorecards picked at once (Tara, Dec 8 2026: a captain adding a
+  # whole season, or a Districts weekend, after the fact). Each file that is a
+  # Scorecard for this team is saved onto its match straight away (no preview
+  # per file); a match that already has line scores is left alone, so nothing
+  # typed in or uploaded earlier is replaced without asking. The page lists
+  # what happened to every file.
+  def bulk_scorecards(files)
+    @results = files.first(BULK_MAX).map do |file|
+      name = file.respond_to?(:original_filename) ? file.original_filename.to_s : "file"
+      next { name: name, status: :too_big } if file.size > MAX_BYTES
+
+      scorecard = UstaScorecardParser.parse(file.read.to_s.force_encoding("UTF-8").scrub)
+      next { name: name, status: :not_scorecard } unless scorecard.scorecard?
+
+      import = UstaScorecardImport.new(@team, scorecard)
+      plan = import.plan
+      row = { name: name, date: scorecard.date, opponent: plan.opponent }
+      next row.merge(status: :other_team) unless import.ours?
+      next row.merge(status: :already_scored) if scored?(plan.match)
+
+      added = plan.match.nil?
+      import.apply!
+      row.merge(status: added ? :added : :filled, won: plan.won, lost: plan.lost)
+    rescue StandardError => e
+      Rails.logger.warn("Bulk scorecard failed: #{e.class}: #{e.message}")
+      { name: name, status: :unreadable }
+    end
+    @skipped_over_limit = [ files.size - BULK_MAX, 0 ].max
+    render :bulk_result
+  end
 
   def load_team
     @team = TennisTeam.find_by(id: params[:id])

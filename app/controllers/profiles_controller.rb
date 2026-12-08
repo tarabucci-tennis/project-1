@@ -73,6 +73,9 @@ class ProfilesController < ApplicationController
       else
         "Saved your USTA results: #{outcome.added} new, #{outcome.updated} updated."
       end
+      if outcome.lines_filled.to_i.positive?
+        note += " #{outcome.lines_filled} #{outcome.lines_filled == 1 ? 'line was' : 'lines were'} also added to your team's matches, so your team page stats count them."
+      end
       redirect_to profile_path(anchor: "league-history"), notice: note
     when :wrong_player
       redirect_to profile_usta_results_path,

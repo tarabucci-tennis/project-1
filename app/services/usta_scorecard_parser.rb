@@ -15,9 +15,20 @@ require "date"
 class UstaScorecardParser
   Line = Struct.new(:label, :line_type, :number, :home_players, :visitor_players,
                     :winner, :sets, :state, keyword_init: true)
-  Result = Struct.new(:match_id, :status, :date, :home_team, :visitor_team, :lines, keyword_init: true) do
+  Result = Struct.new(:match_id, :status, :date, :home_team, :visitor_team, :lines, :league_title, keyword_init: true) do
     def scorecard?
       lines.any? && home_team.present? && visitor_team.present?
+    end
+
+    # "Scorecard for Match # 1001 in Adult 18 & Over District Championship"
+    # → "Districts". Nil for a regular-season match (or when the header
+    # doesn't say). Not yet checked against a real Districts file.
+    def playoff_level
+      case league_title.to_s
+      when /national/i  then "Nationals"
+      when /sectional/i then "Sectionals"
+      when /district/i  then "Districts"
+      end
     end
   end
 
@@ -39,7 +50,8 @@ class UstaScorecardParser
             parse_date(@text[%r{Date Scheduled:\s*(\d{1,2}/\d{1,2}/\d{4})}, 1]),
       home_team: home,
       visitor_team: visitor,
-      lines: lines
+      lines: lines,
+      league_title: @text[/Scorecard for Match #\s*\d+\s+in\s+(.*?)\s*Status:/i, 1]&.strip.presence
     )
   end
 
