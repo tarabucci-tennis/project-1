@@ -3862,22 +3862,9 @@ button.cr-header-pill {
 @media (max-width: 720px) {
   .cr-bottom-nav { display: block; }
 
-  /* On mobile, the bottom nav already covers Schedule / Standings /
-     Roster navigation, so the per-team sub-tabs at the top of the
-     team show page are redundant. Hide the sub-tab strip and show
-     ALL panels stacked vertically so nothing becomes unreachable
-     (Availability / Player Stats / Captain Dashboard still get
-     rendered, just one after another down the page). */
-  .cr-subtabs { display: none !important; }
-
-  [data-controller="team-tabs"] [data-team-tabs-target="panel"] {
-    display: block !important;
-    margin-bottom: 28px;
-  }
-
-  [data-controller="team-tabs"] [data-team-tabs-target="panel"]:last-of-type {
-    margin-bottom: 0;
-  }
+  /* Phones show the team tabs and one tab at a time, like computers
+     (Tara, Dec 8 2026). The tab bar's phone layout lives in TEAM PAGE
+     at the end of this file. */
 }
 
 @media (max-width: 380px) {
@@ -8237,6 +8224,72 @@ html body .cr-landing-feature-title {
   html body .cr-dash-cal-full .cr-dash-cal-chip { font-size: 0.5625rem; }
   html body .cr-dash-cal-full .cr-dash-cal-more { font-size: 0.5625rem; }
 }
+
+/* ═══ TEAM PAGE (design rulebook step 2, Tara Dec 8 2026) ═══
+   One tab at a time on every screen. The tab bar is a solid white card so the
+   ball doodles never sit behind the tab words. Phones: the tabs sit in an even
+   3-across grid (no sideways swipe); a 7th tab (Captain) takes a full row. */
+html body.cr-ctx-teams-show .cr-subtabs,
+html body .cr-subtabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: visible;
+  background: #fff;
+  border: 1px solid var(--cr-card-border, #cfd9e4);
+  border-radius: var(--cr-r-card, 14px);
+  padding: 4px 8px;
+  margin-bottom: var(--cr-s5, 24px);
+  gap: 0;
+}
+html body .cr-subtab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px 8px;
+  font-size: var(--cr-fs-detail, 0.875rem);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--cr-navy, #1B2A4A);
+}
+html body .cr-subtab-active { font-weight: 700; }
+@media (max-width: 720px) {
+  html body.cr-ctx-teams-show .cr-subtabs,
+  html body .cr-subtabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 4px;
+    gap: 2px;
+  }
+  html body .cr-subtab {
+    padding: 10px 4px;
+    min-height: 44px;
+    border-radius: var(--cr-r-sm, 8px);
+    box-shadow: none !important;
+    border-bottom: 0 !important;
+  }
+  html body .cr-subtab:nth-child(7):last-child { grid-column: 1 / -1; }
+  html body .cr-subtab-active,
+  html body.cr-ctx-teams-show .cr-subtab-active {
+    background: var(--cr-deep-green, #1B6B5A);
+    color: #fff !important;
+  }
+}
+/* Team page titles sit on a page-coloured strip so no doodle runs behind the words. */
+html body.cr-ctx-teams-show .cr-section-title,
+html body.cr-ctx-teams-show .cr-captain-section-title,
+html body.cr-ctx-teams-show .cr-chart-section-title {
+  background: var(--cr-bg, #eaf5fc);
+  box-shadow: 0 0 0 6px var(--cr-bg, #eaf5fc);
+  position: relative;
+  z-index: 1;
+}
+html body.cr-ctx-teams-show .cr-chart-section .cr-chart-section-title { background: transparent; box-shadow: none; }
+html body .cr-team-colors-text { margin-left: 0; }
+@media (max-width: 720px) {
+  /* Banner numbers: an even 2 x 2 on phones, never three plus one alone. */
+  html body .cr-team-hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+}
+
 /* ── SEASON SWITCH (Tara, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
    Small row under "← My Teams": the newest season opens by default, older
    seasons one tap away. Current season = deep green, others outlined. Sizes follow the RULEBOOK. */
