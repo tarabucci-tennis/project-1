@@ -16,10 +16,10 @@ class RepeatFixesTest < ActionDispatch::IntegrationTest
 
   test "a finished match offers no Set Lineup or Ask who can play; an upcoming one still does" do
     get team_match_path(@team, @done)
-    assert_select "a", text: "Set Lineup", count: 0
+    assert_select "a", text: "Set lineup", count: 0
     assert_no_match(/Ask who can play/, response.body)
     get team_match_path(@team, @next)
-    assert_select "a", text: "Set Lineup"
+    assert_select "a", text: "Set lineup"
   end
 
   test "team page: no Set lineup link for the finished match, still there for the upcoming one" do

@@ -294,6 +294,18 @@ DESIGN SYSTEM notes below, or an older prompt) contradicts this, THIS wins. Live
 - Check for regressions with a computed-style scan (a Playwright script flagging gold-ish colours and navy-filled
   buttons on every page) rather than grepping CSS: old rules are overridden, not deleted.
 
+## RULEBOOK — sizes, fonts, buttons (Tara approved the design audit, Dec 8 2026)
+
+Audit: https://claude.ai/artifact/UR85grxRwWnVrzR2oybjNf. Block "RULEBOOK" at the end of application.css (tokens
+`--cr-fs-*`, `--cr-s1..8`, `--cr-r-*`). Text sizes ONLY 12/14/16/18/24/28/36px (nothing under 12; one temporary exception:
+phone month-calendar chips, until the My Teams step); Fraunces for titles/names, Inter for everything else (Bebas Neue and
+JetBrains Mono removed; logo untouched); buttons = Main (blue) / Second (white + #b9c6d4 outline), radius 8px, 44px or 36px
+in list rows, sentence-case labels ("Set lineup", never "Set Lineup"); corners 8 / 14 / pill (status pills only); page
+widths 920 (pages) and 680 (forms) only. Every page title = `.cr-page-title` / main h1 at 36px (28 on phones).
+Tara's answers: phone team page shows ONE tab at a time; doodles stay but never behind titles/tabs; remove the team page's
+four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page → 3 My Teams →
+4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+
 ## UPCOMING LAYOUT (Tara, Nov 23 2026): option B
 
 My Teams → Upcoming keeps band cards two across, under week headings "This week / Next week / Later" (`week_bucket` in

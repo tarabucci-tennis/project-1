@@ -4,7 +4,7 @@
   <div class="cr-section" style="max-width: 720px; margin: 24px auto;">
     <%= link_to "← Back to #{@team.name}", team_path(@team, anchor: "standings"), class: "cr-back-link", style: "display:inline-block; margin-bottom: 12px;" %>
     <h1 class="cr-section-title" style="margin-bottom: 6px;">Edit Team Info</h1>
-    <p style="font-size: 0.85rem; color: var(--cr-text-muted); margin-bottom: 20px;">
+    <p style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 20px;">
       These details show at the top of your Standings tab, TennisLink-style. Fill in whatever you know — blank fields are simply hidden.
     </p>
 
@@ -67,7 +67,7 @@
       </div>
 
       <div style="display:flex; gap:12px; margin-top: 22px;">
-        <%= f.submit "Save Team Info", class: "cr-btn cr-btn-gold" %>
+        <%= f.submit "Save team info", class: "cr-btn cr-btn-gold" %>
         <%= link_to "Cancel", team_path(@team, anchor: "standings"), class: "cr-btn cr-btn-outline" %>
       </div>
     <% end %>
