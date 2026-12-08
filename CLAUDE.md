@@ -27,15 +27,11 @@ the open items, one line each). When she says she did one, CHECK it yourself (li
 before ticking it here; never tick on her word alone if it can be checked. Keep this list current in the same PR as the work.
 
 Waiting on Tara (things only she can do):
-- [ ] **Delete the 2 RobertMah spam messages**: /admin/feedback → **Delete** on each (button added Dec 3 2026, admins only,
-      asks to confirm, can't be undone). Don't reply: it's a bot ("what's your price" in Danish/Afrikaans), and no reply route exists.
 - [ ] **Cloudflare CAPTCHA keys** → droplet Console: `echo 'SITE' > /root/secrets/turnstile_site_key`, same for
       `turnstile_secret_key`, then `SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh`. Check: `curl -s https://yourcourtreport.com/signup | grep cf-turnstile`.
 - [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.
 - [ ] **Password-reset check** (read-only, droplet Console) → did anyone use the reset hole before Nov 30?
-- [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
 - [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
-- [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
 - [ ] **Privacy Policy + Terms of Use (PR "Add Privacy Policy and Terms of Use pages")**: read /privacy and /terms and
       confirm the facts flagged in the PR (who runs the site, 18+, Pennsylvania law, $50 limit, 30-day deletion, deleted
       players' scores stay with name removed). It's a starting template, NOT legal advice: have the trademark lawyer glance at it.
@@ -49,6 +45,7 @@ backups). Recommended next: daily scheduled site check. Optional: Claude desktop
 so Claude can run the droplet Console checks for her instead of copy-paste. Not recommended: multi-agent workflows (cost).
 
 Done (keep the last few for context):
+- [x] RobertMah spam deleted · old DigitalOcean tokens revoked · daily site check set up — all Dec 8 2026.
 - [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
       CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
 
