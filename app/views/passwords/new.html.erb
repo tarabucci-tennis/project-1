@@ -3,7 +3,7 @@
 <div class="cr-landing">
   <div class="cr-landing-signin" style="margin-top: 40px;">
     <div class="cr-login-card">
-      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">
+      <h2 style="font-size: 1.125rem; margin-bottom: 4px;">
         <%= current_user.password_set? ? "Change your password" : "Set your password" %>
       </h2>
       <p class="cr-login-sub">
@@ -29,7 +29,7 @@
             <button type="button" class="cr-password-toggle" onclick="togglePassword(this)" aria-label="Show password">Show</button>
           </div>
         </div>
-        <%= f.submit "Save Password →" %>
+        <%= f.submit "Save password →" %>
       <% end %>
     </div>
   </div>

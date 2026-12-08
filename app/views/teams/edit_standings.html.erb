@@ -4,7 +4,7 @@
   <div class="cr-section" style="max-width: 720px; margin: 24px auto;">
     <%= link_to "← Back to #{@team.name}", team_path(@team, anchor: "standings"), class: "cr-back-link", style: "display:inline-block; margin-bottom: 12px;" %>
     <h1 class="cr-section-title" style="margin-bottom: 6px;">Edit Opponent Standings</h1>
-    <p style="font-size: 0.85rem; color: var(--cr-text-muted); margin-bottom: 18px;">
+    <p style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 18px;">
       USTA doesn't publish other teams' standings publicly, so enter them here from what you see when you're logged into TennisLink. Your own team's row is calculated automatically — you don't edit it.
     </p>
 
@@ -39,7 +39,7 @@
       </div>
 
       <div style="display:flex; gap:12px; margin-top: 20px;">
-        <%= submit_tag "Save Standings", class: "cr-btn cr-btn-gold" %>
+        <%= submit_tag "Save standings", class: "cr-btn cr-btn-gold" %>
         <%= link_to "Cancel", team_path(@team, anchor: "standings"), class: "cr-btn cr-btn-outline" %>
       </div>
     <% end %>

@@ -29,7 +29,12 @@ class TenniscoresRoster
   end
 
   def parse(html)
-    table = html[/<table[^>]*class="[^"]*team_roster_table[^"]*"[^>]*>(.*?)<\/table>/im, 1] || ""
+    # The web fetch hands back raw bytes. Read them as UTF-8 (as DeltriResults
+    # does), or a name like "Zoë" or "O’Brien" crashes the opponent pop-up
+    # with a server error when the page shows it (Frog Hollow Platinum, Dec 7
+    # 2026). Done here, not in #fetch, so pages already cached are fixed too.
+    html = html.to_s.dup.force_encoding(Encoding::UTF_8).scrub
+    table =html[/<table[^>]*class="[^"]*team_roster_table[^"]*"[^>]*>(.*?)<\/table>/im, 1] || ""
     group = "Players"
     table.scan(/<tr[^>]*>(.*?)<\/tr>/im).filter_map do |(row)|
       if (heading = row[/<th[^>]*class="[^"]*player_col\b[^"]*"[^>]*>(.*?)<\/th>/im, 1])

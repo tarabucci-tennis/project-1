@@ -5,7 +5,7 @@
     on your profile, which teammates can open. %>
 <div class="cr-team-page cr-settings">
   <%= link_to "← My profile", profile_path, class: "cr-back-link" %>
-  <h1 class="cr-section-title" style="font-size: 1.5rem;">Settings</h1>
+  <h1 class="cr-page-title">Settings</h1>
   <p class="cr-deltri-hint" style="margin-bottom: 22px;">Only you can see this page.</p>
 
   <section class="cr-section" id="league-link">
@@ -49,10 +49,10 @@
         <% @external_events.each do |ev| %>
           <div class="cr-match-row cr-cal-ev<%= ' cr-cal-ev-tennis' if ev.tennis %>">
             <div class="cr-match-date" style="min-width: auto; padding: 8px 12px;">
-              <div class="cr-match-date-month" style="font-size: 0.62rem;"><%= ev.starts_at&.in_time_zone&.strftime("%-m/%-d") %></div>
+              <div class="cr-match-date-month" style="font-size: 0.75rem;"><%= ev.starts_at&.in_time_zone&.strftime("%-m/%-d") %></div>
             </div>
             <div class="cr-match-info">
-              <div class="cr-match-opponent" style="font-size: 0.9rem;"><% if ev.tennis %><span class="cr-cal-ev-ball">🎾</span> <% end %><%= ev.title %></div>
+              <div class="cr-match-opponent" style="font-size: 0.875rem;"><% if ev.tennis %><span class="cr-cal-ev-ball">🎾</span> <% end %><%= ev.title %></div>
               <div class="cr-match-location"><%= [ ev.time_label, ev.location.presence ].compact.join(" · ").presence || (ev.all_day ? "All day" : "") %></div>
             </div>
           </div>

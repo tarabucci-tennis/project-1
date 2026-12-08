@@ -258,7 +258,7 @@
             </div>
           <% end %>
           <% if @is_captain %>
-            <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.85rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
+            <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
               + Add Match
             <% end %>
           <% end %>
@@ -383,7 +383,7 @@
                       <% if @is_captain %>
                         <% unless match.finished? %><%= render "matches/poll_share_button", match: match %><% end %>
                         <%= link_to edit_team_match_path(@team, match), class: "cr-chip-btn" do %>Edit Match<% end %>
-                        <% unless match.finished? %><%= link_to edit_team_match_lineup_path(@team, match), class: "cr-chip-btn" do %>Set Lineup<% end %><% end %>
+                        <% unless match.finished? %><%= link_to edit_team_match_lineup_path(@team, match), class: "cr-chip-btn" do %>Set lineup<% end %><% end %>
                         <%= link_to match.scores_button_label, edit_results_team_match_path(@team, match), class: "cr-chip-btn" %>
                       <% end %>
                     </div>
@@ -405,9 +405,9 @@
                       <% my_slot = lineup.slot_for(current_user) %>
                       <% if my_slot && my_slot.pending? %>
                         <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                          <span style="font-size: 0.85rem; font-weight: 600;">You're on <strong><%= my_slot.line_label %></strong> — can you play?</span>
-                          <%= link_to "✓ Confirm", confirm_team_match_lineup_path(@team, match, status: "confirmed"), method: :patch, class: "cr-btn cr-btn-gold", style: "padding: 6px 16px; font-size: 0.8rem;" %>
-                          <%= link_to "✗ Can't Play", confirm_team_match_lineup_path(@team, match, status: "declined"), method: :patch, class: "cr-btn cr-btn-outline", style: "padding: 6px 16px; font-size: 0.8rem;" %>
+                          <span style="font-size: 0.875rem; font-weight: 600;">You're on <strong><%= my_slot.line_label %></strong> — can you play?</span>
+                          <%= link_to "✓ Confirm", confirm_team_match_lineup_path(@team, match, status: "confirmed"), method: :patch, class: "cr-btn cr-btn-gold", style: "padding: 6px 16px; font-size: 0.75rem;" %>
+                          <%= link_to "✗ Can't Play", confirm_team_match_lineup_path(@team, match, status: "declined"), method: :patch, class: "cr-btn cr-btn-outline", style: "padding: 6px 16px; font-size: 0.75rem;" %>
                         </div>
                       <% end %>
                     <% elsif !@is_captain %>
@@ -588,7 +588,7 @@
     <div data-team-tabs-target="panel" style="display: none;">
       <section class="cr-section">
         <h2 class="cr-section-title">My Availability</h2>
-        <p style="font-size: 0.85rem; color: var(--cr-text-muted); margin-bottom: 16px;">
+        <p style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 16px;">
           Let your captain know if you can play each match.
         </p>
         <% if @upcoming_matches.any? %>
@@ -651,7 +651,7 @@
           <% if @is_captain && @roster.any? && @team.played_any_match? %>
             <%= form_with url: archive_season_team_path(@team), method: :post, local: true, style: "display: flex; gap: 6px; align-items: center;", data: { turbo_confirm: "Archive all #{@roster.size} players on this roster under season \"#{@team.season_name.presence || 'the current season'}\"? You can add a fresh roster after." } do |f| %>
               <%= hidden_field_tag :season, @team.season_name.presence %>
-              <%= f.submit "Archive Season", class: "cr-btn cr-btn-outline", style: "padding: 6px 14px; font-size: 0.78rem;" %>
+              <%= f.submit "Archive season", class: "cr-btn cr-btn-outline", style: "padding: 6px 14px; font-size: 0.75rem;" %>
             <% end %>
           <% end %>
         </div>
@@ -709,7 +709,7 @@
             <% end %>
           </div>
         <% else %>
-          <div class="cr-empty" style="padding: 24px; text-align: center; color: var(--cr-text-muted); font-size: 0.9rem;">
+          <div class="cr-empty" style="padding: 24px; text-align: center; color: var(--cr-text-muted); font-size: 0.875rem;">
             No active roster yet.
             <% if @is_captain %>
               Add players from the Captain tab or paste a roster there.
@@ -718,12 +718,12 @@
         <% end %>
 
         <% if @archived_rosters.any? %>
-          <h3 class="cr-section-title" style="font-size: 0.95rem; margin-top: 28px; margin-bottom: 8px;">Past Seasons</h3>
+          <h3 class="cr-section-title" style="font-size: 1rem; margin-top: 28px; margin-bottom: 8px;">Past Seasons</h3>
           <% @archived_rosters.each do |season, memberships| %>
             <details class="cr-archived-season" style="margin-bottom: 10px;">
-              <summary style="cursor: pointer; padding: 10px 14px; background: #fafbfc; border: 1px solid var(--cr-border); border-radius: 10px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <summary style="cursor: pointer; padding: 10px 14px; background: #fafbfc; border: 1px solid var(--cr-border); border-radius: 10px; font-weight: 600; font-size: 0.875rem; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                 <span><%= season %></span>
-                <span style="color: var(--cr-text-muted); font-size: 0.8rem; font-weight: 500;"><%= memberships.size %> player<%= "s" unless memberships.size == 1 %> ▾</span>
+                <span style="color: var(--cr-text-muted); font-size: 0.75rem; font-weight: 500;"><%= memberships.size %> player<%= "s" unless memberships.size == 1 %> ▾</span>
               </summary>
               <div class="cr-roster" style="margin-top: 6px;">
                 <% memberships.each do |membership| %>
@@ -764,7 +764,7 @@
              target="_blank"
              rel="noopener"
              class="cr-btn cr-btn-outline"
-             style="padding: 8px 14px; font-size: 0.78rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+             style="padding: 8px 14px; font-size: 0.75rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
                         <span>Open Full Stats Sheet</span>
           </a>
           <% end %>
@@ -947,7 +947,7 @@
                     <% else %>—<% end %>
                   </span>
                   <span class="cr-captain-col-stat">
-                    <% if ps[:user_id] %><%= link_to "view", player_path(ps[:user_id]), style: "color: var(--cr-text-light); font-size: 0.72rem; text-decoration: underline;", title: "#{ps[:name]}'s Court Report profile" %><% else %>—<% end %>
+                    <% if ps[:user_id] %><%= link_to "view", player_path(ps[:user_id]), style: "color: var(--cr-text-light); font-size: 0.75rem; text-decoration: underline;", title: "#{ps[:name]}'s Court Report profile" %><% else %>—<% end %>
                   </span>
                   <span class="cr-captain-col-stat"><%= ps[:matches_played] %></span>
                   <span class="cr-captain-col-stat" style="color: var(--cr-green);"><%= ps[:wins] %></span>
@@ -961,7 +961,7 @@
                 </div>
               <% end %>
             </div>
-            <p style="font-size: 0.8rem; color: var(--cr-text-muted); margin-top: 8px;">
+            <p style="font-size: 0.75rem; color: var(--cr-text-muted); margin-top: 8px;">
               <% if User::SHOW_COURT_REPORT_RATING %><strong>YCR</strong> = Court Report Rating, computed live from your entered scores<% else %><strong>NTRP</strong> = official USTA rating<% end %> — tap it for full stats. <strong>Profile</strong> = their Court Report page.
             </p>
           </div>
@@ -1218,7 +1218,7 @@
         </div>
 
         <% if @wins == 0 && @losses == 0 && @division_teams.none? { |dt| dt.wins > 0 || dt.losses > 0 } %>
-          <div style="text-align: center; padding: 16px 8px; color: var(--cr-text-light); font-size: 0.82rem;">
+          <div style="text-align: center; padding: 16px 8px; color: var(--cr-text-light); font-size: 0.875rem;">
             Standings will fill in here as match results are entered.
           </div>
         <% end %>
@@ -1265,26 +1265,26 @@
       <div data-team-tabs-target="panel" style="display: none;">
         <section class="cr-section">
           <h2 class="cr-section-title">Captain Dashboard</h2>
-          <p style="font-size: 0.85rem; color: var(--cr-text-muted); margin-bottom: 20px;">
+          <p style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 20px;">
             Only you can see this tab. Your team cannot.
           </p>
 
           <%# ── Playoff Path ── %>
           <div style="background: var(--cr-white); border: 1px solid var(--cr-border); border-radius: 10px; padding: 16px; margin-bottom: 28px;">
             <div style="font-size: 0.75rem; font-weight: 700; color: var(--cr-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Playoff Path</div>
-            <p style="font-size: 0.8rem; color: var(--cr-text-light); margin-bottom: 10px;">
+            <p style="font-size: 0.75rem; color: var(--cr-text-light); margin-bottom: 10px;">
               Won your flight? Move the team up. This shows a banner everyone sees, and new matches default to this stage.
               <% if @team.in_playoffs? %><br><strong>Currently: <%= @team.playoff_level %>.</strong><% else %><br>Currently: Regular Season.<% end %>
             </p>
             <%= form_with url: advance_team_path(@team), method: :post, local: true do %>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                <select name="playoff_level" style="flex: 1; min-width: 160px; padding: 8px 10px; font-size: 0.85rem; border: 1px solid var(--cr-border); border-radius: 6px;">
+                <select name="playoff_level" style="flex: 1; min-width: 160px; padding: 8px 10px; font-size: 0.875rem; border: 1px solid var(--cr-border); border-radius: 6px;">
                   <option value="" <%= "selected" unless @team.in_playoffs? %>>Regular Season</option>
                   <% TennisTeam::PLAYOFF_LEVELS.each do |lvl| %>
                     <option value="<%= lvl %>" <%= "selected" if @team.playoff_level == lvl %>><%= lvl %></option>
                   <% end %>
                 </select>
-                <button type="submit" class="cr-btn cr-btn-gold" style="padding: 8px 16px; font-size: 0.8rem; white-space: nowrap;">Update</button>
+                <button type="submit" class="cr-btn cr-btn-gold" style="padding: 8px 16px; font-size: 0.75rem; white-space: nowrap;">Update</button>
               </div>
             <% end %>
           </div>
@@ -1293,19 +1293,19 @@
           <div style="display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap;">
             <div style="flex: 1; min-width: 250px; background: var(--cr-white); border: 1px solid var(--cr-border); border-radius: 10px; padding: 16px;">
               <div style="font-size: 0.75rem; font-weight: 700; color: var(--cr-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Share Join Link</div>
-              <p style="font-size: 0.8rem; color: var(--cr-text-light); margin-bottom: 8px;">Send this link to players so they can join your team:</p>
+              <p style="font-size: 0.75rem; color: var(--cr-text-light); margin-bottom: 8px;">Send this link to players so they can join your team:</p>
               <div style="display: flex; gap: 6px; align-items: stretch;">
                 <input type="text"
                        id="cr-join-link-<%= @team.id %>"
                        value="<%= join_team_url(@team.ensure_join_code!, host: request.host) %>"
                        readonly
-                       style="flex: 1; min-width: 0; padding: 8px 10px; font-size: 0.8rem; border: 1px solid var(--cr-border); border-radius: 6px; background: var(--cr-bg); color: var(--cr-text);"
+                       style="flex: 1; min-width: 0; padding: 8px 10px; font-size: 0.75rem; border: 1px solid var(--cr-border); border-radius: 6px; background: var(--cr-bg); color: var(--cr-text);"
                        onclick="this.select();">
                 <button type="button"
                         class="cr-btn cr-btn-gold cr-copy-btn"
                         data-target="cr-join-link-<%= @team.id %>"
                         onclick="crCopyJoinLink(this)"
-                        style="padding: 8px 14px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;">
+                        style="padding: 8px 14px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;">
                   Copy
                 </button>
                 <% join_url = join_team_url(@team.ensure_join_code!, host: request.host) %>
@@ -1323,9 +1323,9 @@
               <div style="font-size: 0.75rem; font-weight: 700; color: var(--cr-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Add Player</div>
               <%= form_with url: add_player_team_path(@team), method: :post, local: true do |f| %>
                 <div style="display: flex; flex-direction: column; gap: 6px;">
-                  <input type="text" name="player_name" placeholder="Name" style="padding: 8px 10px; font-size: 0.85rem; border: 1px solid var(--cr-border); border-radius: 6px;">
-                  <input type="email" name="email" placeholder="Email" required style="padding: 8px 10px; font-size: 0.85rem; border: 1px solid var(--cr-border); border-radius: 6px;">
-                  <%= f.submit "Add to Roster", class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.8rem;" %>
+                  <input type="text" name="player_name" placeholder="Name" style="padding: 8px 10px; font-size: 0.875rem; border: 1px solid var(--cr-border); border-radius: 6px;">
+                  <input type="email" name="email" placeholder="Email" required style="padding: 8px 10px; font-size: 0.875rem; border: 1px solid var(--cr-border); border-radius: 6px;">
+                  <%= f.submit "Add to Roster", class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.75rem;" %>
                 </div>
               <% end %>
             </div>
@@ -1340,7 +1340,7 @@
           %>
           <div style="background: var(--cr-white); border: 1px solid var(--cr-border); border-radius: 10px; padding: 16px; margin-bottom: 28px;">
             <div style="font-size: 0.75rem; font-weight: 700; color: var(--cr-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Paste Roster</div>
-            <p style="font-size: 0.8rem; color: var(--cr-text-light); margin-bottom: 10px;">
+            <p style="font-size: 0.75rem; color: var(--cr-text-light); margin-bottom: 10px;">
               Copy the roster from USTA TennisLink (or any other site) and paste it below — one player per line. Ratings in parentheses are OK.
             </p>
             <form action="<%= paste_roster_team_path(@team) %>"
@@ -1351,9 +1351,9 @@
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
               <textarea name="roster" rows="8"
                         placeholder="One player per line, e.g. Jaclyn Groenen (4.0)"
-                        style="width: 100%; padding: 10px 12px; font-size: 0.85rem; border: 1px solid var(--cr-border); border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical;"></textarea>
+                        style="width: 100%; padding: 10px 12px; font-size: 0.875rem; border: 1px solid var(--cr-border); border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical;"></textarea>
               <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-                <button type="submit" class="cr-btn cr-btn-gold" style="padding: 8px 18px; font-size: 0.82rem;">Add These Players</button>
+                <button type="submit" class="cr-btn cr-btn-gold" style="padding: 8px 18px; font-size: 0.875rem;">Add These Players</button>
               </div>
             </form>
           </div>
@@ -1372,7 +1372,7 @@
                     <div class="cr-match-opponent">vs. <%= match.opponent %></div>
                     <div class="cr-match-location"><%= match.location %></div>
                   </div>
-                  <%= link_to "Set Lineup", edit_team_match_lineup_path(@team, match), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.8rem;" %>
+                  <%= link_to "Set lineup", edit_team_match_lineup_path(@team, match), class: "cr-btn cr-btn-gold cr-btn-compact" %>
                 </div>
 
                 <div class="cr-captain-avail-grid">
@@ -1452,7 +1452,7 @@
                   <span class="cr-captain-col-stat"><%= pa[:most_common_line] || "—" %></span>
                   <span class="cr-captain-col-stat"><%= pa[:wins] %>-<%= pa[:losses] %></span>
                   <span class="cr-captain-col-stat"><%= pa[:win_pct] %>%</span>
-                  <span class="cr-captain-col-stat"><% if pa[:user_id] %><%= link_to "view", player_path(pa[:user_id]), style: "color: var(--cr-text-light); font-size: 0.72rem; text-decoration: underline;", title: "#{pa[:name]}'s Court Report profile" %><% else %>—<% end %></span>
+                  <span class="cr-captain-col-stat"><% if pa[:user_id] %><%= link_to "view", player_path(pa[:user_id]), style: "color: var(--cr-text-light); font-size: 0.75rem; text-decoration: underline;", title: "#{pa[:name]}'s Court Report profile" %><% else %>—<% end %></span>
                 </div>
               <% end %>
             </div>
@@ -1478,7 +1478,7 @@
               </div>
             <% end %>
           <% else %>
-            <div style="text-align: center; padding: 30px 20px; color: var(--cr-text-light); font-size: 0.85rem; margin-top: 24px; background: var(--cr-white); border-radius: 10px; border: 1px solid var(--cr-border);">
+            <div style="text-align: center; padding: 30px 20px; color: var(--cr-text-light); font-size: 0.875rem; margin-top: 24px; background: var(--cr-white); border-radius: 10px; border: 1px solid var(--cr-border);">
               Player analytics will appear here after match results are entered.
               <div style="margin-top: 6px;">Use "Enter scores" after each match to track who played where.</div>
             </div>

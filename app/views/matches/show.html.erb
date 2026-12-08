@@ -7,7 +7,7 @@
   <%# ── Match header bar ── %>
   <div class="cr-lineup-match-header">
     <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-      <span style="font-weight: 800; font-size: 1.05rem;">
+      <span style="font-weight: 800; font-size: 1rem;">
         <%= @match.match_date.strftime("%b %-d").upcase %>
         <% if @match.time_label %>
           <span style="font-weight: 400; color: var(--cr-text-muted);"> · <%= @match.time_label %></span>
@@ -29,7 +29,7 @@
         </svg>
       </a>
       <% if @is_captain && !@match.finished? %>
-        <%= link_to "Set Lineup", edit_team_match_lineup_path(@team, @match), class: "cr-btn cr-btn-gold cr-set-lineup-btn" %>
+        <%= link_to "Set lineup", edit_team_match_lineup_path(@team, @match), class: "cr-btn cr-btn-gold cr-set-lineup-btn" %>
       <% end %>
     </div>
   </div>
@@ -124,15 +124,15 @@
       <div class="cr-lineup-confirm-prompt">
         <span>You're on <strong><%= my_slot.line_label %></strong> — can you play?</span>
         <div style="display: flex; gap: 8px;">
-          <%= link_to "✓ Confirm", confirm_team_match_lineup_path(@team, @match, status: "confirmed"), class: "cr-btn cr-btn-gold", style: "padding: 8px 18px; font-size: 0.85rem;" %>
-          <%= link_to "✗ Can't Play", confirm_team_match_lineup_path(@team, @match, status: "declined"), class: "cr-btn cr-btn-outline", style: "padding: 8px 18px; font-size: 0.85rem;" %>
+          <%= link_to "✓ Confirm", confirm_team_match_lineup_path(@team, @match, status: "confirmed"), class: "cr-btn cr-btn-gold", style: "padding: 8px 18px; font-size: 0.875rem;" %>
+          <%= link_to "✗ Can't Play", confirm_team_match_lineup_path(@team, @match, status: "declined"), class: "cr-btn cr-btn-outline", style: "padding: 8px 18px; font-size: 0.875rem;" %>
         </div>
       </div>
     <% end %>
 
   <% else %>
     <div style="text-align: center; padding: 48px 20px; background: var(--cr-white); border: 1px solid var(--cr-border); border-radius: 10px; color: var(--cr-text-light); margin-top: 4px;">
-      <span style="font-size: 0.85rem; padding: 6px 14px; border: 1px solid var(--cr-border); border-radius: 6px; display: inline-block; color: var(--cr-text-muted);">No lineup posted</span>
+      <span style="font-size: 0.875rem; padding: 6px 14px; border: 1px solid var(--cr-border); border-radius: 6px; display: inline-block; color: var(--cr-text-muted);">No lineup posted</span>
     </div>
   <% end %>
 

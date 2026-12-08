@@ -41,7 +41,12 @@ class SearchesController < ApplicationController
     leagues = my_teams.map(&:league_label).uniq
     league_teams = TennisTeam.all.to_a.select { |t| my_ids.include?(t.id) || leagues.include?(t.league_label) }
 
-    @my_teams = my_teams.select { |t| t.name.to_s.downcase.include?(needle) }.sort_by { |t| t.name.to_s.downcase }
+    # "Your teams" only lists teams you're on the roster of. A team you created
+    # but don't play on (e.g. Tri Me) still scopes the other results below, but
+    # isn't claimed as yours here.
+    member_ids = current_user.team_memberships.pluck(:tennis_team_id).to_set
+    @my_teams = my_teams.select { |t| member_ids.include?(t.id) && t.name.to_s.downcase.include?(needle) }
+                        .sort_by { |t| t.name.to_s.downcase }
     @other_teams = league_teams.reject { |t| my_ids.include?(t.id) }
                                .select { |t| t.name.to_s.downcase.include?(needle) }
                                .sort_by { |t| t.name.to_s.downcase }.first(LIMIT)
