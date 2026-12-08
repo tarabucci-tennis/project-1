@@ -27,7 +27,7 @@
   <% if @person_id.blank? %>
     <p style="color: #666;">Enter a PersonID above to fetch. You can also pass <code>?person_id=X&amp;year=Y</code> in the URL.</p>
   <% else %>
-    <div style="background: #f7f8fa; border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-family: monospace; font-size: 13px;">
+    <div style="background: #f7f8fa; border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-family: monospace; font-size: 0.875rem;">
       <div><strong>URL:</strong> <a href="<%= @fetched_url %>" target="_blank" rel="noopener"><%= @fetched_url %></a></div>
       <div><strong>Elapsed:</strong> <%= @elapsed_ms %>ms</div>
       <div>
@@ -63,7 +63,7 @@
 
     <% if @body.present? %>
       <h2 style="margin-top: 24px;">Raw response body</h2>
-      <pre style="background: #1a1a1a; color: #e0e0e0; padding: 12px; border-radius: 6px; overflow: auto; max-height: 600px; font-size: 12px; white-space: pre-wrap; word-break: break-word;"><%= @body %></pre>
+      <pre style="background: #1a1a1a; color: #e0e0e0; padding: 12px; border-radius: 6px; overflow: auto; max-height: 600px; font-size: 0.75rem; white-space: pre-wrap; word-break: break-word;"><%= @body %></pre>
     <% end %>
   <% end %>
 </div>

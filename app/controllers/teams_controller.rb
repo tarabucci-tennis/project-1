@@ -3,6 +3,10 @@ class TeamsController < ApplicationController
 
   def index
     all_teams = current_user.member_teams.includes(:matches, :team_memberships)
+    # People waiting on "Ask to join" for teams this person can approve (Nov 30 2026).
+    @join_waiting = JoinRequest.pending.includes(:tennis_team).to_a
+                               .select { |r| r.tennis_team.can_approve_joins?(current_user) }
+                               .group_by(&:tennis_team)
 
     # Archived teams drop out of the active view and into a "Past Seasons"
     # section; they stay full team records so their results are still viewable.
@@ -31,11 +35,11 @@ class TeamsController < ApplicationController
 
     # Full list of upcoming matches (no upper bound, no count cap). Used
     # by the "See Full Schedule" popup modal at the bottom of the inline
-    # list. Past matches are filtered out via Time.current.beginning_of_day
+    # list. Past matches are filtered out via PlayClock.today.beginning_of_day (Eastern)
     # which keeps today's match visible until midnight but drops yesterday
     # and earlier.
     @full_upcoming_matches = Match.where(tennis_team_id: team_ids)
-                                  .where("match_date >= ?", Time.current.beginning_of_day)
+                                  .where("match_date >= ?", PlayClock.today.beginning_of_day)
                                   .includes(:tennis_team, lineup: :lineup_slots)
                                   .order(match_date: :asc)
                                   .to_a
@@ -73,9 +77,9 @@ class TeamsController < ApplicationController
         Date.new(year, month, 1)
       else
         next_match = Match.where(tennis_team_id: team_ids)
-                          .where("match_date >= ?", Date.current)
+                          .where("match_date >= ?", PlayClock.today)
                           .order(match_date: :asc).first
-        (next_match&.match_date&.to_date || Date.current)
+        (next_match&.match_date&.to_date || PlayClock.today)
       end
 
     @calendar_month = anchor.beginning_of_month
@@ -95,19 +99,21 @@ class TeamsController < ApplicationController
                                        .group_by(&:event_date)
 
     # Friendlies I organized or claimed a spot in.
-    @calendar_friendlies_by_day = Friendly.involving(current_user)
+    @calendar_friendlies_by_day = Friendly.involving(current_user).unarchived
                                           .where(starts_at: month_range.first.beginning_of_day..month_range.last.end_of_day)
                                           .includes(:spots)
                                           .group_by { |f| f.starts_at.to_date }
 
     # Friendlies & Clinics tab: everything coming up, not just this month.
-    @upcoming_friendlies = Friendly.involving(current_user).upcoming.includes(:spots, :organizer).order(:starts_at)
+    @upcoming_friendlies = Friendly.involving(current_user).unarchived.upcoming.includes(:spots, :organizer).order(:starts_at).to_a.reject(&:over?)
     @upcoming_team_events = TeamEvent.where(tennis_team_id: team_ids).upcoming.includes(:tennis_team).to_a
     # Friendlies tab, below what's coming up: the last few played, and who
     # you play friendlies with most.
-    @past_friendlies = Friendly.involving(current_user).where("starts_at < ?", Time.current.beginning_of_day)
-                               .includes(:spots).order(starts_at: :desc).limit(40).to_a
-    @friendly_partners = friendly_partner_counts(@past_friendlies)
+    past_all = Friendly.involving(current_user).where("starts_at <= ?", PlayClock.now)
+                       .includes(:spots, :scores).order(starts_at: :desc).limit(40).to_a.select(&:over?)
+    @past_friendlies = past_all.reject(&:archived?)
+    # "You play friendlies with" still counts archived ones: they were played.
+    @friendly_partners = friendly_partner_counts(past_all)
 
     # Standings "Next match": calendar entries a captain added as a match
     # count too (Over Served's schedule is all calendar entries), and a team
@@ -149,6 +155,7 @@ class TeamsController < ApplicationController
                              .order(match_date: :desc)
     @player_count     = active_memberships.count
     @is_captain       = @team.can_set_lineup?(current_user) || current_user.admin?
+    @join_requests    = @team.can_approve_joins?(current_user) ? @team.join_requests.pending.includes(:user).order(:created_at).to_a : []
     @wins             = @team.matches.where(result: "win").count
     @losses           = @team.matches.where(result: "loss").count
     @ties             = @team.matches.where(result: "tie").count
@@ -303,7 +310,10 @@ class TeamsController < ApplicationController
 
   # GET /create-team — form to create a new team
   def new
-    # Any logged-in user can create a team
+    # Any logged-in user can create a team. "Start from a previous team"
+    # (Tara, Nov 23 2026): pick a team you captain and the form fills in from it.
+    @replicable_teams = replicable_teams
+    @source_team = @replicable_teams.detect { |t| t.id.to_s == params[:from].to_s } if params[:from].present?
   end
 
   # POST /create-team — create a new team
@@ -317,12 +327,31 @@ class TeamsController < ApplicationController
       season_name: params[:season_name].to_s.strip.presence
     )
 
+    source = replicable_teams.detect { |t| t.id.to_s == params[:from_team_id].to_s } if params[:from_team_id].present?
+    team.assign_attributes(source.attributes.slice(*REPLICATED_TEAM_FIELDS)) if source
+    team.gender = source&.gender.presence || "F"
+    # The League menu wins over a copied team's league (you may be moving leagues).
+    if (league = TennisTeam.league_choice_attributes(params[:league_choice], params[:league_name]))
+      team.assign_attributes(league)
+      if league[:league_name].nil? && %w[local other].include?(params[:league_choice].to_s)
+        team.errors.add(:base, "Type your league's name")
+        @replicable_teams = replicable_teams
+        @source_team = source
+        flash.now[:alert] = "Please type your league's name."
+        return render :new, status: :unprocessable_entity
+      end
+    end
+
     if team.save
       # Creator becomes captain
       TeamMembership.create!(user: current_user, tennis_team: team, role: "captain")
-      redirect_to team_path(team), notice: "#{team.name} created! You're the captain."
+      copied = source && params[:copy_roster] == "1" ? copy_roster(source, team) : 0
+      note = copied.positive? ? " #{copied} #{'player'.pluralize(copied)} copied from #{source.name}." : ""
+      redirect_to team_path(team), notice: "#{team.name} created! You're the captain.#{note}"
     else
       flash.now[:alert] = team.errors.full_messages.join(", ")
+      @replicable_teams = replicable_teams
+      @source_team = source
       render :new, status: :unprocessable_entity
     end
   end
@@ -633,6 +662,33 @@ class TeamsController < ApplicationController
   end
 
   private
+
+  # Team details a "Start from a previous team" copy carries over. Never the
+  # schedule, scores, league-site links or USTA standings: those belong to the
+  # old season.
+  REPLICATED_TEAM_FIELDS = %w[league_category league_name team_type section district flight rating
+                              home_court home_court_address line_format standings_style team_colors].freeze
+
+  # Teams you can start a new season from: ones you captain or co-captain,
+  # current or past (an archived spot still counts).
+  def replicable_teams
+    TennisTeam.joins(:team_memberships)
+              .where(team_memberships: { user_id: current_user.id, role: %w[captain co_captain] })
+              .distinct.order(start_date: :desc, created_at: :desc).to_a
+  end
+
+  # Copies the old team's current players (captains and co-captains keep their
+  # role). The old team is never changed. Returns how many were added.
+  def copy_roster(source, team)
+    added = 0
+    source.team_memberships.where(archived_season: nil).where.not(user_id: current_user.id).find_each do |m|
+      next if team.team_memberships.where(user_id: m.user_id, archived_season: nil).exists?
+      team.team_memberships.create!(user_id: m.user_id, role: m.role)
+      added += 1
+    end
+    added
+  end
+
 
   # When an item on the Coming Up list happens (team events have a date only).
   def coming_up_time(item)

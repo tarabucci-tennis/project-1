@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   create_table "availabilities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "match_id", null: false
@@ -69,22 +69,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_160000) do
     t.index ["user_id"], name: "index_external_events_on_user_id"
   end
 
+  create_table "feedbacks", force: :cascade do |t|
+    t.boolean "anonymous", default: false, null: false
+    t.datetime "created_at", null: false
+    t.text "message", null: false
+    t.string "name"
+    t.string "page"
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["user_id"], name: "index_feedbacks_on_user_id"
+  end
+
   create_table "friendlies", force: :cascade do |t|
+    t.datetime "archived_at"
     t.integer "courts", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "ends_at"
+    t.string "format", default: "doubles", null: false
+    t.string "kind", default: "friendly", null: false
     t.text "lineup"
     t.string "location"
     t.text "notes"
     t.integer "organizer_id", null: false
+    t.datetime "scores_locked_at"
     t.integer "sets_count", default: 3, null: false
     t.datetime "starts_at", null: false
     t.string "title", default: "Friendly", null: false
     t.string "token", null: false
     t.datetime "updated_at", null: false
+    t.index ["archived_at"], name: "index_friendlies_on_archived_at"
     t.index ["organizer_id"], name: "index_friendlies_on_organizer_id"
     t.index ["starts_at"], name: "index_friendlies_on_starts_at"
     t.index ["token"], name: "index_friendlies_on_token", unique: true
+  end
+
+  create_table "friendly_scores", force: :cascade do |t|
+    t.integer "court", null: false
+    t.datetime "created_at", null: false
+    t.string "entered_by", null: false
+    t.integer "friendly_id", null: false
+    t.text "history"
+    t.string "pair_a"
+    t.string "pair_b"
+    t.text "sets"
+    t.datetime "updated_at", null: false
+    t.index ["friendly_id", "court"], name: "index_friendly_scores_on_friendly_id_and_court", unique: true
+    t.index ["friendly_id"], name: "index_friendly_scores_on_friendly_id"
   end
 
   create_table "friendly_spots", force: :cascade do |t|
@@ -97,6 +127,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_160000) do
     t.integer "user_id"
     t.index ["friendly_id"], name: "index_friendly_spots_on_friendly_id"
     t.index ["user_id"], name: "index_friendly_spots_on_user_id"
+  end
+
+  create_table "join_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "decided_at"
+    t.integer "decided_by_id"
+    t.string "status", default: "pending", null: false
+    t.integer "tennis_team_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["tennis_team_id"], name: "index_join_requests_on_tennis_team_id"
+    t.index ["user_id", "tennis_team_id"], name: "index_join_requests_on_user_id_and_tennis_team_id", unique: true
+    t.index ["user_id"], name: "index_join_requests_on_user_id"
   end
 
   create_table "lineup_slots", force: :cascade do |t|
@@ -307,6 +350,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_160000) do
     t.integer "usta_points"
     t.integer "usta_sets_lost"
     t.integer "usta_sets_won"
+    t.datetime "usta_summary_uploaded_at"
     t.datetime "usta_synced_at"
     t.index ["archived"], name: "index_tennis_teams_on_archived"
     t.index ["join_code"], name: "index_tennis_teams_on_join_code", unique: true
@@ -316,6 +360,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_160000) do
 
   create_table "users", force: :cascade do |t|
     t.boolean "admin", default: false, null: false
+    t.datetime "beta_welcomed_at"
     t.decimal "court_report_rating", precision: 4, scale: 2
     t.integer "court_report_rating_lines", default: 0, null: false
     t.datetime "created_at", null: false
@@ -370,9 +415,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_160000) do
   add_foreign_key "availabilities", "users"
   add_foreign_key "division_teams", "tennis_teams"
   add_foreign_key "external_events", "users"
+  add_foreign_key "feedbacks", "users"
   add_foreign_key "friendlies", "users", column: "organizer_id"
+  add_foreign_key "friendly_scores", "friendlies"
   add_foreign_key "friendly_spots", "friendlies"
   add_foreign_key "friendly_spots", "users"
+  add_foreign_key "join_requests", "tennis_teams"
+  add_foreign_key "join_requests", "users"
   add_foreign_key "lineup_slots", "lineups"
   add_foreign_key "lineup_slots", "users"
   add_foreign_key "lineups", "matches"

@@ -43,7 +43,8 @@
           <button type="button" class="cr-password-toggle" onclick="togglePassword(this)" aria-label="Show password">Show</button>
         </div>
       </div>
-      <%= f.submit "Sign Up →", class: "cr-auth-submit" %>
+      <%= render "shared/turnstile" %>
+      <%= f.submit "Sign up →", class: "cr-auth-submit" %>
     <% end %>
 
     <p class="cr-auth-switch">

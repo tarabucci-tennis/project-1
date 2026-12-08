@@ -9,18 +9,19 @@
 <meta name="theme-color" content="#060f1e">
 <title>Your Court Report · All Your Teams. One App.</title>
 <%= csrf_meta_tags %>
+<%= stylesheet_link_tag "beta" %>
 <%= csp_meta_tag %>
-<link rel="icon" href="/icon.png?v=3" type="image/png">
-<link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.png?v=3">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/icon.png?v=4" type="image/png" sizes="192x192">
+<link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 :root{
   --navy:#060f1e;
   --blue:#0a2240;
-  --accent:#c9a84c;
-  --accent2:#f0cc6e;
+  --accent:#3F6C8A;
+  --accent2:#335a74;
   --white:#fff;
   --off:#f7f9fc;
   --surface:#fff;
@@ -36,12 +37,12 @@ body{
   min-height:100vh;
 }
 /* Tara's court photo: the whole court, very faded, pinned behind the page (same as the signed-in pages). */
-body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-events:none;background:url("<%= asset_path('court-tall.jpg') %>") center/contain no-repeat;opacity:.2;}
-@media (max-aspect-ratio:1/1){body::before{background-image:url("<%= asset_path('court-tall.jpg') %>");inset:84px 8px 24px 8px;}}
+body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-events:none;background:url("<%= asset_path('ball-doodles.svg') %>") 0 0/960px 960px repeat;opacity:1;}
+@media (max-aspect-ratio:1/1){body::before{inset:84px 0 0 0;}}
 
 
 /* Keyframes */
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.4)}50%{box-shadow:0 0 0 8px rgba(201,168,76,0)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(63,108,138,.4)}50%{box-shadow:0 0 0 8px rgba(63,108,138,0)}}
 @keyframes bounce-ball{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px) rotate(-8deg)}50%{transform:translateY(0)}75%{transform:translateY(-3px) rotate(8deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
@@ -79,7 +80,7 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   justify-content:center;
   font-size:1.3rem;
   animation:glow 3s ease infinite;
-  box-shadow:0 3px 14px rgba(201,168,76,.4);
+  box-shadow:0 3px 14px rgba(63,108,138,.4);
 }
 .cr-logo-ball{
   display:inline-block;
@@ -102,11 +103,11 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   flex-shrink:0;
 }
 .cr-btn-pill{
-  font-size:.78rem;
+  font-size: 0.75rem;
   letter-spacing:.5px;
   padding:8px 18px;
   border-radius:20px;
-  border:1px solid rgba(201,168,76,.35);
+  border:1px solid rgba(63,108,138,.35);
   color:var(--accent);
   background:transparent;
   text-decoration:none;
@@ -116,7 +117,7 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   font-family:inherit;
   transition:background .15s;
 }
-.cr-btn-pill:hover{background:rgba(201,168,76,.08);}
+.cr-btn-pill:hover{background:rgba(63,108,138,.08);}
 .cr-btn-primary{
   background:linear-gradient(135deg,var(--accent),var(--accent2));
   color:var(--navy);
@@ -150,16 +151,16 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
 }
 .cr-hero-panel p{margin:20px auto 28px;}
 .cr-hero h1{
-  font-family:'Bebas Neue',sans-serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size:4rem;
-  letter-spacing:2px;
+  letter-spacing: 0.04em;
   line-height:1;
   color:var(--text);
   margin-bottom:4px;
 }
 .cr-hero h1 .gold{color:var(--accent);}
 .cr-hero p{
-  font-size:1.1rem;
+  font-size: 1.125rem;
   line-height:1.6;
   color:var(--sub);
   max-width:620px;
@@ -171,7 +172,7 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   justify-content:center;
   flex-wrap:wrap;
 }
-.cr-cta-row .cr-btn-pill{padding:14px 32px;font-size:.88rem;}
+.cr-cta-row .cr-btn-pill{padding:14px 32px;font-size: 0.875rem;}
 
 /* Features: six square tiles with gold line icons (matches the sign-in page). */
 .cr-features{
@@ -204,14 +205,14 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
 .cr-tone-orange{color:#d97706;background:#fdf1e1;}
 .cr-tone-purple{color:#7c4dce;background:#f1ebfb;}
 .cr-feature h3{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:1.05rem;
-  letter-spacing:1.2px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
   line-height:1.1;
   color:var(--text);
   margin:0 0 6px;
 }
-.cr-feature p{font-size:.72rem;line-height:1.35;color:var(--sub);margin:0;}
+.cr-feature p{font-size: 0.75rem;line-height:1.35;color:var(--sub);margin:0;}
 
 /* How it works */
 .cr-how{
@@ -225,9 +226,9 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   text-align:center;
 }
 .cr-how h2{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:2.2rem;
-  letter-spacing:3px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 2.25rem;
+  letter-spacing: 0.04em;
   color:var(--accent);
   margin-bottom:28px;
 }
@@ -240,20 +241,20 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
 }
 .cr-step{padding:18px 0;}
 .cr-step-num{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:2.2rem;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 2.25rem;
   color:var(--accent);
   line-height:1;
   margin-bottom:8px;
 }
 .cr-step h4{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:1.1rem;
-  letter-spacing:1.5px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.125rem;
+  letter-spacing: 0.04em;
   margin-bottom:6px;
 }
 .cr-step p{
-  font-size:.84rem;
+  font-size: 0.875rem;
   color:rgba(255,255,255,.55);
   line-height:1.6;
 }
@@ -266,9 +267,9 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   text-align:center;
 }
 .cr-final-cta h2{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:2.4rem;
-  letter-spacing:3px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 2.25rem;
+  letter-spacing: 0.04em;
   color:var(--text);
   margin-bottom:14px;
 }
@@ -284,15 +285,15 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   color:rgba(255,255,255,.3);
   text-align:center;
   padding:28px 20px;
-  font-size:.72rem;
+  font-size: 0.75rem;
   letter-spacing:2px;
   text-transform:uppercase;
 }
 .cr-footer strong{
   color:rgba(255,255,255,.5);
-  font-family:'Bebas Neue',sans-serif;
-  font-size:.9rem;
-  letter-spacing:3px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
 }
 
 /* Flash messages */
@@ -301,10 +302,10 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   margin:14px auto 0;
   padding:12px 20px;
   border-radius:10px;
-  font-size:.85rem;
+  font-size: 0.875rem;
   font-weight:500;
 }
-.cr-flash-notice{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);color:#8b6914;}
+.cr-flash-notice{background:rgba(63,108,138,.1);border:1px solid rgba(63,108,138,.25);color:#335a74;}
 .cr-flash-alert{background:rgba(107, 118, 136,.08);border:1px solid rgba(107, 118, 136,.25);color:#1b2a4a;}
 
 /* Mobile */
@@ -312,36 +313,36 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
   .cr-header-inner{padding:12px 16px;}
   .cr-logo-mark{width:34px;height:34px;font-size:1rem;}
   .cr-logo-name{font-size:1.4rem;letter-spacing:2.5px;}
-  .cr-btn-pill{padding:6px 12px;font-size:.68rem;}
+  .cr-btn-pill{padding:6px 12px;font-size: 0.75rem;}
   .cr-hero{padding:22px 14px 116px;margin:16px 16px 18px;border-radius:18px;background-size:auto 100%;}
   .cr-hero-panel{padding:26px 18px 28px;}
   .cr-hero h1{font-size:2.6rem;letter-spacing:1.5px;}
-  .cr-hero p{font-size:.95rem;margin:20px auto 28px;}
-  .cr-cta-row .cr-btn-pill{padding:12px 22px;font-size:.8rem;}
+  .cr-hero p{font-size: 1rem;margin:20px auto 28px;}
+  .cr-cta-row .cr-btn-pill{padding:12px 22px;font-size: 0.75rem;}
   /* Phones: 3 x 2 short tiles, icon + one-line name. */
   .cr-features{grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 16px 44px;}
   .cr-feature{aspect-ratio:auto;height:96px;justify-content:center;padding:8px 6px;}
   .cr-feature-icon{width:38px;height:38px;margin-bottom:6px;}
   .cr-feature-icon svg{width:20px;height:20px;}
-  .cr-feature h3{font-size:.95rem;letter-spacing:1px;white-space:nowrap;}
+  .cr-feature h3{font-size: 1rem;letter-spacing:1px;white-space:nowrap;}
   .cr-feature p{display:none;}
   .cr-how{padding:50px 20px;}
-  .cr-how h2{font-size:1.8rem;}
+  .cr-how h2{font-size: 1.75rem;}
   .cr-steps{grid-template-columns:1fr;gap:20px;text-align:center;}
   .cr-final-cta{padding:50px 20px;}
-  .cr-final-cta h2{font-size:1.9rem;}
+  .cr-final-cta h2{font-size: 1.75rem;}
 }
 @media(max-width:380px){
-  .cr-feature h3{font-size:.85rem;letter-spacing:.6px;}
+  .cr-feature h3{font-size: 0.875rem;letter-spacing:.6px;}
   .cr-logo-name{font-size:1.2rem;}
-  .cr-hero h1{font-size:2.2rem;}
-  .cr-btn-pill{font-size:.62rem;padding:5px 10px;}
+  .cr-hero h1{font-size: 2.25rem;}
+  .cr-btn-pill{font-size: 0.75rem;padding:5px 10px;}
 }
 
 /* ===== Site palette (Tara, Nov 18 2026): light blue page, white header with a
    navy wordmark + gold ball tile, navy text and buttons, white cards; gold only
    on the ball and active states. No dark blocks. ===== */
-:root{--navy:#1b2a4a;--page:#eaf5fc;--hero:#d6ecf9;--accent:#c9a227;--sub:#5f6b7e;--border:#dbe3ec;--text:#1b2a4a;--off:#eaf5fc;}
+:root{--navy:#1b2a4a;--page:#eaf5fc;--hero:#d6ecf9;--accent:#3F6C8A;--sub:#5f6b7e;--border:#dbe3ec;--text:#1b2a4a;--off:#eaf5fc;}
 body{background-color:var(--page);color:var(--text);}
 .cr-header{background:#fff;border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(24,39,64,.05);}
 .cr-logo-name,.cr-logo-name span{color:var(--navy);}
@@ -354,6 +355,23 @@ body{background-color:var(--page);color:var(--text);}
 .cr-logo-ball{position:absolute;left:50%;bottom:16%;width:46%;height:46%;margin-left:-23%;background:url("<%= asset_path('logo-ball.svg') %>") center/contain no-repeat;animation:cr-logo-hop 1.1s cubic-bezier(.3,0,.5,1) infinite;}
 @keyframes cr-logo-hop{0%,100%{transform:translateY(0) scale(1.08,.9)}12%{transform:translateY(-6%) scale(1,1)}50%{transform:translateY(-55%) scale(.96,1.04)}88%{transform:translateY(-6%) scale(1,1)}}
 .cr-logo-mark{background:#6CAF7E;animation:none;box-shadow:0 2px 8px rgba(27,42,74,.22);border:1px solid rgba(27,42,74,.12);}
+/* Logo matches the signed-in header (Tara, Nov 29 2026): deep-green tile, a round yellow ball with WHITE seams that rolls,
+   a low slow hop, Tara's text colours and the dotted bounce trail. */
+.cr-logo-mark{background:#1B6B5A;}
+.cr-logo-ball{width:58%;height:58%;margin-left:-29%;bottom:8%;border-radius:50%;overflow:hidden;background:#e9f06a;animation:cr-logo-hop-soft 1.8s ease-in-out infinite;}
+.cr-logo-ball-skin{position:absolute;top:0;bottom:0;left:0;width:200%;background:url("<%= asset_path('ball-seams.svg') %>") 0 0/50% 100% repeat-x;animation:cr-logo-roll 2.4s linear infinite;}
+.cr-logo-ball::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(40,60,20,.22) 100%);}
+@keyframes cr-logo-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes cr-logo-hop-soft{0%,100%{transform:translateY(0) scale(1.03,.97)}50%{transform:translateY(-26%) scale(1,1)}}
+.cr-logo-your{color:#496b87;letter-spacing:.38em;}
+.cr-logo-name,.cr-logo-name span{color:#1e2a48;}
+.cr-logo-trail{width:76px;height:21px;flex-shrink:0;align-self:flex-end;margin:0 0 18px 4px;overflow:visible;}
+@media(max-width:720px){.cr-logo-trail{display:none;}}
+@media(prefers-reduced-motion:reduce){.cr-logo-ball,.cr-logo-ball-skin{animation:none;}}
+/* Nov 29 2026 (Tara, later): no rolling (headache). Same slow hop, still white seams, "YCR" on the ball. */
+.cr-logo-ball{width:64%;height:64%;margin-left:-32%;bottom:7%;container-type:inline-size;}
+.cr-logo-ball-skin{width:100%;animation:none;transform:none;background:url("<%= asset_path('ball-seams.svg') %>") center/100% 100% no-repeat;opacity:1;display:flex;align-items:center;justify-content:center;}
+.cr-logo-ball-skin::before{content:none;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:7px;font-size:31cqw;letter-spacing:-.02em;line-height:1;color:#1B6B5A;transform:translateY(4%);}
 .cr-btn-pill{color:var(--navy);border-color:var(--border);background:#fff;}
 .cr-btn-pill:hover{background:#f3f8fc;border-color:var(--navy);}
 .cr-btn-pill.cr-btn-primary{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:none;}
@@ -378,12 +396,13 @@ body{background-color:var(--page);color:var(--text);}
 body::before{opacity:.3;}
 .cr-hero h1,.cr-how h2,.cr-final-cta h2,.cr-step h4{font-family:var(--serif);text-transform:none;letter-spacing:-.01em;font-weight:600;}
 .cr-hero h1{font-size:3.4rem;line-height:1.08;}
-.cr-how h2,.cr-final-cta h2{font-size:2.1rem;}
-.cr-step h4{font-size:1.15rem;}
+.cr-how h2,.cr-final-cta h2{font-size: 2.25rem;}
+.cr-step h4{font-size: 1.125rem;}
 .cr-hero-panel,.cr-feature{background:var(--card);}
-.cr-btn-pill.cr-btn-primary{background:#c9a227;color:#1b2a4a;border-color:#c9a227;}
+.cr-btn-pill.cr-btn-primary{background:#3F6C8A;color:#fff;border-color:#3F6C8A;}
 .cr-btn-pill.cr-btn-primary:hover{background:#bb9440;}
-@media(max-width:768px){.cr-hero h1{font-size:2.3rem;}}
+@media(max-width:768px){.cr-hero h1{font-size: 2.25rem;}}
+
 </style>
 </head>
 <body>
@@ -391,9 +410,13 @@ body::before{opacity:.3;}
 <header class="cr-header">
   <div class="cr-header-inner">
     <a href="/" class="cr-logo">
-      <div class="cr-logo-mark"><span class="cr-logo-ball" aria-hidden="true"></span></div>
+      <div class="cr-logo-mark"><span class="cr-logo-ball" aria-hidden="true"><span class="cr-logo-ball-skin"></span></span></div>
       <div class="cr-logo-name"><small class="cr-logo-your">YOUR</small>Court <span>Report</span></div>
+      <%# Same dotted bounce trail as the signed-in header (Tara, Nov 29 2026). Computers only. %>
+      <svg class="cr-logo-trail" viewBox="0 0 132 36" aria-hidden="true" focusable="false"><path d="M2 30 Q42 -12 80 10 Q98 22 112 8" fill="none" stroke="#96a8b7" stroke-width="2.2" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="122" cy="5" r="5" fill="#e9f06a" stroke="#c9d62a" stroke-width="1"/></svg>
     </a>
+    <%= render "shared/beta_popover" %>
+    <%= render "shared/feedback_fab" %>
   </div>
 </header>
 
@@ -476,7 +499,7 @@ body::before{opacity:.3;}
 </section>
 
 <footer class="cr-footer">
-  <strong>Your Court Report</strong> &nbsp;·&nbsp; Spring 2026 &nbsp;·&nbsp; Built for Players
+  <strong>Your Court Report</strong> &nbsp;·&nbsp; Built for players
 </footer>
 
 </body>

@@ -1,4 +1,16 @@
 module ApplicationHelper
+  # "This week" / "Next week" / "Later" for the My Teams Upcoming headings
+  # (Tara, Nov 23 2026: option B — two across, grouped by week so the order is
+  # obvious). Weeks run Monday–Sunday on the players' (Eastern) clock.
+  def week_bucket(date)
+    day = date.to_date
+    today = PlayClock.now.to_date
+    if day <= today.end_of_week then "This week"
+    elsif day <= (today + 1.week).end_of_week then "Next week"
+    else "Later"
+    end
+  end
+
   # "Over Served vs Smashers" → ["Over Served", "vs Smashers"]: only the team /
   # event name goes in the serif, the "vs …" part stays in the body sans.
   def split_vs_title(text)
@@ -78,39 +90,6 @@ module ApplicationHelper
     TennisTeam.group_by_league(teams)
   end
 
-  # TennisRecord.com profile URL for a player by name. TennisRecord is
-  # a public, login-free aggregator of USTA match results + computed
-  # dynamic ratings. We deep-link every player name in Court Report to
-  # their TennisRecord profile so captains and players can instantly see
-  # opponent rating, win %, and recent match history — data that USTA
-  # TennisLink hides behind personal-account login.
-  def tennis_record_url(name_or_user)
-    name = name_or_user.respond_to?(:name) ? name_or_user.name : name_or_user.to_s
-    return "#" if name.blank?
-    "https://www.tennisrecord.com/adult/profile.aspx?playername=#{CGI.escape(name)}"
-  end
-
-  # TennisRecord.com match history URL for a player. Shows line-by-line
-  # results (date, flight, line, partner, opponents, score) for the given
-  # calendar year. Defaults to the current year.
-  def tennis_record_match_history_url(name_or_user, year: Date.current.year)
-    name = name_or_user.respond_to?(:name) ? name_or_user.name : name_or_user.to_s
-    return "#" if name.blank?
-    "https://www.tennisrecord.com/adult/matchhistory.aspx?year=#{year}&playername=#{CGI.escape(name)}&mt=0&lt=0&yr=0"
-  end
-
-  # Convenience wrapper: renders a player name as a link that opens
-  # their TennisRecord profile in a new tab. Accepts either a User
-  # record or a plain name string; forwards any html_options (class,
-  # style, etc.) to link_to.
-  def link_to_tennis_record(name_or_user, html_options = {})
-    name = name_or_user.respond_to?(:name) ? name_or_user.name : name_or_user.to_s
-    return name if name.blank?
-    link_to name,
-            tennis_record_url(name_or_user),
-            html_options.merge(target: "_blank", rel: "noopener", title: "View #{name} on TennisRecord")
-  end
-
   # Geometry for the semicircular "rating meter" gauge on a player profile.
   # The band is the 0.5-wide NTRP level the given rating falls in (e.g. 3.40 →
   # the 3.0001–3.5000 band); the needle points to where the rating sits inside
@@ -162,13 +141,14 @@ module ApplicationHelper
   #   3600 St Davids Rd
   #   Newtown Square, PA 19073
   #
-  #   Can you play? Add your name here. Every 4 names = 1 court, so we'll add
-  #   courts if more people join. This link always shows who's playing and the lineup:
+  #   Can you play? Add your name:
+  #   (link)
   def friendly_invite_text(friendly)
     lines = [ "🎾 #{friendly.title}", "📅 #{friendly.starts_at.strftime('%a, %b %-d')} · #{friendly.time_label}" ]
     lines.concat(place_lines(friendly.place))
-    lines << "" << "Can you play? Add your name here. Every 4 names = 1 court, so we'll add courts " \
-                   "if more people join. This link always shows who's playing and the lineup:"
+    # Short (Tara, Nov 24 2026: "I don't want all of the words at the bottom").
+    # The share button puts the link on the next line, so it reads in order.
+    lines << "" << "Can you play? Add your name:"
     lines.join("\n")
   end
 
@@ -186,7 +166,7 @@ module ApplicationHelper
     friendly.lineup_sets.first(friendly.sets_count).each_with_index do |set, i|
       lines << "" << "Set #{i + 1}"
       Array(set["courts"]).each_with_index do |(a, b, c, d), ci|
-        lines << "Ct #{ci + 1}: #{a} + #{b} vs #{c} + #{d}"
+        lines << (c.nil? ? "Ct #{ci + 1}: #{a} vs #{b}" : "Ct #{ci + 1}: #{a} + #{b} vs #{c} + #{d}")
       end
       lines << "Sitting out: #{set['sitting'].join(', ')}" if Array(set["sitting"]).any?
     end

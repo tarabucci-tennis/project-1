@@ -9,13 +9,13 @@ class EditLineupLabelTest < ActionDispatch::IntegrationTest
     post session_path, params: { email: @captain.email, password: "tennis-123" }
   end
 
-  test "button says Set Lineup until someone is on a line, then Edit Lineup" do
+  test "button says Set lineup until someone is on a line, then Edit lineup" do
     get team_match_path(@team, @match)
-    assert_select "a.cr-set-lineup-btn", text: "Set Lineup"
+    assert_select "a.cr-set-lineup-btn", text: "Set lineup"
 
     lineup = @match.create_lineup!(published: true, published_at: Time.current)
     lineup.lineup_slots.create!(line_type: "doubles", position: 1, user: @captain)
     get team_match_path(@team, @match)
-    assert_select "a.cr-set-lineup-btn", text: "Edit Lineup"
+    assert_select "a.cr-set-lineup-btn", text: "Edit lineup"
   end
 end

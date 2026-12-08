@@ -70,8 +70,16 @@ class UstaUploadsController < ApplicationController
 
     return redirect_to(usta_upload_team_path(@team), alert: CAPTAINS_ONLY) unless captain_uploader?
 
-    UstaTeamSummaryImport.new(@team, UstaTeamSummaryParser.parse(html, team_name: @team.name)).apply!
+    import = UstaTeamSummaryImport.new(@team, UstaTeamSummaryParser.parse(html, team_name: @team.name))
+    counts = import.plan.counts
+    import.apply!
     Rails.cache.delete(cache_key(params[:token].to_s))
+    if @team.usta_refresh_loop?
+      # The team page shows "X new, Y updated, Z already up to date" and the
+      # played matches that still have no score.
+      flash[:usta_import] = counts
+      return redirect_to team_path(@team)
+    end
     redirect_to team_path(@team, anchor: "standings"), notice: "USTA standings, scores and ratings updated."
   end
 
@@ -94,7 +102,7 @@ class UstaUploadsController < ApplicationController
   end
 
   def captain_uploader?
-    @team.can_enter_results?(current_user) || @team.user_id == current_user.id
+    @team.can_upload_usta_summary?(current_user)
   end
 
   def cache_key(token)

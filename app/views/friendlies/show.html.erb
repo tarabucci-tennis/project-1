@@ -11,7 +11,7 @@
 
   <section class="cr-rp-hero">
     <div class="cr-rp-hero-main">
-      <div class="cr-rp-eyebrow">Friendly · organized by <%= @friendly.organizer.name %></div>
+      <div class="cr-rp-eyebrow"><%= @friendly.kind_label %><%= " · Singles" if @friendly.singles? %> · organized by <%= @friendly.organizer.name %></div>
       <h1 class="cr-rp-name"><%= @friendly.title %></h1>
       <div class="cr-rp-sub">
         <%= @friendly.starts_at.strftime("%A, %B %-d") %> · <%= @friendly.time_label %>
@@ -31,31 +31,35 @@
     <p class="cr-fr-note cr-no-print"><%= @friendly.notes %></p>
   <% end %>
 
-  <%# ── Add your name ── %>
-  <section class="cr-rp-card cr-fr-claim cr-no-print">
-    <% if @my_spot %>
-      <div class="cr-fr-status">
-        <% wait_place = waitlist.index(@my_spot) %>
-        <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
-        <%= button_to "Can't make it anymore", claim_friendly_path(@friendly), method: :delete,
-              params: { spot_id: @my_spot.id }, class: "cr-chip-btn",
-              form: { style: "display:inline;", data: { turbo_confirm: "Take your name off this friendly?" } } %>
-      </div>
-    <% else %>
-      <%= form_with url: claim_friendly_path(@friendly), method: :post, data: { turbo: false }, class: "cr-fr-claim-form" do %>
-        <% unless current_user %>
-          <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
-        <% end %>
-        <button type="submit" class="cr-btn cr-btn-gold cr-fr-big-btn">✓ Count me in</button>
-      <% end %>
-    <% end %>
-  </section>
+  <%# Scores: near the top once play has started (people enter them courtside). %>
+  <% started = @friendly.starts_at <= Time.current %>
+  <% if started %><%= render "friendlies/scores" %><% end %>
+
 
   <%# ── Who's playing ── %>
   <section class="cr-rp-card cr-no-print" id="players">
+    <%# ── Add your name: the top strip of the Who's playing card ── %>
+    <div class="cr-fr-claim cr-no-print">
+      <% if @my_spot %>
+        <div class="cr-fr-status">
+          <% wait_place = waitlist.index(@my_spot) %>
+          <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
+          <%= button_to "Can't make it anymore", claim_friendly_path(@friendly), method: :delete,
+                params: { spot_id: @my_spot.id }, class: "cr-chip-btn",
+                form: { style: "display:inline;", data: { turbo_confirm: "Take your name off this #{@friendly.kind_label.downcase}?" } } %>
+        </div>
+      <% else %>
+        <%= form_with url: claim_friendly_path(@friendly), method: :post, data: { turbo: false }, class: "cr-fr-claim-form" do %>
+          <% unless current_user %>
+            <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
+          <% end %>
+          <button type="submit" class="cr-btn cr-btn-gold cr-fr-big-btn">✓ Count me in</button>
+        <% end %>
+      <% end %>
+    </div>
     <div class="cr-rp-card-head">
       <h2 class="cr-rp-card-title">Who's playing (<%= n_players %>)</h2>
-      <span class="cr-rp-card-note">Every 4 names = 1 court</span>
+      <span class="cr-rp-card-note"><%= @friendly.singles? ? "Singles · every 2 names = 1 court" : "Every 4 names = 1 court" %></span>
     </div>
     <p class="cr-fr-courts-summary">
       <% if courts.zero? %>
@@ -123,7 +127,7 @@
                 form: { style: "display:inline;", data: (@friendly.lineup? ? { turbo_confirm: "Make a new lineup for every set not marked played?" } : {}) } %>
           <%= link_to "Sets: #{@friendly.sets_count} · change", edit_friendly_path(@friendly), class: "cr-fr-sets-link" %>
         <% else %>
-          <p class="cr-fr-courts-summary">Once <%= Friendly::MIN_PLAYERS %> people have added their names, you can generate the lineup here.</p>
+          <p class="cr-fr-courts-summary">Once <%= @friendly.per_court %> people have added their names, you can generate the lineup here.</p>
         <% end %>
       </div>
     <% end %>
@@ -138,8 +142,10 @@
             target: "_blank", rel: "noopener", class: "cr-chip-btn", title: "Add to Google Calendar" %>
       <% if organizer? %>
         <%= link_to "Edit", edit_friendly_path(@friendly), class: "cr-chip-btn" %>
-        <%= button_to "Cancel friendly", friendly_path(@friendly), method: :delete, class: "cr-chip-btn",
-              form: { style: "display:inline;", data: { turbo_confirm: "Cancel this friendly for everyone?" } } %>
+        <%= button_to (@friendly.archived? ? "Restore" : "Archive"), archive_friendly_path(@friendly), method: :patch, class: "cr-chip-btn",
+              form: { style: "display:inline;" } %>
+        <%= button_to "Cancel #{@friendly.kind_label.downcase}", friendly_path(@friendly), method: :delete, class: "cr-chip-btn",
+              form: { style: "display:inline;", data: { turbo_confirm: "Cancel this #{@friendly.kind_label.downcase} for everyone?" } } %>
       <% end %>
     </div>
     <% if organizer? %>
@@ -149,7 +155,7 @@
 
     <% if @friendly.lineup? %>
       <% if organizer? %>
-        <p class="cr-fr-swap-hint cr-no-print">Tap two names in the same set to swap them (you’ll be asked to confirm).</p>
+        <p class="cr-fr-swap-hint cr-no-print">Tap two names in the same set to swap them (you’ll be asked to confirm). Everyone gets a new partner every set, so a swap that would pair two people again isn’t made.</p>
         <%= form_with url: swap_friendly_lineup_path(@friendly), method: :patch, data: { turbo: false, friendly_swap_target: "form" }, html: { hidden: true } do %>
           <input type="hidden" name="set" data-friendly-swap-target="setField">
           <input type="hidden" name="a" data-friendly-swap-target="aField">
@@ -175,10 +181,10 @@
               <div class="cr-fr-court-row">
                 <div class="cr-fr-court-label">Court <%= ci + 1 %></div>
                 <div class="cr-fr-match">
-                  <% [ [ 0, 1 ], [ 2, 3 ] ].each_with_index do |pair, side| %>
+                  <% (court.size == 2 ? [ [ 0 ], [ 1 ] ] : [ [ 0, 1 ], [ 2, 3 ] ]).each_with_index do |pair, side| %>
                     <% if side == 1 %><span class="cr-fr-vs">vs</span><% end %>
-                    <%# Partners share a colour; each pair on a set's courts gets its own. %>
-                    <div class="cr-fr-pair cr-fr-pair-tone-<%= (ci * 2 + side) % 6 %>">
+                    <%# Same look on every court: left pair tinted, right pair white (side of the net). %>
+                    <div class="cr-fr-pair cr-fr-pair-side-<%= side %>">
                       <% pair.each do |pi| %>
                         <% if swappable %>
                           <button type="button" class="cr-fr-chip" data-friendly-swap-target="chip"
@@ -193,6 +199,7 @@
                 <%# Optional score: games for each pair, coloured like the pair. %>
                 <% score = @friendly.court_score(set, ci) %>
                 <div class="cr-fr-score">
+                  <% unless score %><span class="cr-fr-score-blank">Score ______ – ______</span><% end %>
                   <% if score %>
                     <span class="cr-fr-score-val" aria-label="Score <%= score[0] %> to <%= score[1] %>">
                       <span class="cr-fr-score-tone-<%= (ci * 2) % 6 %> <%= 'cr-fr-score-win' if score[0] > score[1] %>"><%= score[0] %></span>
@@ -205,7 +212,7 @@
                     <%= form_with url: friendly_court_score_path(@friendly, set: si, court: ci), method: :patch,
                           data: { turbo: false }, class: "cr-fr-score-form" do %>
                       <input type="number" name="a" min="0" max="99" inputmode="numeric" value="<%= score&.first %>"
-                             aria-label="Games for <%= court.values_at(0, 1).compact.join(' & ') %>">
+                             aria-label="Games for <%= (court.size == 2 ? court.values_at(0) : court.values_at(0, 1)).compact.join(' & ') %>">
                       <span class="cr-fr-score-dash">–</span>
                       <input type="number" name="b" min="0" max="99" inputmode="numeric" value="<%= score&.last %>"
                              aria-label="Games for <%= court.values_at(2, 3).compact.join(' & ') %>">
@@ -236,6 +243,8 @@
       <p class="cr-fr-courts-summary">The organizer hasn't made the lineup yet. Check back here closer to the day.</p>
     <% end %>
   </section>
+
+  <% unless started %><%= render "friendlies/scores" %><% end %>
 
   <% unless current_user %>
     <section class="cr-join-card cr-no-print">

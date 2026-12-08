@@ -18,9 +18,15 @@ Rails.application.routes.draw do
 
   # Admin: user management
   resources :users, only: [ :index, :new, :create, :edit, :update, :destroy ]
+  post "users/:id/reset-link", to: "users#reset_link", as: :reset_link_user
 
   # Admin: TennisLink fetch POC (Session 15)
   get "admin/members", to: "admin#members", as: :admin_members
+  # Beta feedback (Tara, Nov 24 2026).
+  post  "feedback", to: "feedbacks#create", as: :feedback
+  get   "admin/feedback", to: "feedbacks#index", as: :admin_feedback
+  delete "admin/feedback/:id", to: "feedbacks#destroy", as: :admin_feedback_item
+  patch "beta/welcomed", to: "feedbacks#welcomed", as: :beta_welcomed
   get "admin/duplicates", to: "admin#duplicates", as: :admin_duplicates
   post "admin/merge", to: "admin#merge", as: :admin_merge
   get "admin/tennislink_test", to: "admin#tennislink_test", as: :admin_tennislink_test
@@ -40,6 +46,8 @@ Rails.application.routes.draw do
   get    "f/:token", to: "friendlies#show", as: :friendly
   patch  "f/:token", to: "friendlies#update"
   delete "f/:token", to: "friendlies#destroy"
+  patch  "f/:token/archive", to: "friendlies#archive", as: :archive_friendly
+  patch  "friendlies/archive_all", to: "friendlies#archive_all", as: :archive_all_friendlies
   get    "f/:token/edit", to: "friendlies#edit", as: :edit_friendly
   post   "f/:token/claim", to: "friendlies#claim", as: :claim_friendly
   delete "f/:token/claim", to: "friendlies#unclaim"
@@ -49,6 +57,10 @@ Rails.application.routes.draw do
   patch  "f/:token/lineup/swap", to: "friendlies#swap", as: :swap_friendly_lineup
   patch  "f/:token/lineup/sets/:set/done", to: "friendlies#set_done", as: :friendly_set_done
   patch  "f/:token/lineup/sets/:set/courts/:court/score", to: "friendlies#score", as: :friendly_court_score
+  # Scores anyone with the link can enter, no sign-in (Tara, Nov 23 2026).
+  post   "f/:token/scores", to: "friendlies#save_score", as: :friendly_scores
+  delete "f/:token/scores/:court", to: "friendlies#remove_score", as: :friendly_score
+  patch  "f/:token/scores/lock", to: "friendlies#lock_scores", as: :lock_friendly_scores
 
   # Add a whole USTA team from its TennisLink Team Summary file
   get  "usta-teams/new", to: "usta_teams#new", as: :new_usta_team
@@ -68,7 +80,11 @@ Rails.application.routes.draw do
   get "join/:code", to: "joins#show", as: :join_team
 
   # Find / create teams
-  get  "find-team", to: "teams#search", as: :find_team
+  get "find-team", to: "teams#search", as: :find_team
+  # "Ask to join" a team found in Find a Team; a captain approves (Tara, Nov 30 2026).
+  post  "teams/:id/ask-to-join", to: "join_requests#create", as: :ask_to_join_team
+  patch "join-requests/:id/approve", to: "join_requests#approve", as: :approve_join_request
+  patch "join-requests/:id/decline", to: "join_requests#decline", as: :decline_join_request
   get  "create-team", to: "teams#new", as: :new_team
   post "create-team", to: "teams#create", as: :create_team
 

@@ -2,6 +2,13 @@
 
 <div class="cr-home-page">
 
+  <% if @join_waiting.any? %>
+    <div class="cr-jr-banner">
+      <strong>Asking to join:</strong>
+      <% @join_waiting.each_with_index do |(team, reqs), i| %><%= ", " if i > 0 %><%= link_to "#{team.name} (#{reqs.size})", team_path(team, anchor: "join-requests") %><% end %>
+    </div>
+  <% end %>
+
   <div class="cr-page-header cr-page-header-row">
     <div>
       <h1 class="cr-page-title">My Teams</h1>
@@ -72,7 +79,10 @@
           <button class="cr-home-tab" data-home-tabs-target="tab" data-tab-key="friendlies"
                   data-action="click->home-tabs#switch click->menu#tabTap" aria-haspopup="true">Friendlies</button>
             <div class="cr-menu-panel" data-menu-target="panel" role="menu">
-              <%= link_to new_friendly_path, class: "cr-menu-item", role: "menuitem" do %>
+              <%= link_to new_friendly_path(kind: "round_robin"), class: "cr-menu-item", role: "menuitem" do %>
+                + Book a round robin
+              <% end %>
+              <%= link_to new_friendly_path(kind: "friendly"), class: "cr-menu-item", role: "menuitem" do %>
                 + Book a friendly
               <% end %>
               <div class="cr-menu-divider"></div>
@@ -85,7 +95,7 @@
                   <div class="cr-fr-menu-row">
                     <%= link_to friendly_path(f), class: "cr-menu-item cr-fr-menu-open", role: "menuitem" do %>
                       <span class="cr-fr-menu-when"><%= f.starts_at.strftime("%a %-m/%-d") %> · <%= f.time_label %></span>
-                      <span class="cr-fr-menu-name"><%= f.title.presence || "Friendly" %></span>
+                      <span class="cr-fr-menu-name"><%= f.title.presence || f.kind_label %></span>
                     <% end %>
                     <% if f.organizer_id == current_user.id || current_user.admin? %>
                       <%= link_to "Edit", edit_friendly_path(f), class: "cr-fr-menu-edit", role: "menuitem",
@@ -163,7 +173,7 @@
                     <% elsif nm %>
                       <span class="cr-st-next-date"><%= nm.match_date.strftime("%a %b %-d") %><%= " · #{nm.time_label}" if nm.time_label.present? %></span>
                       <span class="cr-st-next-opp">vs <%= nm.opponent %><% if nm.home? %> · Home<% elsif nm.away? %> · Away<% end %></span>
-                    <% elsif team.start_date && team.start_date > Date.current %>
+                    <% elsif team.start_date && team.start_date > PlayClock.today %>
                       <span class="cr-st-muted">Starts <%= team.start_date.strftime("%-m/%-d") %></span>
                     <% elsif team.matches.none? && !@teams_with_events.include?(team.id) %>
                       <span class="cr-st-muted">No schedule yet</span>
@@ -211,7 +221,7 @@
                 <% events_today  = @calendar_events_by_day[day]  || [] %>
                 <% friendlies_today = @calendar_friendlies_by_day[day] || [] %>
                 <% has_items     = matches_today.any? || events_today.any? || friendlies_today.any? %>
-                <% is_today      = day == Date.current %>
+                <% is_today      = day == PlayClock.today %>
                 <% payload = {
                      date: day.strftime("%Y-%m-%d"),
                      label: day.strftime("%A, %B %-d, %Y"),
@@ -320,7 +330,7 @@
               </div>
 
               <p class="cr-dash-cal-modal-captain-note" data-dashboard-calendar-target="captainNote" style="display: none;">
-                Only captains and co-captains can add friendlies or clinics here. Anyone can use + Book a friendly.
+                Only captains and co-captains can add friendlies or clinics here. Anyone can use + Round robin / friendly.
               </p>
             </div>
           </div>
@@ -331,7 +341,15 @@
       <div data-home-tabs-target="panel" data-subtitle="Everything coming up, soonest first" style="display: none;">
         <% if @coming_up_items.any? %>
           <div class="cr-my-week-list cr-band-grid">
+            <% bucket_of = ->(i) { week_bucket(i.is_a?(Match) ? i.match_date : (i.respond_to?(:starts_at) ? i.starts_at : i.event_date)) } %>
+            <% bucket_counts = @coming_up_items.map(&bucket_of).tally %>
+            <% last_bucket = nil %>
             <% @coming_up_items.each do |match| %>
+              <% bucket = bucket_of.call(match) %>
+              <% if bucket != last_bucket %>
+                <h3 class="cr-week-head"><%= bucket %> <span class="cr-week-head-count"><%= pluralize(bucket_counts[bucket], "game") %></span></h3>
+                <% last_bucket = bucket %>
+              <% end %>
               <% unless match.is_a?(Match) %>
                 <%= render "teams/event_card", item: match %>
                 <% next %>
@@ -353,7 +371,7 @@
             Book a friendly menu isn't there: offer the same two links here.
             Phones keep the tab-bar menu and never see this row. %>
         <div class="cr-fr-panel-head">
-          <%= link_to "+ Book a friendly", new_friendly_path, class: "cr-btn cr-btn-gold" %>
+          <%= link_to "+ Round robin / friendly", new_friendly_path, class: "cr-btn cr-btn-gold" %>
           <%= link_to "All friendlies →", friendlies_path, class: "cr-btn cr-btn-outline" %>
         </div>
         <% fc_items = @upcoming_friendlies.to_a + @upcoming_team_events.select { |e| e.display_kind == "friendly" } %>
@@ -365,22 +383,11 @@
             <% end %>
           </div>
         <% else %>
-          <p class="cr-coming-up-empty">No friendlies coming up. Tap + Book a friendly to book one and share the link.</p>
+          <p class="cr-coming-up-empty">No friendlies coming up. Tap + Round robin / friendly to book one and share the link.</p>
         <% end %>
 
-        <%# Past friendlies: the same Header Band cards, two across, so the tab feels full. %>
-        <% recent = @past_friendlies.first(4) %>
-        <% if recent.any? %>
-          <h2 class="cr-section-title cr-fr-past-title">Past friendlies</h2>
-          <div class="cr-my-week-list cr-fr-list cr-band-grid cr-fr-past">
-            <% recent.each do |f| %>
-              <%= render "teams/event_card", item: f %>
-            <% end %>
-          </div>
-          <% if @past_friendlies.size > recent.size %>
-            <p class="cr-fr-past-more"><%= link_to "See all friendlies →", friendlies_path %></p>
-          <% end %>
-        <% end %>
+        <%# Past friendlies: one "Look back" menu by date (Tara, Nov 23 2026). %>
+        <%= render "friendlies/past_picker", friendlies: @past_friendlies, key: "tab" %>
 
         <%# Below: who you play with, and how it works. %>
         <div class="cr-fr-more cr-fr-more-two">
@@ -400,7 +407,7 @@
           <section class="cr-fr-box cr-fr-how">
             <h2 class="cr-fr-box-title">How friendlies work</h2>
             <ol class="cr-fr-steps">
-              <li><strong>Book it.</strong> Pick a day, time and club with + Book a friendly.</li>
+              <li><strong>Book it.</strong> Pick a day, time and club with + Round robin / friendly.</li>
               <li><strong>Share the link.</strong> Anyone can add their name, no account needed. Every 4 names fills a court.</li>
               <li><strong>Play.</strong> Court Report mixes up partners for each set and keeps the scores.</li>
             </ol>
@@ -412,13 +419,13 @@
   <% else %>
     <div class="cr-empty" style="padding: 60px 20px; text-align: center;">
       
-      <h2 style="font-size: 1.2rem; margin-bottom: 8px;">You haven't joined any teams yet</h2>
-      <p style="color: var(--cr-text-muted); font-size: 0.9rem; margin-bottom: 28px;">
+      <h2 style="font-size: 1.125rem; margin-bottom: 8px;">You haven't joined any teams yet</h2>
+      <p style="color: var(--cr-text-muted); font-size: 0.875rem; margin-bottom: 28px;">
         Find your team, or create a new one.
       </p>
       <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <%= link_to "Find a Team", find_team_path, class: "cr-btn cr-btn-gold", style: "padding: 12px 28px; font-size: 0.95rem;" %>
-        <%= link_to "Create a Team", new_team_path, class: "cr-btn cr-btn-outline", style: "padding: 12px 28px; font-size: 0.95rem;" %>
+        <%= link_to "Find a Team", find_team_path, class: "cr-btn cr-btn-gold", style: "padding: 12px 28px; font-size: 1rem;" %>
+        <%= link_to "Create a Team", new_team_path, class: "cr-btn cr-btn-outline", style: "padding: 12px 28px; font-size: 1rem;" %>
       </div>
     </div>
   <% end %>

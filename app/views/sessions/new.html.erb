@@ -65,17 +65,7 @@
   <%# ── Sign in card ── %>
   <div class="cr-landing-signin">
     <div class="cr-login-card">
-      <% if flash[:admin_reset_url].present? %>
-        <div class="cr-admin-reset-box">
-          <div class="cr-admin-reset-label">Admin reset link</div>
-          <p class="cr-admin-reset-note">
-            Click below to set a new password. Link expires in 2 hours.
-          </p>
-          <%= link_to "Reset my password →", flash[:admin_reset_url], class: "cr-btn cr-btn-gold cr-admin-reset-btn" %>
-        </div>
-      <% end %>
-
-      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Get on the court</h2>
+      <h2 style="font-size: 1.125rem; margin-bottom: 4px;">Get on the court</h2>
       <p class="cr-login-sub">Sign in with your email to see your teams</p>
 
       <% email_prefilled = params[:email].present? %>
@@ -91,14 +81,14 @@
             <button type="button" class="cr-password-toggle" onclick="togglePassword(this)" aria-label="Show password">Show</button>
           </div>
         </div>
-        <%= f.submit "Sign In →" %>
+        <%= f.submit "Sign in →" %>
       <% end %>
 
-      <p style="text-align: center; margin-top: 10px; font-size: 0.82rem; color: var(--cr-text-muted);">
+      <p style="text-align: center; margin-top: 10px; font-size: 0.875rem; color: var(--cr-text-muted);">
         <%= link_to "Forgot password?", forgot_password_path, style: "color: var(--cr-gold); font-weight: 600;" %>
       </p>
 
-      <p style="text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--cr-text-muted);">
+      <p style="text-align: center; margin-top: 16px; font-size: 0.875rem; color: var(--cr-text-muted);">
         New here?
         <%= link_to "Create an account", signup_path, style: "color: var(--cr-gold); font-weight: 600;" %>
       </p>

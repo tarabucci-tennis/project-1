@@ -1,7 +1,8 @@
 require "test_helper"
 
-# Signing up with the exact name of a roster entry that has never signed in
-# links the new account to it, so her teams, lineups and scores come with her.
+# Signing up with a roster player's name does NOT take over her spot any more
+# (Tara, Nov 30 2026: anyone could type "Helen Lee" and get Helen's teams).
+# A captain links them by approving "Ask to join" (see JoinRequestsTest).
 class SignupClaimsRosterTest < ActionDispatch::IntegrationTest
   setup do
     owner = User.create!(name: "Ada Owner", email: "claim-owner@example.com", password: "tennis-123")
@@ -23,21 +24,15 @@ class SignupClaimsRosterTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "signing up with a roster entry's exact name claims it" do
+  test "signing up with a roster player's name makes a new account and leaves her spot alone" do
     entry = roster("Jody Staples")
-    assert_no_difference "User.count" do
-      sign_up("jody staples", "jody-real@example.com")
+    assert_difference "User.count", 1 do
+      sign_up("jody staples", "stranger@example.com")
     end
     entry.reload
-    assert_equal "jody-real@example.com", entry.email
-    assert entry.authenticate("tennis-123")
-    assert_includes entry.member_teams, @team
-  end
-
-  test "two roster entries with that name: no guessing, a new account" do
-    roster("Sam Same"); roster("Sam Same")
-    assert_difference "User.count", 1 do
-      sign_up("Sam Same", "sam-real@example.com")
-    end
+    assert_nil entry.email
+    assert_nil entry.password_digest
+    newbie = User.find_by(email: "stranger@example.com")
+    assert_not_includes newbie.member_teams, @team
   end
 end

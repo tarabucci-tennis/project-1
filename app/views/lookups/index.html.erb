@@ -54,7 +54,7 @@
                 <td>
                   <%= link_to p[:user].name, player_path(p[:user].id), class: "cr-st-team" %>
                   <% if p[:user].id == current_user.id %>
-                    <span class="cr-you-tag" style="font-size: 0.72rem;">(you)</span>
+                    <span class="cr-you-tag" style="font-size: 0.75rem;">(you)</span>
                   <% end %>
                 </td>
                 <% if User::SHOW_COURT_REPORT_RATING %>

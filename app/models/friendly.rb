@@ -12,8 +12,39 @@ class Friendly < ApplicationRecord
 
   belongs_to :organizer, class_name: "User"
   has_many :spots, -> { order(:created_at, :id) }, class_name: "FriendlySpot", dependent: :destroy
+  has_many :scores, -> { order(:court) }, class_name: "FriendlyScore", dependent: :destroy
 
   serialize :lineup, coder: JSON
+
+  # Round robin vs friendly (Tara, Nov 24 2026: "people might not understand"
+  # a round robin booked as a "Friendly"). The name people see. Both work the
+  # same: full courts only, partners rotate every set, extras wait until 4
+  # more join (nobody sits out a set).
+  KINDS = { "round_robin" => "Round robin", "friendly" => "Friendly" }.freeze
+  validates :kind, inclusion: { in: KINDS.keys }
+
+  def round_robin?
+    kind == "round_robin"
+  end
+
+  # Friendlies are singles or doubles; round robins are always doubles
+  # (Tara, Nov 24 2026: "friendlies are usually 4 people or 2 people").
+  FORMATS = { "doubles" => "Doubles", "singles" => "Singles" }.freeze
+  validates :format, inclusion: { in: FORMATS.keys }
+  before_validation { self.format = "doubles" if round_robin? || format.blank? }
+
+  def singles?
+    !round_robin? && format == "singles"
+  end
+
+  # Players per court: 2 for singles, 4 for doubles.
+  def per_court
+    singles? ? 2 : PER_COURT
+  end
+
+  def kind_label
+    KINDS.fetch(kind, "Friendly")
+  end
 
   validates :starts_at, presence: true
   validate :ends_after_start
@@ -48,34 +79,59 @@ class Friendly < ApplicationRecord
   end
 
   before_validation :apply_start_time, :apply_end_time
+  # No name typed: call it what it is ("Round robin" / "Friendly").
+  before_validation { self.title = kind_label if title.blank? || (title == "Friendly" && round_robin?) }
   validates :sets_count, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 3 }
 
   before_create { self.token ||= SecureRandom.urlsafe_base64(9) }
+
+  def scores_locked?
+    scores_locked_at.present?
+  end
 
   # Friendlies a user organized or has a spot in.
   scope :involving, ->(user) {
     where(organizer_id: user.id).or(where(id: FriendlySpot.where(user_id: user.id).select(:friendly_id)))
   }
-  scope :upcoming, -> { where("starts_at >= ?", Time.current.beginning_of_day) }
+  # Archived friendlies (Tara, Nov 23 2026) drop out of every list but are kept,
+  # and the organizer can restore them from the Friendlies page.
+  scope :unarchived, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
+  def archived?
+    archived_at.present?
+  end
+
+  # Starts today or later on the players' (Eastern) clock. Lists also drop the
+  # ones already over (#over?), so a friendly moves to Past once it ends.
+  scope :upcoming, -> { where("starts_at >= ?", PlayClock.now.beginning_of_day) }
 
   # Everyone signed up and not marked out for today, in sign-up order.
   def active_spots
     spots.select(&:in_lineup)
   end
 
-  # Full courts only: every 4 names = 1 court.
+  # Full courts only: every 4 names (2 for singles) = 1 court.
   def courts_needed
-    FriendlyLineupGenerator.courts_for(active_spots.size)
+    FriendlyLineupGenerator.courts_for(active_spots.size, per_court)
   end
 
   # The first 4-per-court names play; anyone past a full court waits
   # (first come, first served) until enough join to fill another court.
+  # Full courts only, for round robins AND friendlies (Tara, Nov 24 2026:
+  # "nobody wants to take time to go to a round robin and then sit out"):
+  # the first 4 per court play every set; anyone extra waits until 4 more join.
   def playing_spots
-    active_spots.first(courts_needed * PER_COURT)
+    active_spots.first(courts_needed * per_court)
   end
 
   def waitlist
-    active_spots.drop(courts_needed * PER_COURT)
+    active_spots.drop(playing_spots.size)
+  end
+
+  # Nobody sits out a set any more: extras wait instead (kept for old views).
+  def sitting_per_set
+    0
   end
 
   def player_names
@@ -84,7 +140,7 @@ class Friendly < ApplicationRecord
 
   # How many more names fill the next court.
   def players_for_next_court
-    PER_COURT - (active_spots.size % PER_COURT)
+    per_court - (active_spots.size % per_court)
   end
 
   # "9:00 – 11:00 AM", "11:30 AM – 1:00 PM", or just "9:00 AM".
@@ -132,9 +188,13 @@ class Friendly < ApplicationRecord
     end
   end
 
-  def done?
-    starts_at < Time.current.beginning_of_day
+  # Over once its end time has passed (no end time: start + 2 h), on the
+  # players' clock (times are stored wall-clock Eastern). Tara, Nov 23 2026: a
+  # finished friendly goes to Past friendlies, not "Coming up" with Completed.
+  def over?
+    (ends_at || starts_at + PlayClock::DEFAULT_LENGTH) <= PlayClock.now
   end
+  alias_method :done?, :over?
 
   # ── Lineup ──────────────────────────────────────────────────────────
   # lineup = { "sets" => [ { "courts" => [[a, b, c, d], ...], "sitting" => [...], "done" => bool,
@@ -149,17 +209,17 @@ class Friendly < ApplicationRecord
   end
 
   def can_generate?
-    playing_spots.size >= MIN_PLAYERS
+    playing_spots.size >= per_court
   end
 
   # Builds every set that hasn't been marked played. Played sets stay as they
   # are and count toward fairness (partners, opponents and sit-outs).
   def generate_lineup!(rng: Random.new)
-    raise ArgumentError, "needs at least #{MIN_PLAYERS} players" unless can_generate?
+    raise ArgumentError, "needs at least #{per_court} players" unless can_generate?
 
     old = lineup_sets
     played = old.first(sets_count).select { |s| s["done"] }
-    gen = FriendlyLineupGenerator.new(player_names, history: played, rng: rng)
+    gen = FriendlyLineupGenerator.new(player_names, history: played, rng: rng, per_court: per_court)
     sets = (0...sets_count).map { |i| old[i]&.dig("done") ? old[i] : gen.next_set }
     update!(lineup: { "sets" => sets })
   end
@@ -179,8 +239,29 @@ class Friendly < ApplicationRecord
     vb = b[0][b[1]]
     a[0][a[1]] = vb
     b[0][b[1]] = va
+    # Never pair two people twice (Tara, Nov 24 2026: "every player plays
+    # with a different person each time"). Refuse a swap that would.
+    planned = sets.first(sets_count)
+    @swap_repeat = (repeat_partners(planned) - repeat_partners(lineup_sets.first(sets_count))).first
+    return false if @swap_repeat
     set.delete("scores") # the pairs changed, so any scores no longer fit
     update!(lineup: { "sets" => sets })
+  end
+
+  # The pair a refused swap would have repeated, e.g. ["Amy", "Jen"].
+  attr_reader :swap_repeat
+
+  # Pairs who partner more than once across the given sets.
+  def repeat_partners(sets)
+    counts = Hash.new(0)
+    sets.each do |s|
+      Array(s["courts"]).each do |p1, p2, p3, p4|
+        next if p3.nil? # singles: no partners
+        counts[[ p1, p2 ].sort] += 1
+        counts[[ p3, p4 ].sort] += 1
+      end
+    end
+    counts.select { |_, n| n > 1 }.keys
   end
 
   # Optional score for one court in a set: games for the first pair (left) and
@@ -253,6 +334,7 @@ class Friendly < ApplicationRecord
     seen = Hash.new { |h, k| h[k] = [] }
     lineup_sets.first(sets_count).each_with_index do |set, si|
       Array(set["courts"]).each do |a, b, c, d|
+        next if c.nil? # singles: no partners
         [ [ a, b ], [ c, d ] ].each { |pair| seen[pair.compact.sort] << si + 1 if pair.compact.size == 2 }
       end
     end

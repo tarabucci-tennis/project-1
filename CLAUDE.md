@@ -20,6 +20,48 @@
 - **Jaclyn ("Jaci") Staples** — Tara's teammate, first "real" user beyond Tara.
 - **Tara's husband** — built the tiiny.host mockup as a design example to show Tara what Claude could do. **Not involved in building the Rails app.**
 
+## TARA'S OPEN LIST — show it at the END of every reply until each item is done (Tara, Nov 30 2026)
+
+Tara asked: "Keep reminding me… it gets lost in my ongoing list." End EVERY reply with a short "Your open list" (just
+the open items, one line each). When she says she did one, CHECK it yourself (live site, curl, DigitalOcean connector)
+before ticking it here; never tick on her word alone if it can be checked. Keep this list current in the same PR as the work.
+
+Waiting on Tara (things only she can do):
+- [ ] **Delete the 2 RobertMah spam messages**: /admin/feedback → **Delete** on each (button added Dec 3 2026, admins only,
+      asks to confirm, can't be undone). Don't reply: it's a bot ("what's your price" in Danish/Afrikaans), and no reply route exists.
+- [ ] **Cloudflare CAPTCHA keys** → droplet Console: `echo 'SITE' > /root/secrets/turnstile_site_key`, same for
+      `turnstile_secret_key`, then `SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh`. Check: `curl -s https://yourcourtreport.com/signup | grep cf-turnstile`.
+- [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.
+- [ ] **Password-reset check** (read-only, droplet Console) → did anyone use the reset hole before Nov 30?
+- [ ] **Player Stats**: answer "team tab, profile, or both?" so the fix can start.
+- [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
+- [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
+- [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
+- [ ] **Kiss My Ace Winter Team Summary**: on the team page tap "Upload latest Team Summary", pick the TennisLink file,
+      Save, then report what the green box says. Check: Schedule shows each date once, scores right. Then the other winter teams.
+
+Claude features — using: Claude Code on the web, PR watching, DigitalOcean connector (read-only checks: droplet on,
+backups). Recommended next: daily scheduled site check. Optional: Claude desktop app + Claude in Chrome on her computer
+so Claude can run the droplet Console checks for her instead of copy-paste. Not recommended: multi-agent workflows (cost).
+
+Done (keep the last few for context):
+- [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
+      CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
+
+## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
+
+Team page Schedule header (`.cr-usta-refresh`): "Upload latest Team Summary" (a label around a hidden file box; picking
+the file opens the usual preview, nothing saves until Save; captains/co-captains/admins/team creator only) + "Last Team
+Summary upload <time>" (`tennis_teams.usta_summary_uploaded_at`, set only by a Team Summary save, for everyone to see).
+After Save: green box "X new, Y updated, Z already up to date" (`UstaTeamSummaryImport::Plan#counts`, passed in
+`flash[:usta_import]`), the played matches still without a score, and how many have a team score but no line scores.
+**The Team Summary has NO line scores** — only each match's Scorecard file has them. Fixed: a calendar entry ("Kiss My
+Ace Winter vs Ball Busters (Away)") on a date the file covers became a SECOND copy of that match; now the file's match
+takes its place (time, place, home/away kept) and the entry is removed. Gate: `TennisTeam::USTA_REFRESH_TEAMS`
+(`usta_refresh_loop?`); add a team's name there to switch it on. Matching/scoring logic unchanged. Known limit: a match
+TennisLink moved to a new date is added as a new match (old date stays; captain deletes it). Tests:
+`test/integration/usta_refresh_loop_test.rb`.
+
 ## Critical Dates
 
 **Known real first-match dates for each of Tara's four teams:**
@@ -55,6 +97,11 @@
   across a wide empty gap. Cap widths for single-column pages (lists/forms ~680px via `.cr-rp-narrow`, friendly page
   760px, team page 760px) and use the width for content (e.g. the schedule's date | opponent | location | status row).
   Keep buttons in rows aligned (reserve space for a missing button). Check at 1280px, not just phones.
+- **Balanced rows, no wasted space** (Tara, Nov 29 2026: "looks messy and AI… act as a high-end designer"): on computers,
+  spread a row's columns across the whole card in proportion (`minmax(0, 1.2fr) minmax(0, 1fr) 150px`), like a printed
+  fixture list. Never one big empty gap, and never everything bunched left with the right half empty (she rejected both).
+  Fill a short row with useful facts (e.g. profile team rows got a Record column). Block "BALANCED ROWS" in application.css.
+  Friendly "Who's playing" = two columns on computers, with the claim bar as the card's top strip.
 - **One centered column per page** (Tara, Oct 23 2026; repeated Oct 30 2026 — she has had to ask about this
   MANY times, so treat it as a hard rule): every page and every new piece sits in one centered column with matching
   left/right edges, never stretched across a wide screen. **Widened Nov 18 2026 (Tara: "760px left ~450px of grey
@@ -162,6 +209,20 @@ small to read precisely; everything else is captured.
   answering −2, lateness −2/−4/−6/−8 by 5-min band, leaving court −2/−5). **A published
   score may have been reduced for reasons unrelated to play.**
 
+### How a line is won, per league (Tara's rules comparison, Nov 22 2026)
+- **Del-Tri and Bux-Mont: TOTAL GAMES** across every set played (timed play; an unfinished last set counts its games).
+  Tara's example: win 6–5, lose 3–6 → you lose the line 9–11. Del-Tri team: most lines, 3–3 is a tie. Bux-Mont team:
+  most courts, 3–3 broken by total games. **USTA: SETS**, best of 3, 10-point match tiebreak in lieu of a 3rd set
+  (TennisLink stores it as "1-0"). **Cup (Inter-Club): SETS**, best of 3 FULL sets, never a tiebreak instead of a 3rd.
+- Code: `TennisTeam#line_rule` (:games / :sets), `#line_rule_text`; `MatchLine#games_total` / `#sets_total`.
+- **Nov 20 Legacy 1 vs Penn Oaks 1 is a real L 2-4.** The QA checker read the winning (opponent) pair, which the match page
+  listed first, as Legacy's and asked to flip it to W 5-1 (items #122/#127). Don't. Since Nov 22 the scoresheet puts OUR pair
+  first, labels both pairs with their team, adds Set 1/2/3 headers and the line total, and states the league rule.
+- Still wanted (Tara's Section Q, not built): a per-league ruleset that COMPUTES W/L from scores and flags a stored W/L that
+  disagrees, a "How this league scores" card, ruleset-driven standings columns/tiebreaks, default/retirement entry types,
+  score-entry deadlines (Del-Tri Mon 5 PM; Bux-Mont 24 h / 48 h / Wed 5 PM; USTA confirm 48 h). Del-Tri ratings = the USTA
+  rating issued the previous December, fixed for the season.
+
 ### Ratings — who owns them (stated by Tara, Sept 22 2026)
 - **USTA is the ONLY league that sets a player's rating.** Your USTA results feed the
   year-end USTA/NTRP computer rating (e.g. Tara is 4.0). USTA is "completely different"
@@ -209,6 +270,166 @@ small to read precisely; everything else is captured.
 
 ---
 
+## LOCKED PALETTE — teal wins (Tara's final decision, Nov 22 2026) — SUPERSEDES every palette note below
+
+Do not revisit, do not propose alternatives; if anything older (the SITE PALETTE, WARM-UP, FINAL LOCKED PALETTE and
+DESIGN SYSTEM notes below, or an older prompt) contradicts this, THIS wins. Lives in one place in code: the
+"LOCKED PALETTE — teal wins" block at the END of `app/assets/stylesheets/application.css`.
+- **Text:** navy **#1B2A4A**, ALL text everywhere (never grey text).
+- **Buttons:** blue **#3F6C8A** (option C, Tara's Nov 19 pick), hover **#335A74**, **white** text — EVERY primary button
+  site-wide (Set lineup, Edit scores, Sync scores, + New Team, Make this a match, Search, + Book a friendly, + Add Match,
+  lineup Save/Post…). One style. Classes: `.cr-btn-gold` (name kept, now blue), `.cr-btn-primary`, `.cr-cu-btn`,
+  `.cr-lu-btn.is-primary`, `.cr-sb-newbtn`, `.cr-chip-btn-primary`, `.cr-band-btn`, `.cr-sync-btn`, `.cr-match-scores-btn`.
+- **Accent:** Court Green **#6CAF7E**, tint **#E4F3E8** — Header Band, small marks, scores-section background. NOT the win colour.
+- **Wins:** teal **#1B6B5A** chip, white letter. **Postseason banner** (team page "AGC Aces — Districts / Sectionals / Nationals", `.cr-playoff-banner`) is the same teal with white words (Tara, Nov 23 2026; was near-black + gold). **Losses:** grey **#6B7688** chip, white letter. Every W/L chip, every page.
+- **DEEP GREEN = the win teal, used more (Tara, Nov 23 2026, option B "bolder"):** team-page banner, Ratings banner and the
+  Team Standings header bar are solid #1B6B5A with white words (white side cards inside stay white/navy); a 3px deep-green line
+  under the header; current left-menu item, current tab and today on the calendar marked in deep green; standings league rows
+  and Upcoming week headings use it as their side mark. Still NOT on buttons (blue) or text (navy). Block "DEEP GREEN" at the end
+  of application.css.
+- **Page:** pale blue; **cards** white/cream, 1px border. **Headings** Fraunces; body clean sans.
+- **NO GOLD on the site** (#C9A227, #E3C84F, #D9C08A all tried and rejected). Exceptions (separate assets, don't touch):
+  the logo ball, the bouncing ball, the gold net in `court-side-gold.jpg`. The six colourful feature-tile icons on the
+  sign-in / public home pages (#329) are also untouched. Emails (LineupMailer, password reset) were not recoloured.
+- Check for regressions with a computed-style scan (a Playwright script flagging gold-ish colours and navy-filled
+  buttons on every page) rather than grepping CSS: old rules are overridden, not deleted.
+
+## RULEBOOK — sizes, fonts, buttons (Tara approved the design audit, Dec 8 2026)
+
+Audit: https://claude.ai/artifact/UR85grxRwWnVrzR2oybjNf. Block "RULEBOOK" at the end of application.css (tokens
+`--cr-fs-*`, `--cr-s1..8`, `--cr-r-*`). Text sizes ONLY 12/14/16/18/24/28/36px (nothing under 12; one temporary exception:
+phone month-calendar chips, until the My Teams step); Fraunces for titles/names, Inter for everything else (Bebas Neue and
+JetBrains Mono removed; logo untouched); buttons = Main (blue) / Second (white + #b9c6d4 outline), radius 8px, 44px or 36px
+in list rows, sentence-case labels ("Set lineup", never "Set Lineup"); corners 8 / 14 / pill (status pills only); page
+widths 920 (pages) and 680 (forms) only. Every page title = `.cr-page-title` / main h1 at 36px (28 on phones).
+Tara's answers: phone team page shows ONE tab at a time; doodles stay but never behind titles/tabs; remove the team page's
+four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page → 3 My Teams →
+4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+
+## UPCOMING LAYOUT (Tara, Nov 23 2026): option B
+
+My Teams → Upcoming keeps band cards two across, under week headings "This week / Next week / Later" (`week_bucket` in
+ApplicationHelper, Mon–Sun on the Eastern clock; `.cr-week-head`). Tara found two-across hard to read in order without them.
+The team Schedule tab is still rows (its drop-down holds captain actions); not changed yet — ask Tara.
+
+**Ratings → USTA teams (Tara, Nov 23 2026):** one "Team" dropdown (`.cr-rp-team-select`) shows one team's ratings at a time
+(`section.cr-rp-team[data-rp-team]`), replacing the stack of fold-open `<details>` sections. First team shows by default.
+
+**New Team → "Start from a previous team" (Tara, Nov 23 2026, like MatchTime's Replicate Team):** pick a team you captain or
+co-captain (current or past) from a menu grouped by year ("2026 Teams", "2025 Teams"; each "Team – League Season"); the form fills in and "Bring the roster" (on by default) copies its current players with their
+roles. Copied: league, league name, type, section, district, flight, rating, home court + address, line format, standings
+style, team colors (`TeamsController::REPLICATED_TEAM_FIELDS`). NOT copied: matches, scores, league-site links, USTA
+standings, playoff level. The old team is never changed. Teams you only play on can't be copied.
+
+**Create a Team → League menu (Tara, Nov 23 2026):** grouped like MatchTime's Organization menu — National: USTA;
+Philadelphia area: Del-Tri, Bux-Mont, Inter-Club (Cup); Other areas: ALTA (Atlanta), USTA NorCal, HLTA (Houston), NITTL
+(Northern Illinois), Local / club league (typed name); Not listed: Other (typed name). `TennisTeam::LEAGUE_CHOICES` maps each
+to league_category + league_name + standings_style, so league_group / line_rule (Del-Tri & Bux-Mont = total games) keep
+working. A "League name" box appears only for Local/Other (required). Season field suggests Winter/Spring/Summer/Fall + year.
+Atlanta/Houston/Chicago leagues are stored and grouped by name, but Court Report knows nothing special about their rules yet.
+
+**Friendlies → Archive (Tara, Nov 23 2026):** `friendlies.archived_at`. The organizer (or an admin) taps **Archive** on a friendly's
+page, or **Archive all friendlies I booked (N)** on /friendlies (with a confirm). Archived friendlies leave every list (My Teams
+Upcoming/Friendlies tab, calendar, /friendlies, search) for everyone, but are never deleted; "Archived friendlies (N)" on
+/friendlies lists them with **Restore**. **Past friendlies = one "Look back" menu by date** (Tara, Nov 23 2026: "a lot on one page"), on /friendlies and the My Teams Friendlies tab (`friendlies/_past_picker`); nothing shows until a date is picked, then just that card. Upcoming stay as cards. **Friendly scores, no sign-in (Tara, Nov 23 2026):** a "Scores" card on every friendly page (above everything once it has started): anyone with the link picks a court, types the two pairs, set scores (up to 3, partial sets fine) and their name; same court again replaces it; every save is logged with name + time (organizer sees "Changes (N)"); organizer can Remove a court or **Lock scores**. `friendly_scores` table, `friendlies.scores_locked_at`. Separate from the older per-court scores inside a generated lineup (still there). Tara's first use: Advantage Us vs Advantage Gold practice, Nov 23. **Round robin vs Friendly (Tara, Nov 24 2026):** `friendlies.kind` ("round_robin" / "friendly", old rows = friendly). Booking form has a Type menu (new ones default to Round robin); My Teams menu has "+ Book a round robin" and "+ Book a friendly"; page buttons read "+ Round robin / friendly". **Both types work the same since Nov 24 evening (Tara: "nobody wants to take time to go to a round robin and then sit out"): full courts only, partners rotate every set, nobody sits out a set; anyone past a full court is on the WAITLIST until 4 more join.** (Earlier the same day round robins let everyone play with extras sitting out in turn; Tara reversed it.) **Singles/doubles (Tara, Nov 24 2026):** `friendlies.format` ("doubles"/"singles", default doubles). A **Friendly** is singles
+(2 a court, one-on-one, new opponents each set where possible) or doubles (4 a court); a **Round robin is always doubles**
+(forced in `before_validation`). `Friendly#per_court` drives courts, waitlist, "N more for a court" and the lineup builder
+(`FriendlyLineupGenerator` per_court: 2 → courts are [a, b]). Booking form shows "Singles or doubles" only for Friendly. Labels everywhere use `kind_label`. **No repeat partners (Tara, Nov 24):** nobody partners the same person twice in a round robin/friendly. The generator already achieved this (0 repeats in 6,500 random lineups, 4–16 players, 3 sets, including players joining/leaving after set 1); `Friendly#swap_players!` now REFUSES an organizer swap that would repeat a partner (`repeat_partners`, flash names the pair). **Invite text (Tara, Nov 24):** short: title, date/time, place, blank line, "Can you play? Add your name:" then the link on the next line INSIDE the text (#355). Correction: the link was never dropped; iPhone Messages put it as a separate bubble ABOVE the text, so "…the lineup:" pointed at nothing. Inside the text it reads in order. **DEPLOYS BROKEN since Nov 23 ~21:09 UTC (#351 onward):** the repo turned private and the droplet fetches over anonymous HTTPS ("could not read Username for github.com"). Tara is choosing: make it public again, or give the droplet a read-only deploy key. ALWAYS check the live CSS (curl the /assets/application-*.css) before telling Tara something is live. "You play friendlies with" still counts archived ones (they were played). Also fixed:
+the white number box on the friendly and player-ratings banners (`.cr-rp-hero-level`) had turned white-on-white with #349.
+
+**Any number of courts (Tara, Dec 7 2026: "coaches might sign up… as many courts as somebody wants"):** friendlies and round robins never had a court cap for sign-ups or lineups (every 4 names = 1 court, 2 for singles). The only cap was the Scores card (20 courts); now `FriendlyScore::MAX_COURT = 500`. Lineup builder timed: 25 courts 0.3s, 50 courts 1.5s for 3 sets. Test: `test/integration/friendly_many_courts_test.rb` (120 players → 30 courts).
+
+**BETA tag REMOVED from the header (Tara, Nov 25 2026: "remove the beta banner next to Your Court Report").** The floating Feedback pill, its popup, the one-time welcome card and /admin/feedback all stay. History: **BETA tag (Tara, Nov 24 2026):** a small "BETA" pill (`.cr-beta-pill`, deep-green outline on the deep-green tint) right after the
+logo on every page. **A + D (Tara, Nov 24 evening):** the tag is a button that opens a popup (browser popover, no script:
+`shared/_beta_popover`) with "We're still building" + a feedback box; a one-time welcome card (`shared/_beta_welcome`, shown
+while `users.beta_welcomed_at` is nil; "Got it" or sending feedback sets it). Feedback is saved in the `feedbacks` table
+(user or typed name, message, page path) and read by admins at **/admin/feedback** ("Beta feedback (N)" in the admin menu).
+Styles live in `app/assets/stylesheets/beta.css` (the public home page links it). Rate limit: 10 messages/hour. **Send anonymously** checkbox (Tara, Nov 24): `feedbacks.anonymous`; no account or name saved; admin page shows "Anonymous". **Floating "Feedback" pill** (Tara, Nov 24, from a SitterLink screenshot; in Court Report blue, not their colors): `shared/_feedback_fab`, bottom right on every page, opens the same popup; on phones it sits 84px up so it clears the bottom menu bar. **Popup (Tara, Nov 24):** opens in the LOWER RIGHT just above the pill (also when opened from the BETA tag), compact (2-line box that grows on focus/typing), with a round **✕** to close; the old "Close" link is gone.
+
+**LOGO, no rolling (Tara, Nov 29 2026, latest):** the rolling seams "gave me a headache". The ball keeps the same slow hop
+(`cr-logo-hop-soft` 1.8s) but no longer turns: still white seams. "YCR" on the ball was tried and REMOVED the same day (Tara: "just have it look like a
+standalone tennis ball"). Header and public home page. Supersedes the roll below.
+**Friendly lineup names (Tara, Nov 29 2026):** chips looked "kid-like" and some were grey by accident (colour came from
+position math). Now each pair is one quiet box with plain names and a thin divider; LEFT pair blue #D3E4F2 (darkened from #EEF4FA, Tara: "so the names pop"), RIGHT pair
+white, on every court (`.cr-fr-pair-side-0/1`). **Print = one page:** only title, date, place and the lineup print; sets
+side by side in three columns, each court boxed with a "Score ___ – ___" write-in line (block "FRIENDLY PRINTOUT").
+**PRINTOUT LAYOUT LOCKED (Tara, Nov 30 2026: "moving forward, please keep those margins the way they are"):** don't change
+the friendly printout's margins or layout: kind · organizer, title and date on the LEFT above the green line, "N courts
+needed" on the RIGHT of the same line, place under the line, then LINEUP and the three set columns (partners stacked one
+per line, equal court heights). Phone printing must match (#382).
+**LOGO update (Tara, Nov 29 2026, later):** tile = the site deep green `var(--cr-deep-green)` (same as the Team Standings bar); the ball ROLLS like a real ball: round yellow ball (`.cr-brand-ball-inner`, overflow hidden) with its seams (`ball-seams.svg`) sliding across it (`.cr-brand-ball-skin`, `cr-logo-roll` 2.4s) plus soft shading, and a lower, slower hop (`cr-logo-hop-soft` 1.8s). Seams are WHITE like a real ball (Tara, Nov 29). The public home page logo (`pages/courtreport.html.erb`, `.cr-logo-*`) matches: same tile, rolling white-seam ball, hop, text colours and dotted trail. Supersedes the tile colour and flat spin below. **LOGO (Tara's own file, Nov 29 2026):** header tile #7bad82, ball #e9f06a with tile-green seams (`app/assets/images/logo-ball.svg`),
+"YOUR" #496b87, "Court Report" Fraunces 700 #1e2a48, a dotted bounce trail + small ball after the wordmark (`.cr-brand-trail`,
+computers only; hidden ≤720px). The ball hops (`cr-logo-hop` on `.cr-brand-ball-inner`) and slowly turns (`cr-logo-spin` on its
+`::before`; kept on separate elements so the turn never tilts the hop). Reduced-motion users get a still ball. Block "LOGO" at the end of
+application.css. The public home page uses the same ball file but has no trail yet.
+
+**Browser-tab / search icon (Tara, Nov 29 2026, from her "main green" logo file):** deep green #35695b. Tabs, bookmarks and
+Google results use the BALL ONLY on the green (`public/icon.svg`, `icon.png` 192px, `favicon.ico` 16/32/48) because the
+words can't be read that small. Phone home screens and the app install use her full design with "YOUR Court Report"
+(`public/apple-touch-icon.png` 180px, `icon-512.png`). Links are `?v=4` in both layouts; the manifest is named Court Report.
+Google refreshes a site's search icon on its own schedule (days to weeks).
+
+**Time zones (Tara, Nov 28 2026):** the app runs on UTC and times are stored as typed wall-clock. "Today" (calendar
+marker, upcoming lists, `Match#started?`, calendar-entry / external-event upcoming) now uses `PlayClock.today` (Eastern);
+it used `Date.current` (UTC), so after 7 PM Eastern tomorrow showed as today (Muse sweep, Nov 27). **USTA NorCal, HLTA and
+NITTL are hidden** from Create a Team (`hidden: true` in `LEAGUE_CHOICES`, `TennisTeam.league_menu_choices`) because
+"Completed"/"today" assume Eastern. Planned, not built: a time zone per team (from the league; existing teams Eastern) for
+when a match is over, and each viewer's "today" from their phone. Unhide those leagues once that ships.
+
+**No TennisRecord links anywhere (Tara, Nov 24 2026):** roster "Matches" opened TennisRecord by NAME and showed the wrong
+Diane Walsh (Vancouver, WA, 3.0). Name-only links can't be made reliable (no TennisRecord id is stored, and this sandbox
+can't reach the site to check), so every TennisRecord link was removed (`tennis_record_url` helpers deleted): roster
+names → Court Report profile, **Matches** → `player_path(user, anchor: "league-history")`, captain stats "TR" column →
+"Profile", scoresheet chart icons and the Ratings "TennisRecord" chip gone. The nightly `TennisrecordPlayoffs` import still
+runs (it's not a link); Tara hasn't decided on it.
+
+**SPAM / ACCESS (Tara, Nov 30 2026, after "RobertMah" bot posts):** (1) **Beta feedback = signed-in members only**
+(#383); signed-out visitors see "Sign in to send feedback"; 10/hour per account. (2) **Find a Team = "Ask to join"**: it no
+longer hands out the team's join link (that let anyone join any team and see rosters/lineups/scores). A `join_requests`
+row waits for a captain, co-captain, the team's creator or an admin (`TennisTeam#can_approve_joins?`) to Approve/Decline on
+the team page ("Asking to join (N)" card, `teams/_join_requests`); My Teams shows a banner. Approving someone whose name
+matches ONE never-signed-in roster spot on that team merges them (`JoinRequest#roster_match`, `UserMerge`). Captain-sent
+join links still add you instantly. (3) **Sign-up no longer claims a roster spot by name** (#324's `claimable_roster_entry`
+removed: typing "Helen Lee" took over Helen's teams). Still open: honeypot on feedback, admin approval of cold sign-ups,
+Turnstile; and any join code a stranger already saw via Find a Team still works (captains can't reset it yet).
+**PASSWORD RESET HOLE CLOSED (found Nov 30 2026):** /forgot-password used to SHOW the reset link on the page to whoever
+typed an email ("so nobody gets locked out" while email isn't set up), so anyone could reset ANY account, including the
+admin's, and sign in as them (reproduced in a test). Now it only emails (SMTP still not configured, so nothing arrives) and
+gives the same answer for every email; 5 requests/hour per address. A locked-out player asks the admin, who opens Site
+members → Edit → **Make reset link** (`users#reset_link`) and texts it. Never show a reset link to the requester again.
+**CAPTCHA = Cloudflare Turnstile (Tara approved Nov 30 2026)** on sign-up and forgot-password only (not sign-in).
+`app/services/turnstile.rb`, `shared/_turnstile`. Keys ONLY on the droplet: `/root/secrets/turnstile_site_key` and
+`/root/secrets/turnstile_secret_key`, read by `bin/server-secrets.sh` and passed to the container by force-/auto-deploy.
+No keys = check off (forms work as before). If Cloudflare can't be reached, the person is let through (honeypot, timing,
+rate limits still apply). Sandbox can't load Cloudflare's script, so the widget was never seen rendered here.
+**Stale form = friendly message (Tara, Nov 24 2026):** adding a name to a round robin showed the bare "422 Unprocessable Entity"
+page: the form's hidden security code had gone stale (adding players works; reproduced every path). `ApplicationController`
+now rescues `InvalidAuthenticityToken` and sends you back to the page with "That page had been open a while… Please try again."
+Nothing is saved either way.
+
+## BALL DOODLES background (Tara, Nov 23 2026) — SUPERSEDES the LOCKED COURT background below
+
+The court photo behind signed-in pages was "too much detail and hard to read". Tara picked Instagram-style doodles instead:
+plain light-blue page + thin line-drawn tennis balls with dashed bounce trails in court blue (`#a6c4d7`, 1.3px), "all over the background, light but there, cute but not too much" (Tara): 16 small balls (r 9–17) per tile, half with bounce trails.
+Drawing: `app/assets/images/ball-doodles.svg` (960px tile; phones use `ball-doodles-sm.svg`, a 420px tile with smaller balls but a normal-weight line so they stay visible (Tara, Nov 23: "a little bit smaller but visible"); signed-out pages get it on body::before); CSS block "BALL DOODLES" at the end of
+application.css; the public home page `body::before` uses it too. The left menu stays plain white. The court photo stays
+ONLY in the public home hero (`court-net.jpg`). Net behind signed-in pages: asked Tara (Claude advised no — it's the most
+detailed part of the photo).
+
+## LOCKED COURT — Tara's original court photo, portrait, HORIZONTAL net (Nov 22 2026) — supersedes #9/#29 and #340
+
+The net runs ACROSS the width of the court; the court stands portrait (tall). **Never a vertical net anywhere.** Colours:
+**Tara's original photo, unchanged** — pale blue court, white lines, pale blue net (Tara, Nov 22: "Please keep this one. I
+love the colors."). A gold-net / green-surround / navy-border version was drawn the same day and REJECTED in favour of the
+original — don't redraw or recolour the court. Images: `court-tall.jpg` (the whole court, every background) and
+`court-net.jpg` (the public home hero: a wide crop of the same court with the net near the bottom; wide slots are cropped,
+never rotated). The sideways `court-wide.jpg` / `court-side-gold.jpg` are deleted. **Computers (≥1000px): "option A"** —
+ONE big court centred behind the page (Tara: two courts in the margins "looks a little messy"), sized
+`(var(--cr-col) + 380px) / 0.705` wide so its sidelines and the net's two ends show in the margins, at FULL strength (opacity 1 — Tara, Nov 23: at 0.55
+it nearly vanished on her ~1500px laptop). Nov 23 ("it still looks like 2 courts"): the light-blue band behind the column
+(`.cr-shell-main::after`) is hidden on computers, so ONE court shows behind the whole page, under the header to the bottom
+edge; cards stay white, so data sits on cards. This supersedes "court only in the margins". Phones: one faded court.
+
 ## Current Status (as of Nov 17, 2026 — PRs #302–#308: "numbers that contradict each other" + player profiles)
 
 Tara sent numbered priority lists (Priority 1 = numbers that contradict each other, items 1–6; Priority 2 = player
@@ -254,6 +475,12 @@ Results count ties. "Team colors:" always shown, navy ("not set" when blank). **
 decisions were NOT built** (asked Tara): 1200px column (#8), all-gold primaries (#28), plain-text W/L (#30), no green
 accents (#35), gold court net (#9/#29), flagging timed/total-games scores as invalid (#40/#41/#61/#63 — Bux-Mont and
 Del-Tri lines are won on total games; USTA stores a match tiebreak as 1-0).
+
+**Tara's answers, Nov 22 2026:** KEEP the 920px column (#8), the blue card buttons / no all-gold primaries (#28/#94), and
+the small court-green accents (#35). CHANGE the court net (#9/#29) → **gold, up and down**: `court-side-gold.jpg` (the
+sideways court photo with its net drawn in gold). ≥1536px: one sideways court per margin, its gold net standing up the
+middle of the margin; 1000–1535px: one sideways court centered on the page (net behind the column, margins show court
+lines, never the old horizontal net). Phones unchanged. Not answered (left as is): W/L chips (#30), score flagging (#40…).
 
 **FINAL LOCKED PALETTE (Tara, Nov 19 2026, #330) — "do not change them again".** Light blue page, Fraunces headings,
 cream cards (all kept). Accent = **tennis-court light green** (the green surround of a blue hard court): `--cr-court-green
@@ -309,7 +536,8 @@ partial; `@captain_team_ids` in teams#index. /friendlies uses the full column wi
   Partners group by person ignoring case/spacing/accents (league sites type "Joanne", Court Report has "JoAnne").
 - **Profile:** current teams first, "Past seasons" below (past = team archived, or the player's spot archived). Badge =
   `league_group`. Subtitle always league · level · season (falls back to flight/league name, start date). "Stats for"
-  lists current teams only. Own page titled "My Profile". Rating caption "USTA rating / year-end 2025" or "date not on
+  lists current teams only. The Playing Stats heading names the team ("Playing Stats — Legacy 1" / "— All Teams", Nov 23 2026); a
+  team with no scored matches keeps the heading plus a "No matches with scores on … yet" note instead of the section vanishing. Own page titled "My Profile". Rating caption "USTA rating / year-end 2025" or "date not on
   file"; no rating → "No USTA rating yet". City is player-entered only (never filled in for them).
 - **Private links live on /settings** (Google Calendar iCal masked like a password; league player-page link). The profile
   only has a Refresh button. "Remove this account" is only on Site members, never on a profile.
@@ -1209,16 +1437,27 @@ Deployments are automated via `.github/workflows/deploy.yml`.
 **Required GitHub Secrets:**
 - `DEPLOY_HOST` — Droplet IP (`146.190.112.29`)
 - `DEPLOY_SSH_KEY` — Private key matching `~/.ssh/deploy_key` on the Droplet
-- `RAILS_MASTER_KEY` — Rails credentials master key
+- (No master key any more. Since Nov 29 2026 the app secret lives only on the droplet, see below.)
 
 **To deploy:** Just merge a PR to `main`. No terminal commands needed.
 
 ### Manual Re-deploy (fallback)
 
-If GitHub Actions fails, SSH into the droplet and run:
+First choice: GitHub → Actions → "Deploy to DigitalOcean" → the latest run → **Re-run all jobs**. That works whether the
+repository is public or private.
+
+If that fails, open the droplet's Web Console and run (rebuilds the code already on the droplet, no GitHub download):
 ```bash
-cd /root/app && git fetch origin && git checkout main && git reset --hard origin/main && docker build -t project-1 . && docker stop project-1 && docker rm project-1 && docker run -d -p 80:80 -p 443:443 -e RAILS_MASTER_KEY=$(cat /root/app/config/master.key) -e TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com -v /root/storage:/rails/storage -v /root/thruster-storage:/rails/.thruster --name project-1 --restart unless-stopped project-1
+SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh
 ```
+While the repository is public, `bash /root/app/bin/force-deploy.sh` (no SKIP_FETCH) also pulls the latest main first.
+
+**App secret (Nov 29 2026):** `config/master.key` and `config/credentials.yml.enc` were removed from the repo because the
+key had been public. The app's secret is now `SECRET_KEY_BASE`, kept ONLY at `/root/secrets/secret_key_base` on the
+droplet (created by `bin/server-secrets.sh` on the first deploy; never commit it, never paste it in chat). Deleting that
+file makes the next deploy create a new one, which signs everyone out once. The deploy workflow passes its short-lived
+GitHub token (`GH_TOKEN`) to the droplet, so deploys keep working when the repository is private. The cron path
+(`bin/auto-deploy.sh`) has no token and only works while the repo is public.
 
 SQLite databases are persisted via a Docker volume at `/root/storage`.
 Thruster SSL certs are persisted via a Docker volume at `/root/thruster-storage`.

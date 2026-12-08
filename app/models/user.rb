@@ -15,6 +15,7 @@ class User < ApplicationRecord
   has_many :team_memberships, dependent: :destroy
   has_many :member_teams, through: :team_memberships, source: :tennis_team
   has_many :availabilities, dependent: :destroy
+  has_many :join_requests, dependent: :destroy
   has_many :organized_friendlies, class_name: "Friendly", foreign_key: :organizer_id, dependent: :destroy
   has_many :friendly_spots, dependent: :nullify
 

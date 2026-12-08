@@ -10,20 +10,21 @@
   </div>
   <div class="cr-sched-main">
     <div class="cr-sched-opp"><%= vs_title_tag(event.title) %></div>
-    <div class="cr-sched-sub">
-      <% if event.location.present? %><span><%= event.location %></span><% end %>
-      <% if event.time_label %><span><%= "· " if event.location.present? %><%= event.time_label %></span><% end %>
-    </div>
+    <% if event.time_label %><div class="cr-sched-sub"><span><%= event.time_label %></span></div><% end %>
   </div>
+  <%# Same columns as a match row: place | status | (no action) | caret. %>
+  <div class="cr-sched-place">
+    <% if event.location.present? %><span class="cr-sched-place-text"><%= event.location %></span>
+    <% else %><span class="cr-sched-place-tbd">Place TBD</span><% end %>
+  </div>
+  <div class="cr-sched-status"><span class="cr-cu-pill cr-cu-pill-muted"><%= event.kind_label %></span></div>
+  <div class="cr-sched-action"></div>
 <% end %>
 <% if can_convert %>
   <details class="cr-sched-item cr-sched-event">
-    <summary class="cr-sched-row">
+    <summary class="cr-sched-row cr-sched-row-full">
       <%= row %>
-      <div class="cr-sched-right">
-        <span class="cr-sched-upcoming"><%= event.kind_label %></span>
-        <span class="cr-sched-caret" aria-hidden="true">▾</span>
-      </div>
+      <span class="cr-sched-caret" aria-hidden="true">▾</span>
     </summary>
     <div class="cr-sched-detail">
       <p class="cr-sched-event-note">This was added from the calendar, so it can't get a score. Make it a match to enter results and count it in the record.</p>
@@ -36,12 +37,9 @@
   </details>
 <% else %>
   <div class="cr-sched-item cr-sched-event">
-    <div class="cr-sched-row" style="cursor: default;">
+    <div class="cr-sched-row cr-sched-row-full" style="cursor: default;">
       <%= row %>
-      <div class="cr-sched-right">
-        <span class="cr-sched-upcoming"><%= event.kind_label %></span>
-        <span class="cr-sched-caret" aria-hidden="true" style="visibility: hidden;">▾</span>
-      </div>
+      <span class="cr-sched-caret" aria-hidden="true" style="visibility: hidden;">▾</span>
     </div>
   </div>
 <% end %>

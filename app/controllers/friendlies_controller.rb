@@ -6,21 +6,39 @@
 class FriendliesController < ApplicationController
   GUEST_COOKIE = :friendly_guest_keys
 
-  before_action :require_login, only: [ :index, :new, :create, :edit, :update, :destroy,
-                                        :add_player, :toggle_spot, :generate, :swap, :set_done ]
-  before_action :load_friendly, except: [ :index, :new, :create ]
-  before_action :require_organizer, only: [ :edit, :update, :destroy, :add_player, :toggle_spot,
-                                            :generate, :swap, :set_done ]
+  before_action :require_login, only: [ :index, :new, :create, :edit, :update, :destroy, :archive, :archive_all,
+                                        :add_player, :toggle_spot, :generate, :swap, :set_done,
+                                        :remove_score, :lock_scores ]
+  before_action :load_friendly, except: [ :index, :new, :create, :archive_all ]
+  before_action :require_organizer, only: [ :edit, :update, :destroy, :archive, :add_player, :toggle_spot,
+                                            :generate, :swap, :set_done, :remove_score, :lock_scores ]
 
   # GET /friendlies — every friendly I organized or joined, newest first.
   def index
-    @friendlies = Friendly.involving(current_user).includes(:spots).order(starts_at: :desc)
+    @friendlies = Friendly.involving(current_user).unarchived.includes(:spots, :scores).order(starts_at: :desc)
+    @archived_friendlies = Friendly.involving(current_user).archived.order(starts_at: :desc).to_a
+    @archivable_count = current_user.organized_friendlies.unarchived.count
+  end
+
+  # PATCH /f/:token/archive — archive or restore one friendly (organizer only).
+  # Archived friendlies leave every list but nothing is deleted.
+  def archive
+    restoring = @friendly.archived?
+    @friendly.update!(archived_at: restoring ? nil : Time.current)
+    redirect_to friendlies_path, notice: restoring ? "#{@friendly.title} restored." : "#{@friendly.title} archived. Restore it any time from Archived friendlies."
+  end
+
+  # PATCH /friendlies/archive_all — archive every friendly I booked.
+  def archive_all
+    count = current_user.organized_friendlies.unarchived.update_all(archived_at: Time.current, updated_at: Time.current)
+    redirect_to friendlies_path, notice: "#{count} #{'friendly'.pluralize(count)} archived. Restore any of them from Archived friendlies."
   end
 
   # GET /friendlies/new
   def new
     starts_at = Time.current.change(min: 0) + 1.day
-    @friendly = Friendly.new(starts_at: starts_at, ends_at: starts_at + 90.minutes)
+    @friendly = Friendly.new(title: nil, starts_at: starts_at, ends_at: starts_at + 90.minutes,
+                             kind: params[:kind].presence_in(Friendly::KINDS.keys) || "round_robin")
   end
 
   # POST /friendlies
@@ -110,7 +128,7 @@ class FriendliesController < ApplicationController
   def generate
     unless @friendly.can_generate?
       return redirect_to(friendly_path(@friendly, anchor: "lineup"),
-                         alert: "You need at least #{Friendly::MIN_PLAYERS} players to make a lineup.")
+                         alert: "You need at least #{@friendly.per_court} players to make a lineup.")
     end
     kept = @friendly.lineup_sets.count { |s| s["done"] }
     @friendly.generate_lineup!
@@ -121,8 +139,13 @@ class FriendliesController < ApplicationController
   # PATCH /f/:token/lineup/swap?set=&a=&b=
   def swap
     ok = @friendly.swap_players!(params[:set], params[:a], params[:b])
+    alert = if (pair = @friendly.swap_repeat)
+      "#{pair.join(' and ')} would be partners twice, so that swap wasn't made. Everyone plays with a different partner each set."
+    else
+      "Couldn't swap those two."
+    end
     redirect_to friendly_path(@friendly, anchor: "set-#{params[:set].to_i + 1}"),
-                **(ok ? { notice: "Swapped." } : { alert: "Couldn't swap those two." })
+                **(ok ? { notice: "Swapped." } : { alert: alert })
   end
 
   # PATCH /f/:token/lineup/sets/:set/courts/:court/score — optional games for
@@ -132,6 +155,46 @@ class FriendliesController < ApplicationController
     redirect_to friendly_path(@friendly, anchor: "set-#{params[:set].to_i + 1}"),
                 **(ok ? { notice: "Score saved." } : { alert: "Scores must be whole numbers (or leave both blank)." })
   end
+
+  SCORER_COOKIE = :friendly_scorer_name
+
+  # POST /f/:token/scores — anyone with the link, no sign-in. Saving a court
+  # that already has a score updates it; every save is logged with the name.
+  def save_score
+    anchor = { anchor: "scores" }
+    return redirect_to(friendly_path(@friendly, **anchor), alert: "Scores are locked. Ask the organizer to unlock them.") if @friendly.scores_locked?
+
+    sp = params.fetch(:score, {}).permit(:court, :pair_a, :pair_b, :entered_by, *(1..FriendlyScore::MAX_SETS).flat_map { |i| [ "set#{i}_a", "set#{i}_b" ] })
+    score = @friendly.scores.find_or_initialize_by(court: sp[:court].to_i)
+    name = sp[:entered_by].to_s.strip.first(60)
+    score.assign_attributes(pair_a: sp[:pair_a].to_s.strip.presence, pair_b: sp[:pair_b].to_s.strip.presence, entered_by: name)
+    score.assign_set_boxes(sp)
+    score.record_change!(name) if name.present?
+    if score.save
+      cookies.permanent[SCORER_COOKIE] = name
+      redirect_to friendly_path(@friendly, **anchor), notice: "Court #{score.court} score saved."
+    else
+      redirect_to friendly_path(@friendly, **anchor), alert: score.errors.full_messages.to_sentence
+    end
+  end
+
+  # DELETE /f/:token/scores/:court — organizer only.
+  def remove_score
+    @friendly.scores.where(court: params[:court].to_i).destroy_all
+    redirect_to friendly_path(@friendly, anchor: "scores"), notice: "Score removed."
+  end
+
+  # PATCH /f/:token/scores/lock — organizer only; toggles.
+  def lock_scores
+    @friendly.update!(scores_locked_at: @friendly.scores_locked? ? nil : Time.current)
+    redirect_to friendly_path(@friendly, anchor: "scores"),
+                notice: @friendly.scores_locked? ? "Scores locked. Nobody can change them now." : "Scores unlocked."
+  end
+
+  def scorer_name
+    cookies[SCORER_COOKIE].presence || current_user&.name
+  end
+  helper_method :scorer_name
 
   # PATCH /f/:token/lineup/sets/:set/done?done=1|0
   def set_done
@@ -155,7 +218,7 @@ class FriendliesController < ApplicationController
   end
 
   def friendly_params
-    params.require(:friendly).permit(:title, :starts_at, :start_date, :start_time, :duration, :end_time, :location, :sets_count, :notes)
+    params.require(:friendly).permit(:kind, :format, :title, :starts_at, :start_date, :start_time, :duration, :end_time, :location, :sets_count, :notes)
   end
 
   def organizer?

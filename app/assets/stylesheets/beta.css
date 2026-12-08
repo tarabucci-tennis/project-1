@@ -1,0 +1,75 @@
+/* Beta tag + feedback popup + one-time welcome card (Tara, Nov 24 2026: A + D).
+   Own file so the public home page (which has no app stylesheet) can link it too. */
+.cr-beta-pill { display: inline-flex; align-items: center; align-self: center; margin: 0 auto 0 10px; padding: 3px 9px; border: 1.5px solid #1B6B5A; border-radius: 999px; background: #E3F0EC; color: #1B6B5A; font-family: Inter, system-ui, sans-serif; font-size: 0.75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1; white-space: nowrap; flex: 0 0 auto; cursor: pointer; }
+button.cr-beta-pill:hover { background: #d2e8e0; }
+button.cr-beta-pill:focus-visible { outline: 2px solid #3F6C8A; outline-offset: 2px; }
+.cr-beta-pill-static { margin: 0; cursor: default; }
+@media (max-width: 420px) { .cr-beta-pill { margin-left: 6px; padding: 2px 7px; font-size: 0.75rem; } .cr-beta-pill-static { margin: 0; } }
+
+.cr-beta-pop { position: fixed; inset: 72px 16px auto auto; margin: 0; width: min(340px, calc(100vw - 32px)); padding: 16px 18px; border: 1px solid #cfd9e4; border-radius: 16px; background: #fff; color: #1B2A4A; box-shadow: 0 14px 40px rgba(27, 42, 74, .22); font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; line-height: 1.45; }
+.cr-beta-pop::backdrop { background: rgba(27, 42, 74, .15); }
+.cr-beta-pop-title { font-family: Fraunces, Georgia, serif; font-size: 1.125rem; font-weight: 700; margin: 0 0 6px; color: #1B2A4A; }
+.cr-beta-pop p { margin: 0 0 10px; }
+.cr-beta-form { display: grid; gap: 8px; }
+.cr-beta-form input, .cr-beta-form textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cfd9e4; border-radius: 10px; font: inherit; color: #1B2A4A; background: #fff; resize: vertical; }
+.cr-beta-form-row { display: flex; align-items: center; gap: 12px; }
+.cr-beta-form .cr-btn { border: 0; border-radius: 999px; padding: 9px 16px; font: 700 .85rem Inter, system-ui, sans-serif; background: #3F6C8A; color: #fff; cursor: pointer; }
+.cr-beta-close, .cr-beta-welcome-link { background: none; border: 0; padding: 0; font: 700 .85rem Inter, system-ui, sans-serif; color: #1B2A4A; text-decoration: underline; cursor: pointer; }
+@media (min-width: 1000px) { .cr-beta-pop { inset: 74px auto auto 190px; } }
+
+.cr-beta-welcome { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 16px; background: rgba(27, 42, 74, .4); }
+.cr-beta-welcome-box { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 22px 22px 18px; color: #1B2A4A; font-family: Inter, system-ui, sans-serif; font-size: 1rem; line-height: 1.5; box-shadow: 0 20px 50px rgba(27, 42, 74, .3); }
+.cr-beta-welcome-box h2 { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; font-weight: 700; line-height: 1.2; margin: 10px 0 8px; color: #1B2A4A; text-transform: none; letter-spacing: 0; }
+.cr-beta-welcome-box p { margin: 0 0 6px; }
+.cr-beta-welcome-box ul { margin: 0 0 14px; padding-left: 20px; }
+.cr-beta-welcome-box li { margin: 3px 0; }
+.cr-beta-welcome-actions { display: flex; align-items: center; gap: 18px; }
+.cr-beta-welcome-form { margin: 0; }
+.cr-beta-welcome-actions .cr-btn { border: 0; border-radius: 999px; padding: 10px 22px; font: 700 .9rem Inter, system-ui, sans-serif; background: #3F6C8A; color: #fff; cursor: pointer; }
+.cr-beta-welcome-note { margin-top: 12px !important; font-size: 0.875rem; }
+
+/* Admin: Beta feedback list. */
+.cr-fb-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.cr-fb-item { padding: 14px 18px; color: #1B2A4A; }
+.cr-fb-meta { font-size: 0.875rem; margin-bottom: 6px; }
+.cr-fb-meta code { font-size: 0.75rem; }
+.cr-fb-message p { margin: 0 0 6px; }
+.cr-beta-anon { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: #1B2A4A; cursor: pointer; }
+.cr-beta-anon input { width: 18px; height: 18px; margin: 0; accent-color: #3F6C8A; flex: 0 0 auto; }
+.cr-beta-anon small { font-size: inherit; font-weight: 400; }
+
+/* Floating "Feedback" pill, bottom right (Tara, Nov 24 2026): small, blue,
+   opens the Beta popup. Above the phone bottom menu bar when signed in. */
+.cr-fb-fab { position: fixed; right: 16px; bottom: 20px; z-index: 9000; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #3F6C8A; color: #fff; font: 700 .8rem Inter, system-ui, sans-serif; letter-spacing: .01em; box-shadow: 0 6px 18px rgba(27, 42, 74, .25); cursor: pointer; }
+.cr-fb-fab:hover { background: #335A74; }
+.cr-fb-fab:focus-visible { outline: 2px solid #1B2A4A; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .cr-fb-fab { right: 12px; bottom: 16px; height: 32px; padding: 0 12px; font-size: .75rem; }
+  body.cr-has-sb .cr-fb-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+@media print { .cr-fb-fab { display: none; } }
+
+/* Compact popup in the LOWER RIGHT, just above the Feedback pill, with a ✕
+   (Tara, Nov 24 2026: "stay in the lower right-hand corner… an X… keep it small
+   or expandable"). The message box starts 2 lines and grows when you type. */
+.cr-beta-pop { inset: auto 16px 68px auto; width: min(320px, calc(100vw - 32px)); padding: 14px 16px; font-size: 0.875rem; }
+@media (min-width: 1000px) { .cr-beta-pop { inset: auto 16px 68px auto; } }
+@media (max-width: 720px) {
+  .cr-beta-pop { inset: auto 12px 58px auto; }
+  body.cr-has-sb .cr-beta-pop { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+}
+.cr-beta-pop::backdrop { background: transparent; }
+.cr-beta-pop-title { font-size: 1rem; margin: 0 28px 4px 0; }
+.cr-beta-pop p { margin: 0 0 8px; }
+.cr-beta-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 999px; background: #eef3f7; color: #1B2A4A; font: 700 .95rem Inter, system-ui, sans-serif; line-height: 1; cursor: pointer; }
+.cr-beta-x:hover { background: #dfe8ef; }
+.cr-beta-form textarea { min-height: 52px; transition: min-height .15s ease; }
+.cr-beta-form textarea:focus, .cr-beta-form textarea:not(:placeholder-shown) { min-height: 120px; }
+.cr-beta-form .cr-btn { padding: 8px 14px; font-size: 0.875rem; }
+
+/* Admin feedback: Delete sits at the top right of each message (Tara, Dec 3 2026). */
+.cr-fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cr-fb-head .cr-fb-meta { min-width: 0; }
+.cr-fb-delete-form { margin: 0; flex-shrink: 0; }
+.cr-fb-delete { padding: 6px 12px; cursor: pointer; }
+.cr-fb-when { white-space: nowrap; }

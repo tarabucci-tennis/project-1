@@ -6,6 +6,7 @@ class TennisTeam < ApplicationRecord
   has_many :matches, dependent: :destroy
   has_many :team_events, dependent: :destroy
   has_many :division_teams, dependent: :destroy
+  has_many :join_requests, dependent: :destroy
 
   # Only a Google Sheets link may be saved as the team's stats sheet.
   validates :stats_sheet_url, format: { with: %r{\Ahttps://docs\.google\.com/spreadsheets/}i,
@@ -19,6 +20,49 @@ class TennisTeam < ApplicationRecord
   PLAYOFF_LEVELS = %w[Districts Sectionals Nationals].freeze
 
   validates :league_category, inclusion: { in: LEAGUE_CATEGORIES }
+
+  # The League menu on Create a Team (Tara, Nov 23 2026): her leagues by name,
+  # plus other areas' leagues (Atlanta, NorCal, Houston, Chicago) and "Other",
+  # so a player anywhere can set up a team. Each choice stores the category,
+  # league name and standings layout the rest of the app already reads
+  # (league_group, line_rule, standings_layout).
+  LEAGUE_CHOICES = [
+    { key: "usta",     group: "National",          label: "USTA",                                 category: "USTA",       name: nil },
+    { key: "deltri",   group: "Philadelphia area", label: "Del-Tri",                              category: "Local",      name: "Del-Tri" },
+    { key: "buxmont",  group: "Philadelphia area", label: "Bux-Mont",                             category: "Local",      name: "Bux-Mont", style: "win_loss" },
+    { key: "cup",      group: "Philadelphia area", label: "Inter-Club (Cup)",                     category: "Inter-Club", name: "Inter-Club" },
+    { key: "alta",     group: "Other areas",       label: "ALTA (Atlanta)",                       category: "Local",      name: "ALTA", style: "win_loss" },
+    { key: "norcal",   group: "Other areas",       label: "USTA NorCal (Northern California)",    category: "USTA",       name: "USTA NorCal", hidden: true },
+    { key: "hlta",     group: "Other areas",       label: "HLTA (Houston)",                       category: "Local",      name: "HLTA", style: "win_loss", hidden: true },
+    { key: "nittl",    group: "Other areas",       label: "NITTL (Northern Illinois)",            category: "Local",      name: "NITTL", style: "win_loss", hidden: true },
+    { key: "local",    group: "Other areas",       label: "Local / club league (type its name)",  category: "Local",      name: :typed, style: "win_loss" },
+    { key: "other",    group: "Not listed",        label: "Other league (type its name)",         category: "Local",      name: :typed, style: "win_loss" }
+  ].freeze
+
+  # NorCal (Pacific) and HLTA / NITTL (Central) are hidden from the Create a Team
+  # menu until teams get their own time zone: "Completed" and "today" run on the
+  # Eastern clock (Tara, Nov 28 2026). Remove `hidden: true` once that's built.
+  def self.league_menu_choices
+    LEAGUE_CHOICES.reject { |c| c[:hidden] }
+  end
+
+  # Attributes for a League menu choice. "local" / "other" use the typed name.
+  def self.league_choice_attributes(key, typed_name = nil)
+    choice = league_menu_choices.detect { |c| c[:key] == key.to_s }
+    return nil unless choice
+    name = choice[:name] == :typed ? typed_name.to_s.strip.presence : choice[:name]
+    { league_category: choice[:category], league_name: name, standings_style: choice[:style] }
+  end
+
+  # The League menu choice that matches this team (to pre-select it when
+  # copying a team). Falls back to "other" for a league not in the list.
+  def league_choice_key
+    named = TennisTeam.league_menu_choices.detect { |c| c[:name].is_a?(String) && c[:name].casecmp?(league_name.to_s) }
+    return named[:key] if named
+    return "usta" if league_category == "USTA"
+    return "cup" if league_category == "Inter-Club"
+    league_name.present? ? "other" : "usta"
+  end
 
   # Has this team advanced to a playoff level (Districts / Sectionals / Nationals)?
   def in_playoffs?
@@ -64,6 +108,36 @@ class TennisTeam < ApplicationRecord
     team_colors.to_s.downcase.scan(/[a-z]+/).filter_map { |w| COLOR_WORDS[w] }.uniq
   end
 
+  # The hero legend (QA qa-170): [name, swatch] per colour the team typed, names
+  # only, so raw hex codes or numbers in the typed text ("Gold: #C9A227 1.0")
+  # never show. Unknown words are skipped.
+  def color_legend
+    team_colors.to_s.downcase.scan(/[a-z]+/).filter_map { |w| [ w.capitalize, COLOR_WORDS[w] ] if COLOR_WORDS[w] }.uniq(&:first)
+  end
+
+  # QA qa-169: Archive Season only once the team has played a match (a result is
+  # in, or a match's end time has passed), so an unplayed season can't be archived.
+  def played_any_match?
+    matches.any? { |m| m.result.present? || m.over? }
+  end
+
+  # The USTA refresh loop (Tara, Dec 1 2026): "Last Team Summary upload" +
+  # "Upload latest Team Summary" on the team page, an "X new, Y updated,
+  # Z already up to date" summary after each upload, and calendar entries the
+  # file covers turned into its matches. One team first; add the other winter
+  # teams here once Tara has checked this one on the live site.
+  USTA_REFRESH_TEAMS = %w[kissmyacewinter].freeze
+
+  def usta_refresh_loop?
+    league_group == "USTA" && USTA_REFRESH_TEAMS.include?(UstaTeamSummaryParser.name_key(name))
+  end
+
+  # Who may upload the team-wide Team Summary / Match Summary.
+  def can_upload_usta_summary?(user)
+    return false unless user
+    can_enter_results?(user) || user_id == user.id
+  end
+
   # The My Teams section a team belongs under. Unlike league_label, this
   # folds every USTA league_name ("USTA Adult Tri-Level" etc.) into "USTA".
   def league_group
@@ -71,6 +145,21 @@ class TennisTeam < ApplicationRecord
     when "USTA"       then "USTA"
     when "Inter-Club" then "Cup"
     else league_label
+    end
+  end
+
+  # How a line (court) is won in this team's league (Tara + the league rules,
+  # Nov 22 2026): Del-Tri and Bux-Mont count TOTAL GAMES across every set played
+  # (timed play, unfinished sets count); USTA and Inter-Club (Cup) count SETS.
+  def line_rule
+    %w[Del-Tri Bux-Mont].include?(league_group) ? :games : :sets
+  end
+
+  def line_rule_text
+    if line_rule == :games
+      "#{league_group}: each line goes to the pair with the most total games across all sets played. An unfinished last set still counts its games."
+    else
+      "#{league_group}: each line goes to the pair that wins more sets."
     end
   end
 
@@ -141,6 +230,13 @@ class TennisTeam < ApplicationRecord
   def can_enter_results?(user)
     return false unless user
     user.admin? || can_set_lineup?(user)
+  end
+
+  # Who may approve or decline "Ask to join" requests: captains, co-captains,
+  # the team's creator and admins.
+  def can_approve_joins?(user)
+    return false unless user
+    user.admin? || user_id == user.id || can_set_lineup?(user)
   end
 
   def co_captains

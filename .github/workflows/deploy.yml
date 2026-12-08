@@ -5,6 +5,12 @@ on:
     branches:
       - main
 
+# Read-only access to this repository's code. The deploy step hands the
+# job's short-lived token (GH_TOKEN) to the droplet so it can download the
+# code even when the repository is private (Tara, Nov 29 2026).
+permissions:
+  contents: read
+
 jobs:
   deploy:
     name: Deploy
@@ -32,16 +38,20 @@ jobs:
 
       - name: Deploy to droplet via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: root
           key: ${{ env.DEPLOY_KEY }}
+          envs: GH_TOKEN
           script: |
             set -e
+            AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
             if [ ! -d /root/app ]; then
-              git clone https://github.com/tarabucci-tennis/project-1 /root/app
+              git -c http.extraheader="AUTHORIZATION: basic $AUTH" clone https://github.com/tarabucci-tennis/project-1 /root/app
             fi
             cd /root/app
-            git fetch origin main --quiet
+            git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch origin main --quiet
             git reset --hard origin/main
-            bash /root/app/bin/force-deploy.sh
+            GH_TOKEN="$GH_TOKEN" bash /root/app/bin/force-deploy.sh

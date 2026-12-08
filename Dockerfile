@@ -3,7 +3,7 @@
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
 # docker build -t project_1 .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name project_1 project_1
+# docker run -d -p 80:80 -e SECRET_KEY_BASE=<value from /root/secrets/secret_key_base> --name project_1 project_1
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 

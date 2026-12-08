@@ -11,22 +11,28 @@
 
     <%= yield :head %>
 
-    <link rel="icon" href="/icon.png?v=3" type="image/png">
-    <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png?v=3">
+    <link rel="icon" href="/icon.png?v=4" type="image/png" sizes="192x192">
+    <link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body class="cr-ctx-<%= controller_name %>-<%= action_name %><%= " cr-has-sb" if current_user %>"<% if current_user %> data-controller="sidebar"<% end %>>
+    <% if current_user && current_user.beta_welcomed_at.nil? %><%= render "shared/beta_welcome" %><% end %>
     <nav class="cr-header">
       <div class="cr-header-inner">
         <%= link_to (current_user ? teams_path : root_path), class: "cr-brand" do %>
-          <span class="cr-brand-ball"><span class="cr-brand-ball-inner" aria-hidden="true"></span></span>
+          <span class="cr-brand-ball"><span class="cr-brand-ball-inner" aria-hidden="true"><span class="cr-brand-ball-skin"></span></span></span>
           <span class="cr-brand-text"><span class="cr-brand-your">YOUR</span>Court <span class="cr-brand-gold">Report</span></span>
+          <%# Dotted bounce trail + small ball from Tara's logo (Nov 29 2026). Computers only. %>
+          <svg class="cr-brand-trail" viewBox="0 0 132 36" aria-hidden="true" focusable="false"><path d="M2 30 Q42 -12 80 10 Q98 22 112 8" fill="none" stroke="#96a8b7" stroke-width="2.2" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="122" cy="5" r="5" fill="#e9f06a" stroke="#c9d62a" stroke-width="1"/></svg>
         <% end %>
+        <%# "Beta" tag next to the logo; tap it for a feedback popup (Tara, Nov 24 2026). %>
+        <%= render "shared/beta_popover" %>
+        <%= render "shared/feedback_fab" %>
 
         <div class="cr-header-right">
           <% if current_user %>
@@ -99,13 +105,14 @@
 
       // Share a match (or anything with data-share-text): the phone's share
       // sheet (Messages, WhatsApp, email…), or copy to the clipboard on a computer.
-      // A link (data-share-url) is handed to the share menu separately from the
-      // text, which is how iPhones reliably keep it in the message.
+      // The link (data-share-url) goes INSIDE the text: handed over separately,
+      // iPhone Messages dropped it (Tara, Nov 23 2026: friendly text ended at
+      // "…and the lineup:" with no link).
       function crShare(btn) {
         var text = btn.getAttribute('data-share-text');
         var url = btn.getAttribute('data-share-url');
         if (navigator.share) {
-          navigator.share(url ? { text: text, url: url } : { text: text }).catch(function () {});
+          navigator.share({ text: url ? text + '\n' + url : text }).catch(function () {});
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(url ? text + '\n' + url : text).then(function () {
             var label = btn.querySelector('.cr-share-label');

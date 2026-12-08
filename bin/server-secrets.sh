@@ -1,0 +1,62 @@
+#!/bin/bash
+# Shared by bin/force-deploy.sh and bin/auto-deploy.sh (Tara, Nov 29 2026).
+#
+# 1. The app's secret (SECRET_KEY_BASE) lives ONLY on the server, in
+#    /root/secrets/secret_key_base, never in GitHub. The first deploy after
+#    this change creates it with a new random value. That signs everyone out
+#    once (they just sign in again). config/master.key and
+#    config/credentials.yml.enc were removed from the repo because the key
+#    had been public.
+#
+# 2. cr_git_fetch downloads the latest main from GitHub. When the deploy
+#    workflow passes GH_TOKEN (a short-lived read-only token GitHub creates
+#    for each run), it signs in with it, so deploys keep working when the
+#    repository is private. Without GH_TOKEN it fetches anonymously, which
+#    only works while the repository is public.
+
+SECRETS_DIR="/root/secrets"
+SECRET_FILE="$SECRETS_DIR/secret_key_base"
+
+mkdir -p "$SECRETS_DIR"
+chmod 700 "$SECRETS_DIR"
+
+if [ ! -s "$SECRET_FILE" ]; then
+  echo "[secrets] Creating a new app secret in $SECRET_FILE (everyone will be signed out once)."
+  ( umask 077
+    if command -v openssl >/dev/null 2>&1; then
+      openssl rand -hex 64 > "$SECRET_FILE"
+    else
+      head -c 64 /dev/urandom | od -An -tx1 -v | tr -d ' \n' > "$SECRET_FILE"
+    fi )
+fi
+chmod 600 "$SECRET_FILE"
+
+SECRET_KEY_BASE=$(tr -d '[:space:]' < "$SECRET_FILE")
+if [ ${#SECRET_KEY_BASE} -lt 64 ]; then
+  echo "[secrets] ERROR: $SECRET_FILE looks wrong (too short). Aborting."
+  exit 1
+fi
+export SECRET_KEY_BASE
+
+# 3. Cloudflare Turnstile (the sign-up "are you human?" check, Nov 30 2026). Optional:
+#    put the keys in these two files (never in GitHub). No files = the check is off.
+TURNSTILE_SITE_KEY=""
+TURNSTILE_SECRET_KEY=""
+[ -s "$SECRETS_DIR/turnstile_site_key" ] && TURNSTILE_SITE_KEY=$(tr -d '[:space:]' < "$SECRETS_DIR/turnstile_site_key")
+[ -s "$SECRETS_DIR/turnstile_secret_key" ] && TURNSTILE_SECRET_KEY=$(tr -d '[:space:]' < "$SECRETS_DIR/turnstile_secret_key")
+export TURNSTILE_SITE_KEY TURNSTILE_SECRET_KEY
+if [ -n "$TURNSTILE_SITE_KEY" ] && [ -n "$TURNSTILE_SECRET_KEY" ]; then
+  echo "[secrets] Turnstile check: ON"
+else
+  echo "[secrets] Turnstile check: off (no keys in $SECRETS_DIR)"
+fi
+
+cr_git_fetch() {
+  if [ -n "$GH_TOKEN" ]; then
+    local auth
+    auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+    git -c http.extraheader="AUTHORIZATION: basic $auth" fetch origin main --quiet
+  else
+    git fetch origin main --quiet
+  fi
+}
