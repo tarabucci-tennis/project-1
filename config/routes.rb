@@ -142,6 +142,9 @@ Rails.application.routes.draw do
   post "profile/city",   to: "profiles#update_city",    as: :profile_city
   post "profile/calendar", to: "profiles#connect_calendar", as: :connect_calendar
   post "profile/deltri/refresh", to: "profiles#refresh_deltri", as: :refresh_deltri
+  # Any player: upload your own TennisLink Individual Player Record (how-to + form).
+  get  "profile/usta-results", to: "profiles#usta_results", as: :profile_usta_results
+  post "profile/usta-results", to: "profiles#upload_usta_results"
   # Settings: private links (Google Calendar iCal, league player page). Kept
   # off the profile page, which teammates can see.
   get "settings", to: "profiles#settings", as: :settings

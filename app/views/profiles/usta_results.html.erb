@@ -1,0 +1,139 @@
+<% content_for :title, "Add your USTA matches · Your Court Report" %>
+
+<%# Any player: download your own TennisLink "Individual Player Record" and
+    upload it here; every USTA match lands on your profile (UstaPlayerResultsImport).
+    Re-uploading the newest file adds only what's new. %>
+<div class="cr-rp-page cr-rp-narrow cr-ur">
+  <%= link_to "← My profile", profile_path, class: "cr-back-link" %>
+
+  <header class="cr-ur-head">
+    <p class="cr-ur-eyebrow">USTA League</p>
+    <h1 class="cr-ur-title">Add your USTA matches</h1>
+    <p class="cr-ur-lede">Download one file from USTA, upload it here, and every USTA match you've played shows on your profile, with partners, opponents and scores. Do it again any time you've played new matches.</p>
+  </header>
+
+  <section class="cr-ur-card cr-ur-upload" aria-labelledby="ur-upload-title">
+    <div class="cr-ur-card-head">
+      <h2 class="cr-ur-card-title" id="ur-upload-title">Upload your file</h2>
+      <span class="cr-ur-status">
+        <% if @usta_count.positive? %>
+          <%= pluralize(@usta_count, "USTA match") %> on your profile · last upload <%= @usta_last.in_time_zone("Eastern Time (US & Canada)").strftime("%b %-d, %Y") %>
+        <% else %>
+          No USTA file uploaded yet
+        <% end %>
+      </span>
+    </div>
+
+    <%= form_with url: profile_usta_results_path, method: :post, multipart: true, data: { turbo: false }, class: "cr-ur-form" do %>
+      <label class="cr-ur-drop">
+        <input type="file" name="file" accept=".xls,.xlsx,.html,.htm,text/html" required class="cr-ur-file"
+               onchange="var n = this.closest('.cr-ur-drop').querySelector('.cr-ur-drop-name'); n.textContent = this.files.length ? this.files[0].name : n.dataset.empty;">
+        <span class="cr-ur-drop-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </span>
+        <span class="cr-ur-drop-text">
+          <strong>Choose your USTA file</strong>
+          <span class="cr-ur-drop-name" data-empty="The file ends in .xls">The file ends in .xls</span>
+        </span>
+      </label>
+      <button type="submit" class="cr-btn cr-btn-gold cr-ur-submit">Add to my profile</button>
+    <% end %>
+    <p class="cr-ur-fine">Safe to upload again: matches already on your profile are never added twice, and nothing is deleted.</p>
+  </section>
+
+  <section class="cr-ur-card" aria-labelledby="ur-steps-title">
+    <div class="cr-ur-card-head">
+      <h2 class="cr-ur-card-title" id="ur-steps-title">How to download your file from USTA</h2>
+      <span class="cr-ur-status">About 2 minutes · easiest on a computer</span>
+    </div>
+
+    <ol class="cr-ur-steps">
+      <li class="cr-ur-step">
+        <span class="cr-ur-num" aria-hidden="true">1</span>
+        <div class="cr-ur-step-body">
+          <h3>Sign in to TennisLink</h3>
+          <p>Open <a href="https://tennislink.usta.com/leagues/" target="_blank" rel="noopener">tennislink.usta.com/leagues</a> and sign in with your USTA account (the same email and password you use on usta.com).</p>
+        </div>
+        <div class="cr-ur-art" aria-hidden="true">
+          <div class="cr-ur-mock">
+            <div class="cr-ur-mock-bar"><i></i><i></i><i></i></div>
+            <div class="cr-ur-mock-body">
+              <div class="cr-ur-mock-line w60"></div>
+              <div class="cr-ur-mock-field"></div>
+              <div class="cr-ur-mock-field"></div>
+              <div class="cr-ur-mock-btn">Sign In</div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="cr-ur-step">
+        <span class="cr-ur-num" aria-hidden="true">2</span>
+        <div class="cr-ur-step-body">
+          <h3>Search for your own name</h3>
+          <p>Under <strong>Stats &amp; Standings</strong>, type your name (or your USTA number) and tap <strong>Search</strong>. In the results, tap <strong>your name</strong>. That opens your <strong>Individual Player Record</strong>.</p>
+        </div>
+        <div class="cr-ur-art" aria-hidden="true">
+          <div class="cr-ur-mock">
+            <div class="cr-ur-mock-bar"><i></i><i></i><i></i></div>
+            <div class="cr-ur-mock-body">
+              <div class="cr-ur-mock-label">Stats &amp; Standings</div>
+              <div class="cr-ur-mock-search"><span><%= @user.name.to_s.split.first(2).join(" ").presence || "Your name" %></span><b>Search</b></div>
+              <div class="cr-ur-mock-row is-hit"><%= @user.name.presence || "Your name" %></div>
+              <div class="cr-ur-mock-line w80"></div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="cr-ur-step">
+        <span class="cr-ur-num" aria-hidden="true">3</span>
+        <div class="cr-ur-step-body">
+          <h3>Tap “Send To Excel”</h3>
+          <p>On your Individual Player Record, tap <strong>Send To Excel</strong>. A file ending in <strong>.xls</strong> downloads. You don't need Excel: Your Court Report reads it for you.</p>
+          <p class="cr-ur-tip">On an iPhone the file goes to the <strong>Files</strong> app, in <strong>Downloads</strong>.</p>
+        </div>
+        <div class="cr-ur-art" aria-hidden="true">
+          <div class="cr-ur-mock">
+            <div class="cr-ur-mock-bar"><i></i><i></i><i></i></div>
+            <div class="cr-ur-mock-body">
+              <div class="cr-ur-mock-label">Individual Player Record</div>
+              <div class="cr-ur-mock-tools"><span>Print</span><span class="is-hit">Send To Excel</span></div>
+              <div class="cr-ur-mock-line w90"></div>
+              <div class="cr-ur-mock-line w70"></div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="cr-ur-step">
+        <span class="cr-ur-num" aria-hidden="true">4</span>
+        <div class="cr-ur-step-body">
+          <h3>Upload it here</h3>
+          <p>Come back to this page, tap <strong>Choose your USTA file</strong>, pick the file you just downloaded, and tap <strong>Add to my profile</strong>. Your matches appear under <strong>Match History</strong> on your profile.</p>
+        </div>
+        <div class="cr-ur-art" aria-hidden="true">
+          <div class="cr-ur-mock">
+            <div class="cr-ur-mock-bar"><i></i><i></i><i></i></div>
+            <div class="cr-ur-mock-body">
+              <div class="cr-ur-mock-file">IndividualPlayerRecord.xls</div>
+              <div class="cr-ur-mock-btn">Add to my profile</div>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="cr-ur-card cr-ur-faq" aria-labelledby="ur-faq-title">
+    <div class="cr-ur-card-head">
+      <h2 class="cr-ur-card-title" id="ur-faq-title">Good to know</h2>
+    </div>
+    <dl class="cr-ur-faq-list">
+      <div><dt>Whose file?</dt><dd>Your own. The file has the player's name at the top, and it has to match the name on your account here.</dd></div>
+      <div><dt>Counted twice?</dt><dd>No. A match a captain already entered on one of your teams is listed once.</dd></div>
+      <div><dt>Does it change my rating?</dt><dd>No. Only USTA sets your rating. This just shows your results in one place.</dd></div>
+      <div><dt>Other leagues?</dt><dd>Del-Tri, Bux-Mont and Inter-Club matches come in from <%= link_to "Settings", settings_path(anchor: "league-link") %>.</dd></div>
+    </dl>
+  </section>
+</div>

@@ -393,12 +393,15 @@
       <% if @is_self %>
         <%# The player-page link lives in Settings; here only a refresh control. %>
         <div class="cr-lmh-controls">
-          <p class="cr-deltri-hint" style="margin: 0;">League-website matches come in automatically, including teams you only subbed on.</p>
-          <% if @user.deltri_player_url.present? %>
-            <%= button_to "Refresh", refresh_deltri_path, method: :post, class: "cr-chip-btn" %>
-          <% else %>
-            <%= link_to "Add a league in Settings", settings_path(anchor: "league-link"), class: "cr-chip-btn" %>
-          <% end %>
+          <p class="cr-deltri-hint" style="margin: 0;">League-website matches come in automatically, including teams you only subbed on. USTA matches come from your own USTA file.</p>
+          <div class="cr-lmh-actions">
+            <%= link_to "Add USTA matches", profile_usta_results_path, class: "cr-chip-btn cr-chip-btn-primary" %>
+            <% if @user.deltri_player_url.present? %>
+              <%= button_to "Refresh", refresh_deltri_path, method: :post, class: "cr-chip-btn" %>
+            <% else %>
+              <%= link_to "Add a league in Settings", settings_path(anchor: "league-link"), class: "cr-chip-btn" %>
+            <% end %>
+          </div>
         </div>
       <% end %>
 

@@ -37,6 +37,8 @@ Waiting on Tara (things only she can do):
 - [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
 - [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
 - [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
+- [ ] **Try "Add USTA matches" with your own file**: Profile → Add USTA matches, follow the 4 steps, upload. Report what
+      the green note says and whether your matches look right under Match History. Then share the page with players.
 - [ ] **Kiss My Ace Winter Team Summary**: on the team page tap "Upload latest Team Summary", pick the TennisLink file,
       Save, then report what the green box says. Check: Schedule shows each date once, scores right. Then the other winter teams.
 
@@ -47,6 +49,16 @@ so Claude can run the droplet Console checks for her instead of copy-paste. Not 
 Done (keep the last few for context):
 - [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
       CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
+
+## PLAYERS ADD THEIR OWN USTA MATCHES (Dec 8 2026)
+
+Any signed-in player: profile → Match History → **Add USTA matches** → `/profile/usta-results` (4-step guide with drawn
+illustrations + upload box). File = the player's TennisLink **Individual Player Record** "Send To Excel" (HTML, parsed by
+`UstaResultsParser`). `UstaPlayerResultsImport` saves `player_matches` rows (source "usta", key "matchid-#1 Doubles"; re-upload
+adds only new, never deletes) and the same lines into `UstaLine` (Ratings). The file's name must match the uploader (same last
+name + first initial; admins exempt). `PlayerRecord` counts a USTA row once when the player has a Court Report USTA line that
+day. Not verified against a REAL file in this PR (parser was built on one earlier; tests use made-up data). Tests:
+`test/integration/usta_player_upload_test.rb`. The team-level Team Summary button is still Kiss My Ace Winter only.
 
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 
