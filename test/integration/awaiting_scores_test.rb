@@ -24,10 +24,10 @@ class AwaitingScoresTest < ActionDispatch::IntegrationTest
     assert_match "Scored Rival", response.body
   end
 
-  test "players see the flag but no upload button" do
+  test "players can add their own score but get no upload button" do
     sign_in(@player)
     get team_path(@team)
-    assert_select ".cr-awaiting-row .cr-awaiting-badge", text: "Scores needed"
+    assert_select ".cr-awaiting-row a.cr-awaiting-badge-link", text: "Add my score"
     assert_select "a.cr-awaiting-alert-btn", count: 0
   end
 end

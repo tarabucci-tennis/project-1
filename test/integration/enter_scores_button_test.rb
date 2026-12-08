@@ -45,9 +45,10 @@ class EnterScoresButtonTest < ActionDispatch::IntegrationTest
     assert_select "a.cr-awaiting-badge-link[href=?]", edit_results_team_match_path(@team, @played), text: "Enter scores"
   end
 
-  test "players don't get the button" do
+  test "players don't get the captain's form, only their own line (Dec 8 2026)" do
     sign_in(@player)
     get team_match_path(@team, @played)
-    assert_select "a.cr-match-scores-btn", count: 0
+    assert_select "a.cr-match-scores-btn[href=?]", edit_results_team_match_path(@team, @played), count: 0
+    assert_select "a.cr-match-scores-btn[href=?]", my_line_team_match_path(@team, @played)
   end
 end

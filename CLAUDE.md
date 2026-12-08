@@ -70,6 +70,18 @@ Championship makes its new match that playoff stage. (5) Fixed: the 2nd match of
 (`find_match` took the only same-day match whatever its opponent). Not done: paste-text and photo reading (photo = paid AI,
 Tara said no in Sept; asked again Dec 8). Tests: `test/integration/usta_results_easy_test.rb`.
 
+## ADD MY SCORE, NO LINEUP NEEDED (Tara, Dec 8 2026: "players aren't going to use this if it's not easy")
+
+Any teammate can add her own line's score on a phone once the match day comes, even when no lineup was posted in Court
+Report. `Match#can_add_my_score?(user)`: started, no team result yet, her line not scored yet, and she's on a line OR an
+open line exists (`Match#open_lines` = no score and no players; with a posted lineup only lines it left empty).
+`/teams/:id/matches/:id/my_line` shows "Which line did you play?" (big buttons, `.cr-ml-pick`, block "PICK YOUR LINE")
+when she isn't on a line; saving claims that line (`line[position]`), makes the league's usual lines first if the match
+has none (`prepare_open_lines`). A line someone else took meanwhile → "Someone just took that line." Button reads
+"Add my score" on the team schedule / Upcoming rows / band cards (players only; captains keep Enter scores). Team result
+fills only when every line is in (`fill_team_result`). Tests: `test/integration/quick_score_entry_test.rb`. Next: a paid
+screenshot reader (Claude API) with cost caps; Tara chose both (Dec 8).
+
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 
 Team page Schedule header (`.cr-usta-refresh`): "Upload latest Team Summary" (a label around a hidden file box; picking

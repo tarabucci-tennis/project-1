@@ -3,22 +3,39 @@
 <%# A player enters just her own line (Tara, Nov 17 2026). W/L fills in from
     the score by the league's rule; she can tap to change it. Captains still
     have the full Enter scores form. %>
+<%# No lineup posted (Tara, Dec 8 2026): she picks her line from the open ones.
+    The form works the same after that. %>
+<% picking = @line.nil? %>
+<% @line ||= MatchLine.new(match: @match, line_type: (@open_lines.map(&:line_type).uniq == [ "singles" ] ? "singles" : "doubles")) %>
 <div class="cr-page">
   <%= link_to "← #{@team.name} vs. #{@match.opponent}", team_match_path(@team, @match), class: "cr-back-link" %>
 
   <div class="cr-results-form">
     <h1 class="cr-page-title"><%= @line.scored? ? "Edit my line's score" : "Enter my line's score" %></h1>
     <p class="cr-form-help">
-      <%= @match.match_date.strftime("%a, %b %-d, %Y") %> · <%= @line.line_label %>.
-      Type each set's games, ours first. Your captain can still change anything.
+      <%= @match.match_date.strftime("%a, %b %-d, %Y") %><%= " · #{@line.line_label}" unless picking %>.
+      <%= "Pick the line you played, then " if picking %><%= picking ? "type" : "Type" %> each set's games, ours first. Your captain can still change anything.
     </p>
 
     <% mode = LineScoring.mode_for(@team) %>
     <%= form_with url: my_line_team_match_path(@team, @match), method: :patch, local: true,
           class: "cr-enter-results", data: { controller: "score-entry", score_entry_mode_value: mode } do %>
+      <% if picking %>
+        <fieldset class="cr-ml-pick">
+          <legend class="cr-line-players-label">Which line did you play?</legend>
+          <div class="cr-ml-pick-grid">
+            <% @open_lines.each_with_index do |l, i| %>
+              <label class="cr-ml-pick-opt">
+                <%= radio_button_tag "line[position]", l.position, @open_lines.one?, id: "my_line_pos_#{l.position}", required: true %>
+                <span><%= l.line_label %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
       <div class="cr-line-card" data-score-entry-target="line">
         <div class="cr-line-header">
-          <span class="cr-line-label"><%= @line.line_label %></span>
+          <span class="cr-line-label"><%= picking ? "Your score" : @line.line_label %></span>
           <div class="cr-line-result-toggle">
             <label class="cr-line-result-opt cr-line-win-opt">
               <%= radio_button_tag "line[result]", "win", @line.won?, id: "my_line_win", data: { line_result: "win", action: "change->score-entry#touchLine" } %>
@@ -51,12 +68,12 @@
           <% end %>
         </div>
 
-        <% if @line.line_type == "doubles" %>
+        <% if @line.line_type == "doubles" || (picking && @open_lines.any? { |l| l.line_type == "doubles" }) %>
           <% partner = @line.match_line_players.map(&:user).compact.find { |u| u.id != current_user.id } %>
           <div class="cr-line-players">
             <label class="cr-line-players-label" for="my_line_partner">Your partner</label>
             <select name="line[partner_id]" id="my_line_partner" class="cr-select">
-              <option value="">-- Pick your partner --</option>
+              <option value=""><%= picking && @open_lines.any? { |l| l.line_type == "singles" } ? "-- Pick your partner (none for singles) --" : "-- Pick your partner --" %></option>
               <% @partner_options.each do |u| %>
                 <option value="<%= u.id %>" <%= "selected" if partner&.id == u.id %>><%= u.name %><%= " (#{u.ntrp_rating})" if u.ntrp_rating.present? %></option>
               <% end %>
@@ -74,7 +91,7 @@
       <div class="cr-form-actions cr-se-savebar">
         <span class="cr-se-savebar-sum" data-score-entry-target="barSummary"></span>
         <%= link_to "Cancel", team_match_path(@team, @match), class: "cr-btn cr-btn-outline" %>
-        <%= submit_tag "Save my line", class: "cr-btn cr-btn-gold" %>
+        <%= submit_tag "Save my score", class: "cr-btn cr-btn-gold" %>
       </div>
     <% end %>
   </div>
