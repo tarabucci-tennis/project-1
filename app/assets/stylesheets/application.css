@@ -8115,6 +8115,32 @@ html body .cr-ft-row form { margin: 0; }
 .cr-usta-refresh-result { align-items: flex-start; }
 .cr-usta-refresh-result .cr-awaiting-alert-icon { margin-top: 1px; }
 
+/* ── FRIENDLY LEVELS (Tara, Dec 7 2026): courts by level ──────────────────
+   A small level picker (organizer) or tag (everyone else) after each name. */
+.cr-fr-level-form { display: inline-flex; margin: 0; flex-shrink: 0; }
+.cr-fr-level-select {
+  min-height: 36px; width: 72px; padding: 4px 4px; font: inherit; font-size: var(--cr-fs-detail);
+  color: var(--cr-text, #1B2A4A); background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: 8px;
+}
+.cr-fr-level-tag {
+  flex-shrink: 0; min-width: 38px; text-align: center; font-size: var(--cr-fs-label); font-weight: 700;
+  color: #1B2A4A; background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-sm); padding: 2px var(--cr-s2);
+}
+.cr-fr-level-note { padding-top: 0; }
+/* Phones: with a level picker the row is too tight for long names, so the
+   picker, Out and × move to a second line under the name. */
+@media (max-width: 480px) {
+  html body #players .cr-fr-list li:has(.cr-fr-level-form) { flex-wrap: wrap; row-gap: var(--cr-s2); }
+  html body #players .cr-fr-list li:has(.cr-fr-level-form) .cr-fr-name { flex: 1 1 calc(100% - 40px); }
+  html body #players .cr-fr-list li:has(.cr-fr-level-form) .cr-fr-level-form { margin-left: 34px; }
+}
+/* Levels per court (Tara, Dec 8 2026): organizer picks a level for each court. */
+.cr-fr-court-levels { display: block; flex: 0 0 100%; width: 100%; box-sizing: border-box; margin: 0 0 var(--cr-s4); padding: var(--cr-s3) var(--cr-s4); background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-card); }
+.cr-fr-court-levels-title { font-size: var(--cr-fs-label); font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #1B2A4A; margin-bottom: 8px; }
+.cr-fr-court-levels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px 12px; margin-bottom: var(--cr-s3); }
+.cr-fr-court-level { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--cr-fs-detail); font-weight: 600; color: #1B2A4A; }
+.cr-fr-claim-level { width: auto; min-width: 120px; flex-shrink: 0; }
+
 /* =====================================================================
    RULEBOOK (Tara, Dec 8 2026: "make it look high-end"). Design audit:
    https://claude.ai/artifact/UR85grxRwWnVrzR2oybjNf
@@ -8383,3 +8409,12 @@ html body .cr-peek-wrap.is-open .cr-peek-label { text-decoration: underline soli
   .cr-peek-hint-touch { display: none; }
   .cr-peek-hint-mouse { display: inline; }
 }
+
+/* ── SEASON SWITCH (Tara, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
+   Small row under "← My Teams": the newest season opens by default, older
+   seasons one tap away. Current season = deep green, others outlined. Sizes follow the RULEBOOK. */
+.cr-season-switch { max-width: var(--cr-col); margin: 0 auto 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #1B2A4A; }
+.cr-season-switch-label { font-size: var(--cr-fs-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-right: 4px; }
+html body .cr-season-switch-item { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid #cfd9e4; background: #fff; color: #1B2A4A; font-size: var(--cr-fs-detail); font-weight: 600; text-decoration: none; white-space: nowrap; }
+html body a.cr-season-switch-item:hover { border-color: var(--cr-deep-green); }
+html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); border-color: var(--cr-deep-green); color: #fff; }
