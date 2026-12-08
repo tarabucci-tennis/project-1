@@ -1,0 +1,47 @@
+<% content_for :title, "Screenshot reads · Court Report" %>
+
+<%# Paid Claude reads (Tara, Dec 8 2026): how many this month against the cap,
+    and a rough cost. Anthropic's own bill is the real number. %>
+<div class="cr-rp-page cr-mem-page">
+  <section class="cr-rp-card">
+    <div class="cr-rp-card-head">
+      <div>
+        <h2 class="cr-rp-card-title">Screenshot reads</h2>
+        <span class="cr-rp-card-note">Only you can see this page.</span>
+      </div>
+    </div>
+
+    <div class="cr-mem-stats">
+      <div class="cr-mem-stat"><strong><%= @month.size %> / <%= @limit %></strong><span>reads this month</span></div>
+      <div class="cr-mem-stat"><strong>$<%= format("%.2f", @cost) %></strong><span>about, this month</span></div>
+      <div class="cr-mem-stat"><strong><%= @configured ? (ScoreRead.month_full? ? "Paused" : "On") : "Off" %></strong><span>reader</span></div>
+    </div>
+
+    <p class="cr-mem-note">
+      <% if !@configured %>
+        Off: there's no Anthropic API key on the server yet, so players type their scores.
+      <% elsif ScoreRead.month_full? %>
+        Paused until next month: the site hit its <%= @limit %>-read limit. Players type their scores until then.
+      <% else %>
+        Each player can read <%= ScoreRead::PER_USER_PER_DAY %> pictures a day. A match is read once; teammates reuse that read free.
+      <% end %>
+      The cost here is an estimate from the reads' sizes; your Anthropic bill is the real number.
+    </p>
+
+    <% if @month.any? %>
+      <div class="cr-sr-admin-list">
+        <% @month.each do |r| %>
+          <div class="cr-sr-admin-row">
+            <span><%= r.created_at.in_time_zone("Eastern Time (US & Canada)").strftime("%b %-d, %-l:%M %p") %></span>
+            <span><%= r.user&.name %></span>
+            <span><%= r.match&.tennis_team&.name %> vs <%= r.match&.opponent %></span>
+            <span><%= { "ok" => "Read", "empty" => "No scores found", "failed" => "Failed" }[r.status] || r.status %></span>
+            <span>$<%= format("%.3f", r.cost_dollars) %></span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="cr-mem-note">No reads yet this month.</p>
+    <% end %>
+  </section>
+</div>

@@ -26,6 +26,14 @@ class AdminController < ApplicationController
     end
   end
 
+  # GET /admin/score-reads — paid screenshot reads this month, against the cap.
+  def score_reads
+    @month = ScoreRead.this_month.includes(:user, match: :tennis_team).order(created_at: :desc).to_a
+    @limit = ScoreRead.monthly_limit
+    @cost = @month.sum(&:cost_dollars)
+    @configured = ScoreReader.configured?
+  end
+
   # GET /admin/duplicates — person records that are probably the same human.
   def duplicates
     @pairs = DuplicatePeople.pairs
