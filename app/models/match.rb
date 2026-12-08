@@ -63,6 +63,30 @@ class Match < ApplicationRecord
       (lineup&.published? && lineup.lineup_slots.exists?(user_id: user.id)) || false
   end
 
+  # Lines nobody has claimed yet: no score and no players. Any teammate can
+  # take one of these to add her own score (Tara, Dec 8 2026: most matches
+  # never get a lineup posted in Court Report).
+  def open_lines
+    match_lines.includes(:match_line_players).select { |l| !l.scored? && l.match_line_players.empty? }
+  end
+
+  # A teammate can add her own line's score: the match day has come, the team
+  # result isn't in yet, her own line isn't scored yet, and she's on a line or
+  # there's a line left to claim.
+  def can_add_my_score?(user)
+    return false unless user && started? && result.blank?
+    mine = match_lines.joins(:match_line_players).where(match_line_players: { user_id: user.id }).to_a
+    return false if mine.any?(&:scored?)
+    return true if mine.any? || on_a_line?(user)
+    # A posted lineup fills the lines; only lines it left empty are open.
+    if lineup&.published?
+      return open_lines.any? if match_lines.any?
+      posted = lineup.lineup_slots.map { |sl| [ sl.line_type, sl.position ] }.uniq
+      return (tennis_team.lineup_slot_plan.keys - posted).any?
+    end
+    match_lines.empty? || open_lines.any?
+  end
+
   # The match day has arrived (scores can be entered).
   def started?
     match_date.present? && match_date.to_date <= PlayClock.today

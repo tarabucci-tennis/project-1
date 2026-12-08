@@ -22,8 +22,8 @@
 <div class="cr-cu-action">
   <% if needs_scores && captain %>
     <%= link_to "Enter scores", edit_results_team_match_path(team, match), class: "cr-cu-btn cr-cu-btn-gold", onclick: "event.stopPropagation();" %>
-  <% elsif needs_scores && match.on_a_line?(current_user) %>
-    <%= link_to "Enter my line", my_line_team_match_path(team, match), class: "cr-cu-btn cr-cu-btn-gold", onclick: "event.stopPropagation();" %>
+  <% elsif !captain && match.over? && match.can_add_my_score?(current_user) %>
+    <%= link_to "Add my score", my_line_team_match_path(team, match), class: "cr-cu-btn cr-cu-btn-gold", onclick: "event.stopPropagation();" %>
   <% elsif captain && match.finished? %>
     <%= link_to "Edit scores", edit_results_team_match_path(team, match), class: "cr-cu-btn", onclick: "event.stopPropagation();" %>
   <% elsif captain %>
