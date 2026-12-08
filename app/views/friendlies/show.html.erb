@@ -43,7 +43,7 @@
       <% if @my_spot %>
         <div class="cr-fr-status">
           <% wait_place = waitlist.index(@my_spot) %>
-          <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
+          <strong><%= if !@my_spot.in_lineup then "You're marked as not playing today, #{@my_spot.name}." elsif wait_place && @friendly.courts_full? then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. All #{@friendly.max_courts} courts are full; you're in if someone drops out." elsif wait_place then "You're on the waitlist (##{wait_place + 1}), #{@my_spot.name}. #{@friendly.players_for_next_court} more makes another court." else "✓ You're in, #{@my_spot.name}!" end %></strong>
           <%= button_to "Can't make it anymore", claim_friendly_path(@friendly), method: :delete,
                 params: { spot_id: @my_spot.id }, class: "cr-chip-btn",
                 form: { style: "display:inline;", data: { turbo_confirm: "Take your name off this #{@friendly.kind_label.downcase}?" } } %>
@@ -53,24 +53,47 @@
           <% unless current_user %>
             <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
           <% end %>
+          <% if @friendly.by_level? %>
+            <% my_rating = current_user&.ntrp_rating %>
+            <select name="level" class="cr-fr-level-select cr-fr-claim-level" aria-label="Your level">
+              <option value=""><%= my_rating ? "My level: #{@friendly.format_level(my_rating.to_f)}" : "My level?" %></option>
+              <% Friendly::LEVEL_CHOICES.each do |c| %>
+                <option value="<%= c %>"><%= @friendly.format_level(c) %></option>
+              <% end %>
+            </select>
+          <% end %>
           <button type="submit" class="cr-btn cr-btn-gold cr-fr-big-btn">✓ Count me in</button>
         <% end %>
       <% end %>
     </div>
     <div class="cr-rp-card-head">
       <h2 class="cr-rp-card-title">Who's playing (<%= n_players %>)</h2>
-      <span class="cr-rp-card-note"><%= @friendly.singles? ? "Singles · every 2 names = 1 court" : "Every 4 names = 1 court" %></span>
+      <span class="cr-rp-card-note"><%= @friendly.singles? ? "Singles · every 2 names = 1 court" : "Every 4 names = 1 court" %><%= " · #{pluralize(@friendly.max_courts, 'court')} booked" if @friendly.max_courts %></span>
     </div>
     <p class="cr-fr-courts-summary">
       <% if courts.zero? %>
         <strong><%= @friendly.players_for_next_court %> more <%= "player".pluralize(@friendly.players_for_next_court) %></strong> needed for the first court.
       <% else %>
         <strong><%= n_players %> players = <%= courts %> <%= "court".pluralize(courts) %></strong>
-        <% if waitlist.any? %>
+        <% if waitlist.any? && @friendly.courts_full? %>
+          · all <%= @friendly.max_courts %> courts full · <%= waitlist.size %> on the waitlist
+        <% elsif waitlist.any? %>
           · <%= waitlist.size %> on the waitlist · <%= @friendly.players_for_next_court %> more makes court <%= courts + 1 %>
         <% end %>
       <% end %>
     </p>
+    <% if @friendly.by_level? %>
+      <% no_level = @friendly.playing_spots.count { |s| @friendly.level_for(s).nil? } %>
+      <p class="cr-fr-courts-summary cr-fr-level-note">
+        <strong>Courts by level:</strong> <%= @friendly.level_mode == "courts" ? "a level for each court" : @friendly.level_mode_label %>.
+        <% if @friendly.level_mode == "courts" && courts.positive? %>
+          <%= (0...courts).map { |i| "Court #{i + 1}: #{@friendly.court_level_at(i) ? @friendly.format_level(@friendly.court_level_at(i)) : 'any level'}" }.join(" · ") %>.
+        <% end %>
+        <% if no_level.positive? %>
+          <%= no_level %> <%= no_level == 1 ? "player has" : "players have" %> no level<%= organizer? ? ": pick one next to the name, or they're grouped together" : " yet and are grouped together" %>.
+        <% end %>
+      </p>
+    <% end %>
     <ul class="cr-fr-list">
       <%= render "roster_rows", list: (courts.zero? ? waitlist : @friendly.playing_spots), numbered: false %>
       <% if @friendly.spots.empty? %>
@@ -121,6 +144,25 @@
             <%= repeats.map { |(names, sets)| "#{names.join(' & ')} (Sets #{sets.to_sentence(two_words_connector: ' and ', last_word_connector: ' and ')})" }.join("; ") %>.
             Fine if you meant it. If not, swap two names or regenerate the sets not played yet.</p>
         <% end %>
+        <% if @friendly.level_mode == "courts" && courts.positive? %>
+          <%= form_with url: friendly_court_levels_path(@friendly), method: :patch, data: { turbo: false },
+                id: "court-levels", class: "cr-fr-court-levels" do %>
+            <div class="cr-fr-court-levels-title">Level for each court</div>
+            <div class="cr-fr-court-levels-grid">
+              <% courts.times do |i| %>
+                <label class="cr-fr-court-level">Court <%= i + 1 %>
+                  <select name="levels[]" class="cr-fr-level-select">
+                    <option value="">Any</option>
+                    <% Friendly::LEVEL_CHOICES.each do |c| %>
+                      <option value="<%= c %>" <%= "selected" if @friendly.court_level_at(i) == c %>><%= @friendly.format_level(c) %></option>
+                    <% end %>
+                  </select>
+                </label>
+              <% end %>
+            </div>
+            <button type="submit" class="cr-chip-btn">Save court levels</button>
+          <% end %>
+        <% end %>
         <% if @friendly.can_generate? %>
           <%= button_to (@friendly.lineup? ? "Regenerate unplayed sets" : "Generate lineup"), friendly_lineup_path(@friendly),
                 method: :post, class: "cr-btn cr-btn-gold cr-fr-big-btn",
@@ -155,7 +197,7 @@
 
     <% if @friendly.lineup? %>
       <% if organizer? %>
-        <p class="cr-fr-swap-hint cr-no-print">Tap two names in the same set to swap them (you’ll be asked to confirm). Everyone gets a new partner every set, so a swap that would pair two people again isn’t made.</p>
+        <p class="cr-fr-swap-hint cr-no-print">Tap two names in the same set to swap them, on the same court or across courts (you’ll be asked to confirm). A swap changes only that set; regenerating the unplayed sets redraws them. Everyone gets a new partner every set, so a swap that would pair two people again isn’t made.</p>
         <%= form_with url: swap_friendly_lineup_path(@friendly), method: :patch, data: { turbo: false, friendly_swap_target: "form" }, html: { hidden: true } do %>
           <input type="hidden" name="set" data-friendly-swap-target="setField">
           <input type="hidden" name="a" data-friendly-swap-target="aField">
@@ -179,7 +221,7 @@
             </div>
             <% Array(set["courts"]).each_with_index do |court, ci| %>
               <div class="cr-fr-court-row">
-                <div class="cr-fr-court-label">Court <%= ci + 1 %></div>
+                <div class="cr-fr-court-label">Court <%= ci + 1 %><%= " · #{@friendly.court_level_label(court, ci)}" if @friendly.by_level? %></div>
                 <div class="cr-fr-match">
                   <% (court.size == 2 ? [ [ 0 ], [ 1 ] ] : [ [ 0, 1 ], [ 2, 3 ] ]).each_with_index do |pair, side| %>
                     <% if side == 1 %><span class="cr-fr-vs">vs</span><% end %>

@@ -129,6 +129,7 @@ module ApplicationHelper
       bits << "#{friendly.players_for_next_court} more for a court"
     else
       bits << pluralize(courts, "court")
+      bits << "full" if friendly.courts_full? && friendly.waitlist.any?
       bits << "#{friendly.waitlist.size} waiting" if friendly.waitlist.any?
     end
     bits.join(" · ")
