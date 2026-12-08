@@ -294,6 +294,18 @@ DESIGN SYSTEM notes below, or an older prompt) contradicts this, THIS wins. Live
 - Check for regressions with a computed-style scan (a Playwright script flagging gold-ish colours and navy-filled
   buttons on every page) rather than grepping CSS: old rules are overridden, not deleted.
 
+## RULEBOOK — sizes, fonts, buttons (Tara approved the design audit, Dec 8 2026)
+
+Audit: https://claude.ai/artifact/UR85grxRwWnVrzR2oybjNf. Block "RULEBOOK" at the end of application.css (tokens
+`--cr-fs-*`, `--cr-s1..8`, `--cr-r-*`). Text sizes ONLY 12/14/16/18/24/28/36px (nothing under 12; one temporary exception:
+phone month-calendar chips, until the My Teams step); Fraunces for titles/names, Inter for everything else (Bebas Neue and
+JetBrains Mono removed; logo untouched); buttons = Main (blue) / Second (white + #b9c6d4 outline), radius 8px, 44px or 36px
+in list rows, sentence-case labels ("Set lineup", never "Set Lineup"); corners 8 / 14 / pill (status pills only); page
+widths 920 (pages) and 680 (forms) only. Every page title = `.cr-page-title` / main h1 at 36px (28 on phones).
+Tara's answers: phone team page shows ONE tab at a time; doodles stay but never behind titles/tabs; remove the team page's
+four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page → 3 My Teams →
+4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+
 ## UPCOMING LAYOUT (Tara, Nov 23 2026): option B
 
 My Teams → Upcoming keeps band cards two across, under week headings "This week / Next week / Later" (`week_bucket` in
@@ -336,6 +348,8 @@ nearest level, courts with no level take the rest; same-level courts share playe
 their own row (`can_set_level?` = organizer or own spot). Swaps work across courts and change only that set; regenerating
 redraws the unplayed sets. **Invite text (Tara, Nov 24):** short: title, date/time, place, blank line, "Can you play? Add your name:" then the link on the next line INSIDE the text (#355). Correction: the link was never dropped; iPhone Messages put it as a separate bubble ABOVE the text, so "…the lineup:" pointed at nothing. Inside the text it reads in order. **DEPLOYS BROKEN since Nov 23 ~21:09 UTC (#351 onward):** the repo turned private and the droplet fetches over anonymous HTTPS ("could not read Username for github.com"). Tara is choosing: make it public again, or give the droplet a read-only deploy key. ALWAYS check the live CSS (curl the /assets/application-*.css) before telling Tara something is live. "You play friendlies with" still counts archived ones (they were played). Also fixed:
 the white number box on the friendly and player-ratings banners (`.cr-rp-hero-level`) had turned white-on-white with #349.
+
+**Any number of courts (Tara, Dec 7 2026: "coaches might sign up… as many courts as somebody wants"):** friendlies and round robins never had a court cap for sign-ups or lineups (every 4 names = 1 court, 2 for singles). The only cap was the Scores card (20 courts); now `FriendlyScore::MAX_COURT = 500`. Lineup builder timed: 25 courts 0.3s, 50 courts 1.5s for 3 sets. Test: `test/integration/friendly_many_courts_test.rb` (120 players → 30 courts).
 
 **BETA tag REMOVED from the header (Tara, Nov 25 2026: "remove the beta banner next to Your Court Report").** The floating Feedback pill, its popup, the one-time welcome card and /admin/feedback all stay. History: **BETA tag (Tara, Nov 24 2026):** a small "BETA" pill (`.cr-beta-pill`, deep-green outline on the deep-green tint) right after the
 logo on every page. **A + D (Tara, Nov 24 evening):** the tag is a button that opens a popup (browser popover, no script:

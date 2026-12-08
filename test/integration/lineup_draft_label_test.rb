@@ -59,6 +59,6 @@ class LineupDraftLabelTest < ActionDispatch::IntegrationTest
     get edit_team_match_lineup_path(@team, @match)
     assert_select ".cr-lineup-status.is-posted", text: /Posted/
     assert_select "button", text: "Save changes"
-    assert_select "button", text: "Save Draft", count: 0
+    assert_select "button", text: "Save draft", count: 0
   end
 end
