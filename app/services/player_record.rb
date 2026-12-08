@@ -131,6 +131,44 @@ class PlayerRecord
     str.to_s.downcase.gsub(/[^a-z0-9]+/, "")
   end
 
+  # Small stats card for every player on one team's roster (Tara, Dec 8
+  # 2026: hover / tap a roster name for a quick look, tap through for the
+  # full profile). Same lines as the profile's "Stats for <team>" view
+  # (PlayerRecord.new(user, team:)), so the two always agree.
+  # { user_id => { won:, lost:, total:, pct:, usual_line:, recent: [Entry, …] } }
+  def self.team_cards(team, user_ids)
+    return {} if user_ids.empty?
+
+    lines = MatchLine.joins(:match, :match_line_players)
+                     .where(matches: { tennis_team_id: team.id })
+                     .where(match_line_players: { user_id: user_ids })
+                     .where(result: %w[win loss])
+                     .where.not(matches: { match_date: nil })
+                     .includes(:match, :match_line_players)
+                     .distinct
+    by_user = Hash.new { |h, k| h[k] = [] }
+    lines.each do |line|
+      line.match_line_players.each do |mlp|
+        next unless user_ids.include?(mlp.user_id)
+
+        by_user[mlp.user_id] << Entry.new(
+          date: line.match.match_date.to_date, singles: line.line_type == "singles",
+          position: line.position, result: line.result, opponent: line.match.opponent,
+          score: line.score_display, match_id: line.match_id
+        )
+      end
+    end
+
+    by_user.transform_values do |list|
+      list = list.uniq { |e| [ e.match_id, e.line_label ] }
+      t = tally(list)
+      usual = list.filter_map(&:line_label).tally.max_by { |label, n| [ n, label ] }&.first
+      t.merge(pct: t[:total].zero? ? 0 : (t[:won].to_f / t[:total] * 100).round(0),
+              usual_line: usual,
+              recent: list.sort_by { |e| e.date }.last(3).reverse)
+    end
+  end
+
   # { won:, lost:, total: } over a set of entries.
   def self.tally(list)
     won = list.count(&:won?)

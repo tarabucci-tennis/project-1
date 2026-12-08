@@ -1,0 +1,17 @@
+<%# Season switch (Tara, Dec 8 2026): each season is its own team record, linked
+    by next_season_team. The newest season opens by default; older ones keep
+    ?season= so the page doesn't jump back to the newest. %>
+<% matches_page = local_assigns[:matches_page] %>
+<% latest = teams.last %>
+<nav class="cr-season-switch" aria-label="Seasons">
+  <span class="cr-season-switch-label">Season</span>
+  <% teams.reverse_each do |t| %>
+    <% params_for = t == latest ? {} : { season: t.id } %>
+    <% path = matches_page ? team_matches_path(t, params_for) : team_path(t, params_for) %>
+    <% if t == current %>
+      <span class="cr-season-switch-item is-current" aria-current="page"><%= t.season_label %></span>
+    <% else %>
+      <%= link_to t.season_label, path, class: "cr-season-switch-item" %>
+    <% end %>
+  <% end %>
+</nav>

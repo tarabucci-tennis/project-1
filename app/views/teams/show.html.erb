@@ -3,6 +3,7 @@
 <div class="cr-team-page">
 
   <%= link_to "← My Teams", teams_path, class: "cr-back-link" %>
+  <% if @season_teams.any? %><%= render "teams/season_switch", teams: @season_teams, current: @team %><% end %>
 
   <% can_archive = @is_captain || @team.user_id == current_user.id %>
   <% if @team.archived? %>
@@ -49,18 +50,17 @@
 
   <div class="cr-team-hero">
     <div class="cr-team-hero-content">
-      <div class="cr-team-hero-label">
-        — <%= @team.name %>
-        <% if @captain %>
-          · Captain: <%= @captain.name %>
-        <% end %>
-        <% if @team.team_type.present? %>
-          · <%= @team.team_type %>
-        <% end %>
-      </div>
+      <% hero_eyebrow = [ ("Captain: #{@captain.name}" if @captain), @team.team_type.presence ].compact %>
+      <% if hero_eyebrow.any? %>
+        <%# The team name is the big title below, so it isn't repeated here (design rulebook, Dec 8 2026). %>
+        <div class="cr-team-hero-label"><%= safe_join(hero_eyebrow.map { |part| tag.span(part, style: "white-space: nowrap;") }, " · ") %></div>
+      <% end %>
 
       <h1 class="cr-team-hero-name"><%= @team.name %></h1>
-      <%# Always shown, in navy, so every team page reads the same (Tara's list #19/#75). %>
+      <%# Shown in navy when set. "not set" is only a reminder for the people who can
+          fill it in (captains, co-captains, the team's creator, admins); players don't
+          see an empty line (design rulebook, Dec 8 2026). %>
+      <% if @team.team_colors.present? || @is_captain || @team.user_id == current_user&.id %>
       <div class="cr-team-colors" title="Team colors">
         <% if @team.team_colors.present? %>
           <% legend = @team.color_legend %>
@@ -75,6 +75,7 @@
           <span class="cr-team-colors-text"><span class="cr-team-colors-label">Team colors:</span> not set</span>
         <% end %>
       </div>
+      <% end %>
 
       <div class="cr-team-hero-sub">
         <% if @team.home_court.present? %>
@@ -99,6 +100,10 @@
           <div class="cr-hero-stat-value"><%= @sched[:total] %></div>
           <%# The season total, not matches played: the line below splits it up (Tara, #27). %>
           <div class="cr-hero-stat-label">Scheduled</div>
+        </div>
+        <div class="cr-hero-stat">
+          <div class="cr-hero-stat-value"><%= @player_count %></div>
+          <div class="cr-hero-stat-label">Players</div>
         </div>
         <%# The next match shows once: in the card on the right when there is one
             (Tara, #27/#50). The tile stays for "Starts" and for a next date that's
@@ -165,25 +170,8 @@
     </div>
   <% end %>
 
-  <%# ── Stat cards ───────────────────────────────────── %>
-  <div class="cr-stat-cards">
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @wins %></div>
-      <div class="cr-stat-card-label">Wins</div>
-    </div>
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @losses %></div>
-      <div class="cr-stat-card-label">Losses</div>
-    </div>
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @sched[:to_play] %></div>
-      <div class="cr-stat-card-label">To play</div>
-    </div>
-    <div class="cr-stat-card">
-      <div class="cr-stat-card-value"><%= @player_count %></div>
-      <div class="cr-stat-card-label">Players</div>
-    </div>
-  </div>
+  <%# The four Wins / Losses / To play / Players boxes were removed (Tara, Dec 8 2026):
+      the banner above already shows the record, the breakdown and the player count. %>
 
   <%# ── Sub-tabs ─────────────────────────────────────── %>
   <div data-controller="team-tabs">
@@ -192,7 +180,6 @@
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Availability</button>
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Roster</button>
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Subs</button>
-      <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Player Stats</button>
       <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Standings</button>
       <% if @is_captain %>
         <button class="cr-subtab" data-team-tabs-target="tab" data-action="click->team-tabs#switch">Captain</button>
@@ -258,7 +245,7 @@
           <% end %>
           <% if @is_captain %>
             <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
-              + Add Match
+              + Add match
             <% end %>
           <% end %>
         </div>
@@ -575,7 +562,7 @@
               </div>
             <% else %>
               <div class="cr-empty" style="padding: 40px 20px; text-align: center; color: var(--cr-text-light);">
-                No <%= stage %> matches added yet.<% if @is_captain %><br>Tap <strong>+ Add Match</strong> and set the <strong>Stage</strong> to <strong><%= stage %></strong>.<% end %>
+                No <%= stage %> matches added yet.<% if @is_captain %><br>Tap <strong>+ Add match</strong> and set the <strong>Stage</strong> to <strong><%= stage %></strong>.<% end %>
               </div>
             <% end %>
           </div>
@@ -647,6 +634,10 @@
       <section class="cr-section">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
           <h2 class="cr-section-title" style="margin-bottom: 0;">Roster (<%= @player_count %> Players)</h2>
+          <% if @team.stats_sheet_url.present? %>
+            <%# Moved here from the old Player stats tab (Dec 8 2026). %>
+            <a href="<%= @team.stats_sheet_url %>" target="_blank" rel="noopener" class="cr-btn cr-btn-outline">Open full stats sheet</a>
+          <% end %>
           <% if @is_captain && @roster.any? && @team.played_any_match? %>
             <%= form_with url: archive_season_team_path(@team), method: :post, local: true, style: "display: flex; gap: 6px; align-items: center;", data: { turbo_confirm: "Archive all #{@roster.size} players on this roster under season \"#{@team.season_name.presence || 'the current season'}\"? You can add a fresh roster after." } do |f| %>
               <%= hidden_field_tag :season, @team.season_name.presence %>
@@ -669,17 +660,19 @@
           <div class="cr-roster cr-roster-table <%= 'has-mins' if mins %>">
             <% @roster.each do |membership| %>
               <div class="cr-roster-row<%= ' cr-me-row' if membership.user_id == current_user.id %>">
+                <% card = @roster_cards[membership.user_id] %>
                 <span class="cr-roster-who">
-                  <%= link_to membership.user.name + (membership.user_id == current_user.id ? " (you)" : ""),
-                              player_path(membership.user),
-                              class: "cr-roster-name #{'cr-roster-self' if membership.user_id == current_user.id}",
-                              style: "text-decoration: none; color: inherit;",
-                              title: "#{membership.user.name}'s Court Report profile" %>
+                  <%= render "teams/player_peek", membership: membership, team: @team, card: card,
+                             is_self: membership.user_id == current_user.id %>
                   <% if membership.captain? %><span class="cr-roster-role cr-roster-role-captain">Captain</span><% end %>
                 </span>
                 <%# Fixed cells so every row lines up like a table on computers. %>
                 <span class="cr-roster-cell cr-roster-cell-rating">
                   <% if membership.user.ntrp_rating.present? %><span class="cr-roster-rating"><%= membership.user.ntrp_rating %></span><% end %>
+                </span>
+                <%# This team's line record, so captains can compare without opening profiles. %>
+                <span class="cr-roster-cell cr-roster-cell-record">
+                  <% if card && card[:total].positive? %><span class="cr-roster-record" title="Lines won–lost for <%= @team.name %>"><%= card[:won] %>–<%= card[:lost] %></span><% end %>
                 </span>
                 <% if mins %>
                   <% c = mins.for_player(membership.user_id) %>
@@ -693,7 +686,7 @@
                 <% end %>
                 <span class="cr-roster-cell cr-roster-cell-actions">
                   <%= link_to "Matches",
-                              player_path(membership.user, anchor: "league-history"),
+                              player_path(membership.user, team: @team.id, anchor: "league-history"),
                               class: "cr-roster-history-link",
                               title: "#{membership.user.name}'s match history on Court Report" %>
                   <% if @is_captain && !membership.captain? %>
@@ -752,223 +745,6 @@
     </div>
 
 <%= render "teams/subs_panel", team: @team, can_edit: @is_captain %>
-
-    <%# ── Tab 4: Player Stats ──────────────────────────── %>
-    <div data-team-tabs-target="panel" style="display: none;">
-      <section class="cr-section">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
-          <h2 class="cr-section-title" style="margin-bottom: 0;">Player Stats</h2>
-          <% if @team.stats_sheet_url.present? %>
-          <a href="<%= @team.stats_sheet_url %>"
-             target="_blank"
-             rel="noopener"
-             class="cr-btn cr-btn-outline"
-             style="padding: 8px 14px; font-size: 0.75rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
-                        <span>Open Full Stats Sheet</span>
-          </a>
-          <% end %>
-        </div>
-
-        <%# Team stat charts — always rendered. Empty/zero bars when
-            no matches have been played yet; bars fill in automatically
-            as match results are entered via Enter Results. %>
-        <% charts = @team_charts %>
-
-        <% if charts[:is_empty] %>
-          <p class="cr-chart-empty-note">
-            No match results yet. Bars below will fill in as results are entered after each match.
-          </p>
-        <% end %>
-
-        <%# Overall team record + singles vs doubles split %>
-        <div class="cr-chart-top-row">
-          <div class="cr-chart-summary-card">
-            <div class="cr-chart-summary-label">Team Record</div>
-            <div class="cr-chart-summary-value">
-              <%= charts[:overall][:wins] %>–<%= charts[:overall][:losses] %><%= "–#{charts[:overall][:ties]}" if charts[:overall][:ties].positive? %>
-            </div>
-            <div class="cr-chart-summary-detail">
-              <%= charts[:overall][:pct] %>% win rate
-              <% if charts[:overall][:total] > 0 %>
-                · <%= charts[:overall][:total] %> match<%= charts[:overall][:total] == 1 ? "" : "es" %>
-              <% end %>
-            </div>
-          </div>
-
-          <div class="cr-chart-summary-card">
-            <div class="cr-chart-summary-label">Singles vs Doubles</div>
-            <div class="cr-chart-split-bar">
-              <div class="cr-chart-split-left"
-                   style="width: <%= charts[:singles_doubles][:singles_total] + charts[:singles_doubles][:doubles_total] > 0 ?
-                                     (charts[:singles_doubles][:singles_total].to_f / (charts[:singles_doubles][:singles_total] + charts[:singles_doubles][:doubles_total]) * 100).round(0) : 50 %>%;">
-                <span>Singles</span>
-              </div>
-              <div class="cr-chart-split-right">
-                <span>Doubles</span>
-              </div>
-            </div>
-            <div class="cr-chart-summary-detail">
-              <%= charts[:singles_doubles][:singles_total] %> singles lines ·
-              <%= charts[:singles_doubles][:doubles_total] %> doubles lines
-            </div>
-          </div>
-        </div>
-
-        <%# Win % by Line (5 horizontal bars, one per line) %>
-        <div class="cr-chart-section">
-          <h3 class="cr-chart-section-title">Win % by Line</h3>
-          <div class="cr-chart-bars">
-            <% charts[:by_line].each do |label, data| %>
-              <div class="cr-bar-row">
-                <div class="cr-bar-label"><%= label %></div>
-                <div class="cr-bar-track">
-                  <div class="cr-bar-fill <%= 'cr-bar-fill-empty' if data[:total] == 0 %>"
-                       style="width: <%= data[:pct] %>%;">
-                    <% if data[:total] > 0 %>
-                      <span><%= data[:pct] %>%</span>
-                    <% end %>
-                  </div>
-                </div>
-                <div class="cr-bar-value">
-                  <% if data[:total] > 0 %>
-                    <%= data[:pct] %>% · <%= data[:wins] %>/<%= data[:total] %>
-                  <% else %>
-                    <span style="color: var(--cr-text-light);">—</span>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-          </div>
-        </div>
-
-        <%# Matches Played per Player %>
-        <div class="cr-chart-section">
-          <h3 class="cr-chart-section-title">Matches Played per Player</h3>
-          <% if charts[:matches_played].any? %>
-            <% max_count = charts[:matches_played].map { |p| p[:count] }.max %>
-            <div class="cr-chart-bars">
-              <% charts[:matches_played].each do |p| %>
-                <% width_pct = max_count > 0 ? (p[:count].to_f / max_count * 100).round(1) : 0 %>
-                <div class="cr-bar-row">
-                  <div class="cr-bar-label cr-bar-label-wide"><%= p[:name] %></div>
-                  <div class="cr-bar-track">
-                    <div class="cr-bar-fill cr-bar-fill-navy" style="width: <%= width_pct %>%;">
-                      <span><%= p[:count] %></span>
-                    </div>
-                  </div>
-                  <div class="cr-bar-value"><%= p[:count] %></div>
-                </div>
-              <% end %>
-            </div>
-          <% else %>
-            <p class="cr-chart-empty-inline">No player appearances yet.</p>
-          <% end %>
-        </div>
-
-        <%# Doubles Partner Win % %>
-        <div class="cr-chart-section">
-          <h3 class="cr-chart-section-title">Doubles Partner Win %</h3>
-          <% if charts[:partnerships].any? %>
-            <div class="cr-chart-bars">
-              <% charts[:partnerships].first(8).each do |p| %>
-                <div class="cr-bar-row">
-                  <div class="cr-bar-label cr-bar-label-wide"><%= p[:names] %></div>
-                  <div class="cr-bar-track">
-                    <div class="cr-bar-fill" style="width: <%= p[:pct] %>%;">
-                      <span><%= p[:pct] %>%</span>
-                    </div>
-                  </div>
-                  <div class="cr-bar-value"><%= p[:pct] %>% · <%= p[:wins] %>/<%= p[:total] %></div>
-                </div>
-              <% end %>
-            </div>
-          <% else %>
-            <p class="cr-chart-empty-inline">No doubles results yet.</p>
-          <% end %>
-        </div>
-
-        <%# Recent Match Results %>
-        <div class="cr-chart-section">
-          <h3 class="cr-chart-section-title">Recent Results</h3>
-          <% if charts[:recent_matches].any? %>
-            <div class="cr-chart-recent">
-              <% charts[:recent_matches].each do |m| %>
-                <div class="cr-chart-recent-row">
-                  <span class="cr-chart-recent-date"><%= m[:date].strftime("%b %-d") %></span>
-                  <span class="cr-chart-recent-opponent">vs. <%= m[:opponent] %></span>
-                  <span class="cr-chart-recent-badge <%= { 'win' => 'cr-chart-recent-win', 'tie' => 'cr-chart-recent-tie' }[m[:result]] || 'cr-chart-recent-loss' %>">
-                    <%= { 'win' => 'W', 'tie' => 'T' }[m[:result]] || 'L' %>
-                  </span>
-                  <% if m[:score].present? %>
-                    <span class="cr-chart-recent-score"><%= m[:score] %></span>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-          <% else %>
-            <p class="cr-chart-empty-inline">No matches played yet.</p>
-          <% end %>
-        </div>
-
-        <%# Per-player table (still useful for captains) — only when
-            there's actual data, otherwise the empty state above is
-            enough. %>
-        <% if @player_stats_data.present? && @player_stats_data.any? %>
-          <div class="cr-chart-section">
-            <h3 class="cr-chart-section-title">Per-Player Breakdown</h3>
-            <div class="cr-captain-analytics-table">
-              <div class="cr-captain-analytics-header">
-                <span class="cr-captain-col-name">Player</span>
-                <span class="cr-captain-col-stat"><%= User::SHOW_COURT_REPORT_RATING ? "YCR" : "NTRP" %></span>
-                <span class="cr-captain-col-stat">Profile</span>
-                <span class="cr-captain-col-stat">Played</span>
-                <span class="cr-captain-col-stat">W</span>
-                <span class="cr-captain-col-stat">L</span>
-                <span class="cr-captain-col-stat">Win%</span>
-                <% if @team.lineup_slot_plan.keys.any? { |t, _| t == "singles" } %>
-                  <%# Singles / doubles split: only meaningful when the team plays singles. %>
-                  <span class="cr-captain-col-stat">S%</span>
-                  <span class="cr-captain-col-stat">D%</span>
-                <% end %>
-                <span class="cr-captain-col-stat">Line</span>
-              </div>
-              <% @player_stats_data.each do |ps| %>
-                <div class="cr-captain-analytics-row">
-                  <span class="cr-captain-col-name">
-                    <%= ps[:name] %>
-                    <% if ps[:user_id] == current_user.id %>
-                      <span style="color: var(--cr-gold); font-size: 0.75rem;">(you)</span>
-                    <% end %>
-                  </span>
-                  <span class="cr-captain-col-stat">
-                    <% if ps[:user_id] && ps[:rating].present? %>
-                      <%= link_to ps[:rating], player_path(ps[:user_id]), style: "color: var(--cr-gold); font-weight: 800; text-decoration: none;", title: (User::SHOW_COURT_REPORT_RATING ? "Court Report Rating" : "Official USTA rating") + " — tap for full stats" %>
-                    <% else %>—<% end %>
-                  </span>
-                  <span class="cr-captain-col-stat">
-                    <% if ps[:user_id] %><%= link_to "view", player_path(ps[:user_id]), style: "color: var(--cr-text-light); font-size: 0.75rem; text-decoration: underline;", title: "#{ps[:name]}'s Court Report profile" %><% else %>—<% end %>
-                  </span>
-                  <span class="cr-captain-col-stat"><%= ps[:matches_played] %></span>
-                  <span class="cr-captain-col-stat" style="color: var(--cr-green);"><%= ps[:wins] %></span>
-                  <span class="cr-captain-col-stat" style="color: var(--cr-red);"><%= ps[:losses] %></span>
-                  <span class="cr-captain-col-stat" style="font-weight: 700;"><%= ps[:win_pct] %>%</span>
-                  <% if @team.lineup_slot_plan.keys.any? { |t, _| t == "singles" } %>
-                    <span class="cr-captain-col-stat"><%= ps[:singles_pct] %>%</span>
-                    <span class="cr-captain-col-stat"><%= ps[:doubles_pct] %>%</span>
-                  <% end %>
-                  <span class="cr-captain-col-stat"><%= ps[:most_common_line] || "—" %></span>
-                </div>
-              <% end %>
-            </div>
-            <p style="font-size: 0.75rem; color: var(--cr-text-muted); margin-top: 8px;">
-              <% if User::SHOW_COURT_REPORT_RATING %><strong>YCR</strong> = Court Report Rating, computed live from your entered scores<% else %><strong>NTRP</strong> = official USTA rating<% end %> — tap it for full stats. <strong>Profile</strong> = their Court Report page.
-            </p>
-          </div>
-        <% end %>
-
-        <%= render "teams/doubles_pairs", dp: @doubles_pairs %>
-      </section>
-    </div>
 
     <%# ── Tab 5: Standings ───────────────────────────── %>
     <div data-team-tabs-target="panel" style="display: none;">
@@ -1442,7 +1218,7 @@
               <% @player_analytics.each do |pa| %>
                 <div class="cr-captain-analytics-row">
                   <%# Names and Profile go to the player's Court Report page (never TennisRecord). %>
-                  <span class="cr-captain-col-name"><% if pa[:user_id] %><%= link_to pa[:name], player_path(pa[:user_id]), style: "color: inherit; text-decoration: none;" %><% else %><%= pa[:name] %><% end %></span>
+                  <span class="cr-captain-col-name"><% if pa[:user_id] %><%= link_to pa[:name], player_path(pa[:user_id], team: @team.id), style: "color: inherit; text-decoration: none;" %><% else %><%= pa[:name] %><% end %></span>
                   <span class="cr-captain-col-stat"><%= pa[:matches_played] %></span>
                   <% if @team.lineup_slot_plan.keys.any? { |t, _| t == "singles" } %>
                     <span class="cr-captain-col-stat"><%= pa[:singles_pct] %>%</span>
@@ -1451,31 +1227,13 @@
                   <span class="cr-captain-col-stat"><%= pa[:most_common_line] || "—" %></span>
                   <span class="cr-captain-col-stat"><%= pa[:wins] %>-<%= pa[:losses] %></span>
                   <span class="cr-captain-col-stat"><%= pa[:win_pct] %>%</span>
-                  <span class="cr-captain-col-stat"><% if pa[:user_id] %><%= link_to "view", player_path(pa[:user_id]), style: "color: var(--cr-text-light); font-size: 0.75rem; text-decoration: underline;", title: "#{pa[:name]}'s Court Report profile" %><% else %>—<% end %></span>
+                  <span class="cr-captain-col-stat"><% if pa[:user_id] %><%= link_to "view", player_path(pa[:user_id], team: @team.id), style: "color: var(--cr-text-light); font-size: 0.75rem; text-decoration: underline;", title: "#{pa[:name]}'s Court Report profile" %><% else %>—<% end %></span>
                 </div>
               <% end %>
             </div>
 
-            <%# ── Doubles pairings W/L ── %>
-            <% if @doubles_pairings.present? && @doubles_pairings.any? %>
-              <h3 class="cr-captain-section-title" style="margin-top: 28px;">Doubles Pairings</h3>
-              <div class="cr-captain-analytics-table">
-                <div class="cr-captain-analytics-header">
-                  <span class="cr-captain-col-name">Pairing</span>
-                  <span class="cr-captain-col-stat">Played</span>
-                  <span class="cr-captain-col-stat">W-L</span>
-                  <span class="cr-captain-col-stat">Win%</span>
-                </div>
-                <% @doubles_pairings.each do |dp| %>
-                  <div class="cr-captain-analytics-row">
-                    <span class="cr-captain-col-name"><%= dp[:names] %></span>
-                    <span class="cr-captain-col-stat"><%= dp[:played] %></span>
-                    <span class="cr-captain-col-stat"><%= dp[:wins] %>-<%= dp[:losses] %></span>
-                    <span class="cr-captain-col-stat"><%= dp[:win_pct] %>%</span>
-                  </div>
-                <% end %>
-              </div>
-            <% end %>
+            <%# Doubles Pairs moved here from the old Player stats tab (Dec 8 2026). %>
+            <div style="margin-top: 28px;"><%= render "teams/doubles_pairs", dp: @doubles_pairs %></div>
           <% else %>
             <div style="text-align: center; padding: 30px 20px; color: var(--cr-text-light); font-size: 0.875rem; margin-top: 24px; background: var(--cr-white); border-radius: 10px; border: 1px solid var(--cr-border);">
               Player analytics will appear here after match results are entered.

@@ -2,7 +2,7 @@ require "test_helper"
 
 # Tara's live-site list, items that kept coming back (Nov 22 2026):
 # #25/#93 no lineup actions on finished matches, #17/#37 T column,
-# #38/#39 Player Stats counts ties, #19/#75 team colors line.
+# #38/#39 Player Stats counts ties (tab removed Dec 8 2026), #19/#75 team colors line.
 class RepeatFixesTest < ActionDispatch::IntegrationTest
   setup do
     @cap = User.create!(name: "RF Cap", email: "rf-cap@example.com", password: "tennis-123")
@@ -43,15 +43,24 @@ class RepeatFixesTest < ActionDispatch::IntegrationTest
     assert_select ".cr-home-st .cr-st-t", text: "1"
   end
 
-  test "Player Stats record keeps the tie" do
+  # The Player stats tab was removed (Tara, Dec 8 2026); player stats live on
+  # the profile, and the tie still counts in the banner record above.
+  test "team page has no Player stats tab" do
     get team_path(@team)
-    assert_select ".cr-chart-summary-value", text: /0–1–1/
-    assert_select ".cr-chart-summary-detail", text: /25% win rate\s+· 2 matches/
-    assert_select ".cr-chart-recent-badge", text: "T"
+    assert_select ".cr-subtab", text: /Player stats/i, count: 0
+    assert_select ".cr-chart-summary-value", 0
   end
 
-  test "team colors line always shows" do
+  test "team colors 'not set' shows to captains, not to players" do
     get team_path(@team)
     assert_select ".cr-team-colors-text", text: /Team colors:\s+not set/
+    player = User.create!(name: "RF Player", email: "rf-player@example.com", password: "tennis-123")
+    TeamMembership.create!(user: player, tennis_team: @team, role: "player")
+    delete session_path
+    post session_path, params: { email: player.email, password: "tennis-123" }
+    get team_path(@team)
+    assert_select ".cr-team-colors", 0
+    assert_select ".cr-hero-stat-label", text: "Players"
+    assert_select ".cr-stat-card", 0
   end
 end

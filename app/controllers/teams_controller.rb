@@ -140,6 +140,15 @@ class TeamsController < ApplicationController
       return
     end
 
+    # A team with a later season opens on that newest season (Tara, Dec 8
+    # 2026: Kiss My Ace → Kiss My Ace Winter). ?season=ID keeps an older one.
+    latest = @team.latest_season_team
+    if params[:season].blank? && latest != @team && (member_of?(latest) || current_user.admin?)
+      redirect_to team_path(latest)
+      return
+    end
+    @season_teams     = season_switch_teams(@team)
+
     @captain          = @team.captain
     active_memberships = @team.team_memberships.active.includes(:user)
     # Highest official USTA (NTRP) rating first; unrated players last, then by name.
@@ -165,6 +174,9 @@ class TeamsController < ApplicationController
     @sched            = schedule_counts(@team, @upcoming_events)
     @division_teams   = @team.division_teams.ranked
     @doubles_pairs    = DoublesPairs.new(@team)
+    # Roster stats cards: hover (computers) or tap (phones) a name for a
+    # quick look; the full stats live on the player's profile (Tara, Dec 8 2026).
+    @roster_cards     = PlayerRecord.team_cards(@team, @roster.map(&:user_id))
     # Opponent name => its standings row, so schedule/results can open that
     # team's roster pop-up (only teams whose league site we can read).
     @division_by_name = @division_teams.select { |dt| dt.source_url.present? }
@@ -277,18 +289,11 @@ class TeamsController < ApplicationController
       }
     end
 
-    # Player stats (visible to everyone on the Player Stats tab)
-    @player_stats_data = build_player_analytics
-
-    # Team chart data — always present (empty bars when no matches
-    # have been played). Feeds the CSS bar charts on the Player
-    # Stats tab.
-    @team_charts = build_team_chart_stats
-
-    # Captain analytics (only computed for captains)
+    # Captain analytics (only computed for captains). The team page's
+    # Player stats tab is gone (Tara, Dec 8 2026: "too much on one team
+    # page"); each player's stats are on their profile.
     if @is_captain
-      @player_analytics = @player_stats_data
-      @doubles_pairings = build_doubles_pairings
+      @player_analytics = build_player_analytics
     end
 
     # Load current user's availability for each match
@@ -772,6 +777,15 @@ class TeamsController < ApplicationController
     team.team_memberships.exists?(user: current_user) || team.user_id == current_user.id
   end
 
+  # Seasons shown in the team page's season switch: the linked seasons this
+  # person can open. Empty when the team has only one season.
+  def season_switch_teams(team)
+    teams = team.season_teams
+    return [] if teams.size < 2
+    visible = teams.select { |t| t == team || member_of?(t) || current_user.admin? }
+    visible.size < 2 ? [] : visible
+  end
+
   # Compute TennisLink-style standings stats for a team from its
   # entered match results. Returns a hash with matches_played, points,
   # sets_won, sets_lost, games_won, games_lost, games_won_pct.
@@ -824,121 +838,6 @@ class TeamsController < ApplicationController
     stats
   end
 
-  # Aggregate team-level chart data for the Player Stats tab.
-  # Returns a hash that's safe to pass to the view whether or not
-  # any matches have been played yet — empty structures render as
-  # grey "0" bars.
-  def build_team_chart_stats
-    completed_matches = @team.matches.completed.includes(match_lines: { match_line_players: :user })
-
-    charts = {
-      overall:          { wins: 0, losses: 0, ties: 0, total: 0, pct: 0 },
-      singles_doubles:  { singles_total: 0, singles_wins: 0, singles_pct: 0,
-                          doubles_total: 0, doubles_wins: 0, doubles_pct: 0 },
-      by_line:          {},     # "1S" => { wins:, total:, pct: }, ...
-      matches_played:   [],     # [{ name:, count: }, ...] sorted desc
-      partnerships:     [],     # [{ names:, wins:, total:, pct: }, ...] sorted desc
-      recent_matches:   [],     # [{ date:, opponent:, result:, score: }]
-      is_empty:         completed_matches.empty?
-    }
-
-    # Seed by_line with zeros for whichever lines this team's league
-    # uses so the chart always has the right number of bars to draw:
-    #   USTA:       1S, 1D, 2D, 3D, 4D    (5 bars)
-    #   Inter-Club: 1D, 2D, 3D, 4D, 5D, 6D (6 bars)
-    #   Del-Tri:    1D, 2D, 3D, 4D, 5D, 6D (6 bars)
-    @team.lineup_slot_plan.keys.map { |lt, pos|
-      lt == "singles" ? "#{pos}S" : "#{pos}D"
-    }.uniq.each do |label|
-      charts[:by_line][label] = { wins: 0, total: 0, pct: 0 }
-    end
-
-    # Team overall record (per match, not per line)
-    charts[:overall][:wins]   = completed_matches.where(result: "win").count
-    charts[:overall][:losses] = completed_matches.where(result: "loss").count
-    # Ties count as ties (a tie = half a win in win %), the same as the header.
-    charts[:overall][:ties]   = completed_matches.where(result: "tie").count
-    charts[:overall][:total]  = charts[:overall][:wins] + charts[:overall][:losses] + charts[:overall][:ties]
-    if charts[:overall][:total] > 0
-      charts[:overall][:pct] = ((charts[:overall][:wins] + charts[:overall][:ties] / 2.0) / charts[:overall][:total] * 100).round(0)
-    end
-
-    return charts if completed_matches.empty?
-
-    # Line-level aggregates
-    player_counts = Hash.new(0)
-    partner_data  = Hash.new { |h, k| h[k] = { wins: 0, losses: 0, total: 0, names: k } }
-
-    completed_matches.each do |match|
-      match.match_lines.each do |line|
-        next unless line.result.present?
-
-        # Singles vs doubles totals
-        if line.line_type == "singles"
-          charts[:singles_doubles][:singles_total] += 1
-          charts[:singles_doubles][:singles_wins]  += 1 if line.won?
-        else
-          charts[:singles_doubles][:doubles_total] += 1
-          charts[:singles_doubles][:doubles_wins]  += 1 if line.won?
-        end
-
-        # Win % by line position
-        line_label = line.line_type == "singles" ? "#{line.position}S" : "#{line.position}D"
-        charts[:by_line][line_label] ||= { wins: 0, total: 0, pct: 0 }
-        charts[:by_line][line_label][:total] += 1
-        charts[:by_line][line_label][:wins]  += 1 if line.won?
-
-        # Matches-played-per-player count
-        line.match_line_players.each do |mlp|
-          player_counts[[ mlp.user_id, mlp.user.name ]] += 1
-        end
-
-        # Doubles partnerships
-        if line.line_type == "doubles"
-          users = line.match_line_players.map(&:user).sort_by(&:name)
-          next if users.size < 2
-          key = users.map(&:name).join(" & ")
-          partner_data[key][:total]  += 1
-          partner_data[key][:wins]   += 1 if line.won?
-          partner_data[key][:losses] += 1 if line.lost?
-        end
-      end
-    end
-
-    # Finalize singles/doubles percentages
-    sd = charts[:singles_doubles]
-    sd[:singles_pct] = sd[:singles_total] > 0 ? (sd[:singles_wins].to_f / sd[:singles_total] * 100).round(0) : 0
-    sd[:doubles_pct] = sd[:doubles_total] > 0 ? (sd[:doubles_wins].to_f / sd[:doubles_total] * 100).round(0) : 0
-
-    # Finalize by-line percentages
-    charts[:by_line].each do |_label, data|
-      data[:pct] = data[:total] > 0 ? (data[:wins].to_f / data[:total] * 100).round(0) : 0
-    end
-
-    # Matches played per player (sorted by count desc)
-    charts[:matches_played] = player_counts.map { |(_uid, name), count|
-      { name: name, count: count }
-    }.sort_by { |p| [ -p[:count], p[:name] ] }
-
-    # Top partnerships (sorted by win% desc, then total desc)
-    charts[:partnerships] = partner_data.values.map { |d|
-      pct = d[:total] > 0 ? (d[:wins].to_f / d[:total] * 100).round(0) : 0
-      d.merge(pct: pct)
-    }.sort_by { |p| [ -p[:pct], -p[:total] ] }
-
-    # Recent matches (last 5 played, newest first)
-    charts[:recent_matches] = completed_matches.sort_by(&:match_date).last(5).reverse.map { |m|
-      {
-        date:     m.match_date,
-        opponent: m.opponent,
-        result:   m.result,
-        score:    m.score_summary
-      }
-    }
-
-    charts
-  end
-
   def build_player_analytics
     completed_matches = @team.matches.completed.includes(match_lines: { match_line_players: :user })
     return [] if completed_matches.empty?
@@ -987,35 +886,6 @@ class TeamsController < ApplicationController
         win_pct: total_results > 0 ? (pd[:wins].to_f / total_results * 100).round(0) : 0
       }
     end.sort_by { |p| -p[:matches_played] }
-  end
-
-  def build_doubles_pairings
-    completed_matches = @team.matches.completed.includes(match_lines: { match_line_players: :user })
-    return [] if completed_matches.empty?
-
-    pairings = Hash.new { |h, k| h[k] = { wins: 0, losses: 0, played: 0 } }
-
-    completed_matches.each do |match|
-      match.match_lines.where(line_type: "doubles").each do |line|
-        players = line.match_line_players.includes(:user).map(&:user).sort_by(&:name)
-        next if players.size < 2
-        key = players.map(&:name).join(" & ")
-        pairings[key][:played] += 1
-        pairings[key][:wins] += 1 if line.won?
-        pairings[key][:losses] += 1 if line.lost?
-      end
-    end
-
-    pairings.map do |names, data|
-      total = data[:wins] + data[:losses]
-      {
-        names: names,
-        played: data[:played],
-        wins: data[:wins],
-        losses: data[:losses],
-        win_pct: total > 0 ? (data[:wins].to_f / total * 100).round(0) : 0
-      }
-    end.sort_by { |p| [ -p[:played], -p[:win_pct] ] }
   end
 
   # The hero's "Matches" and its breakdown, from the same items as the

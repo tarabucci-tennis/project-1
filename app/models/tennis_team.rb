@@ -8,6 +8,14 @@ class TennisTeam < ApplicationRecord
   has_many :division_teams, dependent: :destroy
   has_many :join_requests, dependent: :destroy
 
+  # Seasons (Tara, Dec 8 2026): each season of a team is its own team record
+  # ("Kiss My Ace" Spring 2026 → "Kiss My Ace Winter" Winter 2026-27).
+  # next_season_team links one season to the next, so the team page can open
+  # on the newest season and offer a switch back to older ones.
+  belongs_to :next_season_team, class_name: "TennisTeam", optional: true
+  has_one :previous_season_team, class_name: "TennisTeam", foreign_key: :next_season_team_id,
+          inverse_of: :next_season_team, dependent: :nullify
+
   # Only a Google Sheets link may be saved as the team's stats sheet.
   validates :stats_sheet_url, format: { with: %r{\Ahttps://docs\.google\.com/spreadsheets/}i,
                                         message: "must be a Google Sheets link (https://docs.google.com/spreadsheets/...)" },
@@ -127,6 +135,33 @@ class TennisTeam < ApplicationRecord
   # file covers turned into its matches. One team first; add the other winter
   # teams here once Tara has checked this one on the live site.
   USTA_REFRESH_TEAMS = %w[kissmyacewinter].freeze
+
+  # Every linked season of this team, oldest first (just [self] when none).
+  def season_teams
+    first = self
+    seen = [ id ]
+    while (prev = first.previous_season_team) && !seen.include?(prev.id)
+      seen << prev.id
+      first = prev
+    end
+    chain = [ first ]
+    seen = [ first.id ]
+    while (nxt = chain.last.next_season_team) && !seen.include?(nxt.id)
+      seen << nxt.id
+      chain << nxt
+    end
+    chain
+  end
+
+  # The newest linked season (self when there is no later one).
+  def latest_season_team
+    next_season_team_id ? season_teams.last : self
+  end
+
+  # Short name for the season switch: "Spring 2026", "Winter 2026-27".
+  def season_label
+    season_name.presence || start_date&.year&.to_s || name
+  end
 
   def usta_refresh_loop?
     league_group == "USTA" && USTA_REFRESH_TEAMS.include?(UstaTeamSummaryParser.name_key(name))
