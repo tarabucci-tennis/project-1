@@ -15,6 +15,7 @@ class Friendly < ApplicationRecord
   has_many :scores, -> { order(:court) }, class_name: "FriendlyScore", dependent: :destroy
 
   serialize :lineup, coder: JSON
+  serialize :court_levels, coder: JSON
 
   # Round robin vs friendly (Tara, Nov 24 2026: "people might not understand"
   # a round robin booked as a "Friendly"). The name people see. Both work the
@@ -83,6 +84,83 @@ class Friendly < ApplicationRecord
   before_validation { self.title = kind_label if title.blank? || (title == "Friendly" && round_robin?) }
   validates :sets_count, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 3 }
 
+  # Courts available (Tara, Dec 7 2026): how many courts the organizer booked.
+  # Blank = no limit (courts come from the names, as before). With a limit,
+  # anyone past the last booked court goes on the waitlist.
+  MAX_COURTS = 20
+  validates :max_courts, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: MAX_COURTS },
+                         allow_nil: true
+  before_validation { self.max_courts = nil if max_courts.to_i <= 0 }
+
+  # Group by level (Tara, Dec 7 2026): see FriendlyLineupGenerator.
+  LEVEL_MODES = {
+    "any" => "Mix all levels",
+    "same" => "Same level on each court (3.5s with 3.5s)",
+    "adjacent" => "Neighbouring levels can mix (3.5 with 4.0, 4.0 with 4.5)",
+    "courts" => "I'll pick a level for each court"
+  }.freeze
+  LEVEL_CHOICES = [ 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5 ].freeze
+  validates :level_mode, inclusion: { in: LEVEL_MODES.keys }
+  before_validation { self.level_mode = "any" if level_mode.blank? }
+
+  def by_level?
+    level_mode != "any"
+  end
+
+  def level_mode_label
+    LEVEL_MODES.fetch(level_mode, LEVEL_MODES["any"])
+  end
+
+  # A player's level: what the organizer set on their spot, else the USTA
+  # rating on their account, else nil (guests who were never given one).
+  def level_for(spot)
+    lv = spot.level || spot.user&.ntrp_rating
+    lv&.to_f
+  end
+
+  # { "Ann" => 3.5, "Bea" => nil, ... } for everyone playing.
+  def levels_by_name
+    playing_spots.to_h { |s| [ s.name, level_for(s) ] }
+  end
+
+  # Levels per court (Tara, Dec 8 2026), in court order; nil = any level.
+  def court_level_list
+    Array(court_levels).map { |v| Float(v, exception: false) }
+  end
+
+  def court_level_at(index)
+    court_level_list[index]
+  end
+
+  # Organizer saves one level per court ("" = any). Extra entries past the
+  # courts in play are kept, so a court that comes back keeps its level.
+  def set_court_levels!(values)
+    list = Array(values).first(MAX_COURTS).map do |v|
+      f = Float(v, exception: false)
+      LEVEL_CHOICES.include?(f) ? f : nil
+    end
+    list.pop while list.any? && list.last.nil?
+    update!(court_levels: list)
+  end
+
+  # "4.0", "3.5–4.0" or "No level" for one court of a lineup. In "courts"
+  # mode, a court the organizer gave a level shows that level.
+  def court_level_label(court, index = nil)
+    if level_mode == "courts"
+      target = index && court_level_at(index)
+      return target ? format_level(target) : "Any level"
+    end
+    vals = court.map { |n| levels_by_name[n] }.uniq
+    known = vals.compact.sort
+    return "No level" if known.empty?
+    text = known.size == 1 ? format_level(known.first) : "#{format_level(known.first)}–#{format_level(known.last)}"
+    vals.include?(nil) ? "#{text} + no level" : text
+  end
+
+  def format_level(value)
+    "%.1f" % value
+  end
+
   before_create { self.token ||= SecureRandom.urlsafe_base64(9) }
 
   def scores_locked?
@@ -112,8 +190,15 @@ class Friendly < ApplicationRecord
   end
 
   # Full courts only: every 4 names (2 for singles) = 1 court.
+  # Capped at the courts booked, if the organizer said how many.
   def courts_needed
-    FriendlyLineupGenerator.courts_for(active_spots.size, per_court)
+    from_names = FriendlyLineupGenerator.courts_for(active_spots.size, per_court)
+    max_courts ? [ from_names, max_courts ].min : from_names
+  end
+
+  # Every booked court is full: more names only lengthen the waitlist.
+  def courts_full?
+    max_courts.present? && courts_needed >= max_courts
   end
 
   # The first 4-per-court names play; anyone past a full court waits
@@ -219,7 +304,8 @@ class Friendly < ApplicationRecord
 
     old = lineup_sets
     played = old.first(sets_count).select { |s| s["done"] }
-    gen = FriendlyLineupGenerator.new(player_names, history: played, rng: rng, per_court: per_court)
+    gen = FriendlyLineupGenerator.new(player_names, history: played, rng: rng, per_court: per_court,
+                                      levels: levels_by_name, level_mode: level_mode, court_levels: court_level_list)
     sets = (0...sets_count).map { |i| old[i]&.dig("done") ? old[i] : gen.next_set }
     update!(lineup: { "sets" => sets })
   end

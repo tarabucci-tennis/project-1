@@ -3,6 +3,25 @@
   <li class="<%= 'cr-fr-off' unless spot.in_lineup %>">
     <span class="cr-fr-check <%= 'cr-fr-check-wait' if numbered %>"><%= numbered ? i + 1 : (spot.in_lineup ? "✓" : "–") %></span>
     <span class="cr-fr-name"><%= spot.name %></span>
+    <% if @friendly.by_level? %>
+      <% lv = @friendly.level_for(spot) %>
+      <% if can_set_level?(spot) %>
+        <%# The organizer, or the player themselves, sets a level (guests have none); blank = their account's USTA rating. %>
+        <%= form_with url: friendly_spot_level_path(@friendly, spot_id: spot.id), method: :patch,
+              data: { turbo: false }, class: "cr-fr-level-form" do %>
+          <% rated = spot.user&.ntrp_rating %>
+          <select name="level" class="cr-fr-level-select" aria-label="Level for <%= spot.name %>" title="<%= rated && !spot.level ? "USTA rating from their account" : "Level" %>" onchange="this.form.requestSubmit()">
+            <option value=""><%= rated ? @friendly.format_level(rated.to_f) : "Level?" %></option>
+            <% Friendly::LEVEL_CHOICES.each do |c| %>
+              <option value="<%= c %>" <%= "selected" if spot.level && spot.level.to_f == c %>><%= @friendly.format_level(c) %></option>
+            <% end %>
+          </select>
+          <noscript><button type="submit" class="cr-chip-btn">Set</button></noscript>
+        <% end %>
+      <% else %>
+        <span class="cr-fr-level-tag"><%= lv ? @friendly.format_level(lv) : "–" %></span>
+      <% end %>
+    <% end %>
     <% if organizer? %>
       <%= button_to (spot.in_lineup ? "Out" : "In"), toggle_friendly_spot_path(@friendly, spot_id: spot.id), method: :patch,
             class: "cr-chip-btn cr-fr-toggle", title: (spot.in_lineup ? "Not playing today" : "Playing today after all"),
