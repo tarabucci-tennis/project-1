@@ -44,8 +44,9 @@ class UstaScorecardImport
       match = p.match || @team.matches.create!(
         match_date: Time.zone.local(@parsed.date.year, @parsed.date.month, @parsed.date.day, 12, 0),
         opponent: p.opponent, home_away: p.home ? "home" : "away",
-        # A team in the postseason: a new match from its scorecard is at that stage.
-        playoff_level: @team.in_playoffs? ? @team.playoff_level : nil
+        # A Districts / Sectionals / Nationals scorecard says so in its header;
+        # otherwise a team in the postseason: a new match is at that stage.
+        playoff_level: @parsed.playoff_level || (@team.in_playoffs? ? @team.playoff_level : nil)
       )
 
       p.lines.each do |pl|
@@ -105,9 +106,15 @@ class UstaScorecardImport
   # scorecard's opponent.
   def find_match
     same_day = @team.matches.select { |m| m.match_date.to_date == @parsed.date }
-    return same_day.first if same_day.one?
+    by_name = same_day.detect { |m| similar_opponent?(m) }
+    return by_name if by_name
+    return nil unless same_day.one?
 
-    same_day.detect { |m| similar_opponent?(m) }
+    # One match that day under another name (a typed calendar entry): it's
+    # this one, unless it already has another opponent's line scores (the
+    # second match of a Districts day, uploaded after the first).
+    only = same_day.first
+    only.match_lines.where.not(result: [ nil, "" ]).exists? ? nil : only
   end
 
   def similar_opponent?(match)

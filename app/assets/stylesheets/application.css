@@ -8493,3 +8493,11 @@ html body .cr-peek-wrap.is-open .cr-peek-label { text-decoration: underline soli
 html body .cr-season-switch-item { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid #cfd9e4; background: #fff; color: #1B2A4A; font-size: var(--cr-fs-detail); font-weight: 600; text-decoration: none; white-space: nowrap; }
 html body a.cr-season-switch-item:hover { border-color: var(--cr-deep-green); }
 html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); border-color: var(--cr-deep-green); color: #fff; }
+
+/* ═══ BULK SCORECARDS (Tara, Dec 8 2026): what happened to each file ═══ */
+.cr-bulk-summary { color: #1B2A4A; font-size: var(--cr-fs-body); margin: 4px 0 14px; }
+.cr-bulk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cr-bulk-row { background: #fff; border: 1px solid #cfd9e4; border-left: 4px solid #6B7688; border-radius: 8px; padding: 12px 14px; color: #1B2A4A; }
+.cr-bulk-row.is-saved { border-left-color: var(--cr-deep-green, #1B6B5A); }
+.cr-bulk-title { font-weight: 600; font-size: var(--cr-fs-body); overflow-wrap: anywhere; }
+.cr-bulk-note { font-size: var(--cr-fs-detail); margin-top: 2px; }
