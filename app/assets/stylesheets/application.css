@@ -8467,6 +8467,24 @@ html body .cr-peek a.cr-peek-btn, html body .cr-peek a.cr-peek-btn:visited { col
   html body .cr-subtab:nth-child(7):last-child { grid-column: 1 / -1; }
 }
 
+/* Roster names look tappable (Tara, Dec 8 2026): a dotted underline, a small
+   stats icon after each name, and a one-line hint above the roster. */
+.cr-peek-wrap .cr-roster-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.cr-peek-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding-bottom: 4px; /* room for the underline: overflow: hidden would clip it */
+  text-decoration: underline dotted #6B7688; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.cr-peek-icon { flex: 0 0 auto; color: var(--cr-deep-green, #1B6B5A); }
+html body .cr-peek-wrap:hover .cr-roster-name,
+html body .cr-peek-wrap.is-open .cr-roster-name { text-decoration: none; }
+html body .cr-peek-wrap:hover .cr-peek-label,
+html body .cr-peek-wrap.is-open .cr-peek-label { text-decoration: underline solid #1B2A4A; text-decoration-thickness: 1.5px; }
+.cr-peek-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--cr-s3); font-size: var(--cr-fs-detail); color: #1B2A4A; }
+.cr-peek-hint-mouse { display: none; }
+@media (hover: hover) and (min-width: 601px) {
+  .cr-peek-hint-touch { display: none; }
+  .cr-peek-hint-mouse { display: inline; }
+}
+
 /* ── SEASON SWITCH (Tara, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
    Small row under "← My Teams": the newest season opens by default, older
    seasons one tap away. Current season = deep green, others outlined. Sizes follow the RULEBOOK. */
