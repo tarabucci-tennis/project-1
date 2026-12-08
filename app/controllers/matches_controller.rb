@@ -5,8 +5,15 @@ class MatchesController < ApplicationController
   before_action :require_results_editor, only: [ :edit_results, :update_results ]
 
   def index
+    # Same default as the team page: open the newest linked season.
+    latest = @team.latest_season_team
+    if params[:season].blank? && latest != @team && latest.team_memberships.exists?(user: current_user)
+      return redirect_to team_matches_path(latest)
+    end
     @matches = @team.matches.chronological
     @is_captain = @team.captain?(current_user)
+    seasons = @team.season_teams.select { |t| t == @team || t.team_memberships.exists?(user: current_user) }
+    @season_teams = seasons.size < 2 ? [] : seasons
   end
 
   def show

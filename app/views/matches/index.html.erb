@@ -3,7 +3,7 @@
 <div class="schedule-page">
   <div class="schedule-header">
     <div class="schedule-header-left">
-      <%= link_to "&larr; #{@team.name}".html_safe, team_path(@team), class: "back-link" %>
+      <%= link_to "&larr; #{@team.name}".html_safe, team_path(@team, (@team == @team.latest_season_team ? {} : { season: @team.id })), class: "back-link" %>
       <h1>Schedule</h1>
     </div>
     <div class="schedule-header-right">
@@ -13,6 +13,7 @@
       <% end %>
     </div>
   </div>
+  <% if @season_teams.any? %><%= render "teams/season_switch", teams: @season_teams, current: @team, matches_page: true %><% end %>
 
   <% if @matches.any? %>
     <div class="match-cards">

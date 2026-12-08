@@ -140,6 +140,15 @@ class TeamsController < ApplicationController
       return
     end
 
+    # A team with a later season opens on that newest season (Tara, Dec 8
+    # 2026: Kiss My Ace → Kiss My Ace Winter). ?season=ID keeps an older one.
+    latest = @team.latest_season_team
+    if params[:season].blank? && latest != @team && (member_of?(latest) || current_user.admin?)
+      redirect_to team_path(latest)
+      return
+    end
+    @season_teams     = season_switch_teams(@team)
+
     @captain          = @team.captain
     active_memberships = @team.team_memberships.active.includes(:user)
     # Highest official USTA (NTRP) rating first; unrated players last, then by name.
@@ -770,6 +779,15 @@ class TeamsController < ApplicationController
 
   def member_of?(team)
     team.team_memberships.exists?(user: current_user) || team.user_id == current_user.id
+  end
+
+  # Seasons shown in the team page's season switch: the linked seasons this
+  # person can open. Empty when the team has only one season.
+  def season_switch_teams(team)
+    teams = team.season_teams
+    return [] if teams.size < 2
+    visible = teams.select { |t| t == team || member_of?(t) || current_user.admin? }
+    visible.size < 2 ? [] : visible
   end
 
   # Compute TennisLink-style standings stats for a team from its
