@@ -72,6 +72,20 @@ name + first initial; admins exempt). `PlayerRecord` counts a USTA row once when
 day. Not verified against a REAL file in this PR (parser was built on one earlier; tests use made-up data). Tests:
 `test/integration/usta_player_upload_test.rb`. The team-level Team Summary button is still Kiss My Ace Winter only.
 
+## USTA RESULTS, EASIER (Tara, Dec 8 2026: "my biggest problem is uploading the results")
+
+(1) **Player upload fills team lines:** the Individual Player Record upload (`UstaPlayerResultsImport`) now also calls
+`UstaPlayerLineFill`: each match in the file fills HER line on her Court Report USTA team's match that day (exactly one
+candidate match, else skipped; line number like the Scorecard import, Tri-Level by level), only when that line has NO
+result; players = her + partner by name. Team score untouched. So roster cards / team stats count it. (2) The parser now
+reads the "Championship Results" (Districts…) part too; layout never seen in a real file. (3) **Several Scorecards at
+once:** the upload page's box is `files[]` multiple; 2+ files → `UstaUploadsController#bulk_scorecards` saves each straight
+away (no preview), skips matches that already have line scores, lists every file (`bulk_result`). "Upload USTA scorecards"
+button on every USTA team's Schedule tab for all members. (4) A Scorecard whose header says District/Sectional/National
+Championship makes its new match that playoff stage. (5) Fixed: the 2nd match of a Districts day attached to the 1st
+(`find_match` took the only same-day match whatever its opponent). Not done: paste-text and photo reading (photo = paid AI,
+Tara said no in Sept; asked again Dec 8). Tests: `test/integration/usta_results_easy_test.rb`.
+
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 
 Team page Schedule header (`.cr-usta-refresh`): "Upload latest Team Summary" (a label around a hidden file box; picking
@@ -343,7 +357,9 @@ closes). Card = rating, team · season, Record / Won % · N lines / Usual line, 
 (same lines as `PlayerRecord.new(user, team:)`). Moved: "Open full stats sheet" → Roster header; Doubles Pairs → Captain tab
 (replaced the old Doubles Pairings table). Dropped: the team charts (Team Record, Singles vs Doubles, Win % by Line, Matches
 per Player, Recent Results); the banner shows record + last 5. Phone tab bar is a 6-column grid (5 tabs = 3 + 2 halves).
-Old PR #85 (Del-Tri W-L popup, April) is superseded; close it.
+PR #85 closed (replaced by #399). **Cue (Tara, Dec 8: players won't know names open a card):** dotted underline + small
+stats icon after every roster name, and a hint above the roster ("Tap a player's name to see their stats." on phones,
+"Point at a player's name…" with a mouse).
 
 ## UPCOMING LAYOUT (Tara, Nov 23 2026): option B
 

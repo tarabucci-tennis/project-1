@@ -8467,6 +8467,24 @@ html body .cr-peek a.cr-peek-btn, html body .cr-peek a.cr-peek-btn:visited { col
   html body .cr-subtab:nth-child(7):last-child { grid-column: 1 / -1; }
 }
 
+/* Roster names look tappable (Tara, Dec 8 2026): a dotted underline, a small
+   stats icon after each name, and a one-line hint above the roster. */
+.cr-peek-wrap .cr-roster-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.cr-peek-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding-bottom: 4px; /* room for the underline: overflow: hidden would clip it */
+  text-decoration: underline dotted #6B7688; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.cr-peek-icon { flex: 0 0 auto; color: var(--cr-deep-green, #1B6B5A); }
+html body .cr-peek-wrap:hover .cr-roster-name,
+html body .cr-peek-wrap.is-open .cr-roster-name { text-decoration: none; }
+html body .cr-peek-wrap:hover .cr-peek-label,
+html body .cr-peek-wrap.is-open .cr-peek-label { text-decoration: underline solid #1B2A4A; text-decoration-thickness: 1.5px; }
+.cr-peek-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--cr-s3); font-size: var(--cr-fs-detail); color: #1B2A4A; }
+.cr-peek-hint-mouse { display: none; }
+@media (hover: hover) and (min-width: 601px) {
+  .cr-peek-hint-touch { display: none; }
+  .cr-peek-hint-mouse { display: inline; }
+}
+
 /* ── SEASON SWITCH (Tara, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
    Small row under "← My Teams": the newest season opens by default, older
    seasons one tap away. Current season = deep green, others outlined. Sizes follow the RULEBOOK. */
@@ -8475,6 +8493,14 @@ html body .cr-peek a.cr-peek-btn, html body .cr-peek a.cr-peek-btn:visited { col
 html body .cr-season-switch-item { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid #cfd9e4; background: #fff; color: #1B2A4A; font-size: var(--cr-fs-detail); font-weight: 600; text-decoration: none; white-space: nowrap; }
 html body a.cr-season-switch-item:hover { border-color: var(--cr-deep-green); }
 html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); border-color: var(--cr-deep-green); color: #fff; }
+
+/* ═══ BULK SCORECARDS (Tara, Dec 8 2026): what happened to each file ═══ */
+.cr-bulk-summary { color: #1B2A4A; font-size: var(--cr-fs-body); margin: 4px 0 14px; }
+.cr-bulk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cr-bulk-row { background: #fff; border: 1px solid #cfd9e4; border-left: 4px solid #6B7688; border-radius: 8px; padding: 12px 14px; color: #1B2A4A; }
+.cr-bulk-row.is-saved { border-left-color: var(--cr-deep-green, #1B6B5A); }
+.cr-bulk-title { font-weight: 600; font-size: var(--cr-fs-body); overflow-wrap: anywhere; }
+.cr-bulk-note { font-size: var(--cr-fs-detail); margin-top: 2px; }
 
 /* ============================================================
    LEGAL PAGES (Dec 4 2026): /privacy and /terms, public.

@@ -3,8 +3,9 @@
 # W/L, plus the match result and USTA status. The official scorecard wins
 # over anything typed in by hand for that match.
 #
-#   * the match  — found by date (the scorecard's date played); added if the
-#                  team doesn't have one that day yet
+#   * the match  — found by date (the scorecard's date played), playoff
+#                  matches included; added if the team doesn't have one that
+#                  day yet (at the team's playoff stage if it's in the playoffs)
 #   * our side   — the team whose name matches ours, compared loosely
 #                  ("Tri-Hards" == "Tri Hards")
 #   * set scores — TennisLink writes them winner-first; Court Report stores
@@ -42,7 +43,10 @@ class UstaScorecardImport
     ActiveRecord::Base.transaction do
       match = p.match || @team.matches.create!(
         match_date: Time.zone.local(@parsed.date.year, @parsed.date.month, @parsed.date.day, 12, 0),
-        opponent: p.opponent, home_away: p.home ? "home" : "away"
+        opponent: p.opponent, home_away: p.home ? "home" : "away",
+        # A Districts / Sectionals / Nationals scorecard says so in its header;
+        # otherwise a team in the postseason: a new match is at that stage.
+        playoff_level: @parsed.playoff_level || (@team.in_playoffs? ? @team.playoff_level : nil)
       )
 
       p.lines.each do |pl|
@@ -96,9 +100,21 @@ class UstaScorecardImport
              warnings: warnings)
   end
 
+  # Playoff matches count too (Tara, Dec 8 2026: her Districts wins showed no
+  # stats because a Districts scorecard could never attach to its match).
+  # Two matches on one day (common at Districts): the one against this
+  # scorecard's opponent.
   def find_match
-    @team.matches.select { |m| m.match_date.to_date == @parsed.date && m.playoff_level.blank? }
-         .then { |same_day| same_day.one? ? same_day.first : same_day.detect { |m| similar_opponent?(m) } }
+    same_day = @team.matches.select { |m| m.match_date.to_date == @parsed.date }
+    by_name = same_day.detect { |m| similar_opponent?(m) }
+    return by_name if by_name
+    return nil unless same_day.one?
+
+    # One match that day under another name (a typed calendar entry): it's
+    # this one, unless it already has another opponent's line scores (the
+    # second match of a Districts day, uploaded after the first).
+    only = same_day.first
+    only.match_lines.where.not(result: [ nil, "" ]).exists? ? nil : only
   end
 
   def similar_opponent?(match)

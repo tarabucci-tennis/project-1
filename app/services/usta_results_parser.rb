@@ -9,7 +9,11 @@ require "date"
 # This reads it with plain string scanning (no gems): it returns the player's
 # name and, per league, the list of matches — each already turned into "our
 # side vs. opponents" and win/loss from the subject player's point of view.
-# Postseason ("Championship Results") is intentionally left out for now.
+# Postseason ("Championship Results": Districts, Sectionals, Nationals) is
+# read too (Tara, Dec 8 2026: her Districts matches were missing). Its
+# layout was never seen in a real file, so it is read the same way as the
+# regular season; if it has no league header, its matches are filed under
+# "USTA Championships".
 #
 # Nothing here touches the database; callers decide what to do with the data.
 class UstaResultsParser
@@ -34,19 +38,33 @@ class UstaResultsParser
   end
 
   def parse
-    body = @html.split(/rptChampionResultsForIndividual/i, 2).first.to_s
+    body, champ = @html.split(/rptChampionResultsForIndividual/i, 2).map(&:to_s)
     player = clean(body[/Player Name.*?<\/tr>\s*<tr[^>]*>\s*<td[^>]*>(.*?)<\/td>/mi, 1])
 
-    leagues = segment_leagues(body).filter_map do |seg|
-      matches = extract_matches(seg[:body], player)
-      next if matches.empty?
-      League.new(name: seg[:name], section: seg[:section], district: seg[:district], matches: matches)
+    leagues = leagues_in(body, player)
+    if champ.present?
+      post = leagues_in(champ, player)
+      if post.empty?
+        matches = extract_matches(champ, player)
+        post = [ League.new(name: "USTA Championships", matches: matches) ] if matches.any?
+      end
+      seen = leagues.flat_map { |l| l.matches.map { |m| [ m.match_id, m.match_type ] } }
+      post.each { |l| l.matches.reject! { |m| seen.include?([ m.match_id, m.match_type ]) } }
+      leagues += post.reject { |l| l.matches.empty? }
     end
 
     Result.new(player_name: player, leagues: leagues)
   end
 
   private
+
+  def leagues_in(html, player)
+    segment_leagues(html).filter_map do |seg|
+      matches = extract_matches(seg[:body], player)
+      next if matches.empty?
+      League.new(name: seg[:name], section: seg[:section], district: seg[:district], matches: matches)
+    end
+  end
 
   # Split the document at each league-name cell (a colspan="3" value that
   # follows the Section / District header), capturing the section + district

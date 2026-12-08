@@ -1,0 +1,36 @@
+<% content_for :title, "Scorecards uploaded · Court Report" %>
+<% saved = @results.count { |r| %i[added filled].include?(r[:status]) } %>
+<% labels = {
+     added:          "Saved. This match wasn't on the schedule yet, so it was added.",
+     filled:         "Saved: every line's players and scores are on the match.",
+     already_scored: "Skipped: this match already has line scores. Upload this file on its own to replace them.",
+     other_team:     "Skipped: this Scorecard is for a different team.",
+     not_scorecard:  "Skipped: not a match Scorecard. Open the match's Scorecard on TennisLink and tap Send To Excel.",
+     too_big:        "Skipped: too big to be a TennisLink file.",
+     unreadable:     "Skipped: couldn't read this file."
+   } %>
+
+<div class="cr-page cr-rp-narrow" style="margin: 0 auto; padding: 24px;">
+  <%= link_to "← Back to #{@team.name}", team_path(@team), class: "cr-back-link" %>
+  <h1 class="cr-page-title" style="margin-top: 8px;">Scorecards uploaded</h1>
+  <p class="cr-bulk-summary"><strong><%= saved %> of <%= pluralize(@results.size, "file") %> saved.</strong>
+    <% if @skipped_over_limit.positive? %>Only the first <%= UstaUploadsController::BULK_MAX %> files were read; upload the other <%= @skipped_over_limit %> next.<% end %></p>
+
+  <ul class="cr-bulk-list">
+    <% @results.sort_by { |r| r[:date] || Date.new(0) }.each do |r| %>
+      <li class="cr-bulk-row <%= %i[added filled].include?(r[:status]) ? 'is-saved' : 'is-skipped' %>">
+        <div class="cr-bulk-title">
+          <% if r[:date] %><%= r[:date].strftime("%a %-m/%-d/%Y") %><% else %><%= r[:name] %><% end %>
+          <% if r[:opponent].present? %> · vs. <%= r[:opponent] %><% end %>
+          <% if r.key?(:won) %> · <%= r[:won] %>–<%= r[:lost] %><% end %>
+        </div>
+        <div class="cr-bulk-note"><%= labels[r[:status]] %></div>
+      </li>
+    <% end %>
+  </ul>
+
+  <p style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;">
+    <%= link_to "See the schedule", team_path(@team), class: "cr-btn cr-btn-gold" %>
+    <%= link_to "Upload more", usta_upload_team_path(@team), class: "cr-btn cr-btn-outline" %>
+  </p>
+</div>

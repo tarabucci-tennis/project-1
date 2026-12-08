@@ -15,7 +15,7 @@ class UstaPlayerResultsImport
   SOURCE = "usta".freeze
   LEAGUE = "USTA".freeze
 
-  Outcome = Struct.new(:status, :added, :updated, :total, :file_name, keyword_init: true) do
+  Outcome = Struct.new(:status, :added, :updated, :total, :file_name, :lines_filled, keyword_init: true) do
     def ok? = status == :ok
   end
 
@@ -59,8 +59,11 @@ class UstaPlayerResultsImport
       end
       UstaLine.import(@result, uploaded_by: @by)
     end
+    # Her line on her Court Report team's match, so team stats count it too.
+    filled = UstaPlayerLineFill.call(@user, @result)
 
-    Outcome.new(status: :ok, added: added, updated: updated, total: @result.match_count, file_name: @result.player_name)
+    Outcome.new(status: :ok, added: added, updated: updated, total: @result.match_count,
+                file_name: @result.player_name, lines_filled: filled)
   end
 
   # "Jaclyn Groenen" ~ "Jaci Groenen": same last name and first initial.

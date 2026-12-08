@@ -62,4 +62,28 @@ class UstaScorecardImportTest < ActiveSupport::TestCase
     assert_not import.apply!
     assert_empty @match.reload.match_lines
   end
+
+  # Tara, Dec 8 2026: her two Districts wins showed no stats; a Districts
+  # scorecard could never attach to its playoff match.
+  test "a playoff (Districts) match on that day gets the scorecard's lines" do
+    @match.update!(playoff_level: "Districts")
+    assert UstaScorecardImport.new(@team, @parsed).apply!
+    assert_equal 2, @match.reload.match_lines.count
+    assert_equal 1, @team.matches.count, "no second copy of the match"
+  end
+
+  test "two matches that day: the one against this scorecard's opponent" do
+    other = @team.matches.create!(match_date: Time.zone.local(2026, 9, 30, 8), opponent: "Morning Smashers", playoff_level: "Districts")
+    @match.update!(playoff_level: "Districts")
+    assert UstaScorecardImport.new(@team, @parsed).apply!
+    assert_equal 2, @match.reload.match_lines.count
+    assert_empty other.reload.match_lines
+  end
+
+  test "a team in the playoffs: a new match from a scorecard is at its stage" do
+    @match.destroy!
+    @team.reload.update!(playoff_level: "Districts")
+    assert UstaScorecardImport.new(@team, @parsed).apply!
+    assert_equal "Districts", @team.matches.sole.playoff_level
+  end
 end
