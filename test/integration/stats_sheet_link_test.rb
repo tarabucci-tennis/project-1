@@ -13,13 +13,13 @@ class StatsSheetLinkTest < ActionDispatch::IntegrationTest
 
   test "a team with no sheet of its own shows no stats sheet button" do
     get team_path(@team)
-    assert_no_match "Open Full Stats Sheet", response.body
+    assert_no_match(/Open full stats sheet/i, response.body)
     assert_no_match "docs.google.com/spreadsheets", response.body
   end
 
   test "each team links only to its own sheet" do
     get team_path(@other)
-    assert_select "a[href='https://docs.google.com/spreadsheets/d/OTHER/edit#gid=5']", text: /Open Full Stats Sheet/
+    assert_select "a[href='https://docs.google.com/spreadsheets/d/OTHER/edit#gid=5']", text: /Open full stats sheet/
   end
 
   test "a captain saves the team's sheet; non-Google links are refused" do
