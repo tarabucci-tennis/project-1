@@ -1,0 +1,39 @@
+<%# Small stats card for one roster name (Tara, Dec 8 2026): shows on hover
+    on computers, on tap on phones; "See full stats" opens the profile with
+    this team picked. Local: membership, team, card (PlayerRecord.team_cards
+    entry or nil), is_self. %>
+<% user = membership.user %>
+<% profile = player_path(user, team: team.id) %>
+<span class="cr-peek-wrap" data-controller="player-peek">
+  <%= link_to user.name + (is_self ? " (you)" : ""), profile,
+              class: "cr-roster-name #{'cr-roster-self' if is_self}",
+              data: { action: "click->player-peek#tap", player_peek_target: "name" },
+              aria: { haspopup: "dialog" } %>
+  <span class="cr-peek" role="dialog" aria-label="<%= user.name %> stats for <%= team.name %>" data-player-peek-target="card">
+    <span class="cr-peek-head">
+      <span class="cr-peek-name"><%= user.name %></span>
+      <% if user.ntrp_rating.present? %><span class="cr-peek-rating"><%= user.ntrp_rating %></span><% end %>
+    </span>
+    <span class="cr-peek-team"><%= team.name %><%= " · #{team.season_name}" if team.season_name.present? %></span>
+    <% if card && card[:total].positive? %>
+      <span class="cr-peek-stats">
+        <span class="cr-peek-stat"><span class="cr-peek-num"><%= card[:won] %>–<%= card[:lost] %></span><span class="cr-peek-lbl">Record</span></span>
+        <span class="cr-peek-stat"><span class="cr-peek-num"><%= card[:pct] %>%</span><span class="cr-peek-lbl">Won · <%= pluralize(card[:total], "line") %></span></span>
+        <span class="cr-peek-stat"><span class="cr-peek-num"><%= card[:usual_line] || "—" %></span><span class="cr-peek-lbl">Usual line</span></span>
+      </span>
+      <span class="cr-peek-recent">
+        <span class="cr-peek-lbl">Last <%= card[:recent].size == 1 ? "match" : "#{card[:recent].size} matches" %></span>
+        <% card[:recent].each do |e| %>
+          <span class="cr-peek-row">
+            <span class="cr-peek-chip <%= e.won? ? 'is-win' : 'is-loss' %>"><%= e.won? ? "W" : "L" %></span>
+            <span class="cr-peek-date"><%= e.date.strftime("%b %-d") %></span>
+            <span class="cr-peek-opp"><%= e.line_label %> · vs <%= e.opponent.presence || "—" %></span>
+          </span>
+        <% end %>
+      </span>
+    <% else %>
+      <span class="cr-peek-empty">No scored matches for <%= team.name %> yet.</span>
+    <% end %>
+    <%= link_to "See full stats", profile, class: "cr-btn-primary cr-peek-btn" %>
+  </span>
+</span>

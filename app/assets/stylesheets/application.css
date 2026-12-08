@@ -8290,6 +8290,82 @@ html body .cr-team-colors-text { margin-left: 0; }
   html body .cr-team-hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
 }
 
+/* ═══ ROSTER STATS CARD (Tara, Dec 8 2026) ═══
+   The team page's Player stats tab is gone ("too much on one team page").
+   Each roster row shows the player's line record for this team, and the
+   name opens a small stats card: on hover on computers (click goes to the
+   profile), on tap on phones (with a "See full stats" button).
+   Partial: teams/_player_peek; script: player_peek_controller.js. */
+html body .cr-roster-table { overflow: visible; }
+html body .cr-roster-table .cr-roster-row:first-child { border-radius: 12px 12px 0 0; }
+html body .cr-roster-table .cr-roster-row:last-child { border-radius: 0 0 12px 12px; }
+.cr-peek-wrap { position: relative; display: inline-flex; min-width: 0; }
+.cr-peek-wrap .cr-roster-name { color: inherit; text-decoration: none; }
+.cr-roster-record { font-size: var(--cr-fs-detail); font-weight: 700; color: #1B2A4A; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (min-width: 601px) {
+  /* Name | rating | record | (matches played) | … | buttons */
+  html body .cr-roster-table .cr-roster-row { grid-template-columns: minmax(0, 260px) 46px 56px 1fr 172px; }
+  html body .cr-roster-table.has-mins .cr-roster-row { grid-template-columns: minmax(0, 260px) 46px 56px 132px 1fr 172px; }
+}
+
+.cr-peek {
+  display: none;
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 40;
+  width: 300px; box-sizing: border-box;
+  padding: var(--cr-s4);
+  background: #fff; color: #1B2A4A;
+  border: 1px solid var(--cr-card-border, #cfd9e4);
+  border-radius: var(--cr-r-card);
+  box-shadow: 0 12px 32px rgba(27, 42, 74, 0.16);
+  font-size: var(--cr-fs-detail); font-weight: 400; white-space: normal; text-align: left; cursor: default;
+}
+/* Invisible bridge over the gap so the card stays open while the mouse moves onto it. */
+.cr-peek::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+.cr-peek-head { display: flex; align-items: center; justify-content: space-between; gap: var(--cr-s2); }
+.cr-peek-name { font-family: "Fraunces", Georgia, serif; font-size: var(--cr-fs-item); font-weight: 700; line-height: 1.2; }
+.cr-peek-rating { flex: 0 0 auto; font-size: var(--cr-fs-label); font-weight: 700; padding: 2px 8px; border-radius: var(--cr-r-pill); background: var(--cr-deep-green-tint, #E3F0EC); }
+.cr-peek-team { display: block; margin-top: var(--cr-s1); font-size: var(--cr-fs-label); }
+.cr-peek-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cr-s2); margin: var(--cr-s3) 0; padding: var(--cr-s3) 0; border-top: 1px solid #e3e9f0; border-bottom: 1px solid #e3e9f0; }
+.cr-peek-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cr-peek-num { font-size: var(--cr-fs-item); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cr-peek-lbl { font-size: var(--cr-fs-label); line-height: 1.3; }
+.cr-peek-recent { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--cr-s3); }
+.cr-peek-row { display: grid; grid-template-columns: 22px 48px minmax(0, 1fr); align-items: center; gap: var(--cr-s2); font-size: var(--cr-fs-label); }
+.cr-peek-chip { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; font-weight: 700; }
+.cr-peek-chip.is-win { background: var(--cr-win-teal, #1B6B5A); }
+.cr-peek-chip.is-loss { background: var(--cr-loss-grey, #6B7688); }
+.cr-peek-opp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-peek-empty { display: block; margin: var(--cr-s3) 0; }
+html body .cr-peek .cr-peek-btn { display: flex; width: 100%; box-sizing: border-box; text-decoration: none; }
+
+@media (hover: hover) and (min-width: 601px) {
+  .cr-peek-wrap:hover .cr-peek,
+  .cr-peek-wrap:focus-within .cr-peek { display: block; }
+  .cr-peek-wrap:hover .cr-roster-name { text-decoration: underline; text-underline-offset: 3px; }
+}
+/* Tap to open (phones, tablets). */
+.cr-peek-wrap.is-open .cr-peek { display: block; }
+@media (max-width: 600px) {
+  /* Phones: the card floats under the row, the full width of the roster. */
+  html body .cr-roster-table .cr-roster-row { position: relative; }
+  .cr-peek-wrap { position: static; }
+  .cr-peek { left: 8px; right: 8px; width: auto; top: calc(100% - 4px); }
+  .cr-peek::before { display: none; }
+  .cr-peek-wrap.is-open .cr-roster-name { text-decoration: underline; text-underline-offset: 3px; }
+}
+html body .cr-peek a.cr-peek-btn, html body .cr-peek a.cr-peek-btn:visited { color: #fff !important; text-decoration: none !important; }
+/* Phone tab grid with the Player stats tab gone: players see 5 tabs, captains 6.
+   A 6-column grid with each tab 2 wide keeps rows even; with 5 tabs the
+   last two share the second row half and half (never one tab hanging alone). */
+@media (max-width: 720px) {
+  html body.cr-ctx-teams-show .cr-subtabs,
+  html body .cr-subtabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html body .cr-subtab { grid-column: span 2; }
+  html body .cr-subtab:nth-child(4):nth-last-child(2),
+  html body .cr-subtab:nth-child(5):last-child { grid-column: span 3; }
+  html body .cr-subtab:nth-child(7):last-child { grid-column: 1 / -1; }
+}
+
 /* ============================================================
    LEGAL PAGES (Dec 4 2026): /privacy and /terms, public.
    One narrow centered column (680px, like .cr-rp-narrow), a white
