@@ -4,7 +4,7 @@
   <h1 class="cr-rp-name">Beta feedback</h1>
   <p class="cr-fr-courts-summary">Only admins see this page. Newest first. <%= pluralize(@feedbacks.size, "message") %>.</p>
   <% if @feedbacks.empty? %>
-    <p class="cr-coming-up-empty">No feedback yet. Players send it from the green Beta tag at the top of every page.</p>
+    <p class="cr-coming-up-empty">No feedback yet. Players send it from the Feedback button at the bottom right of every page.</p>
   <% else %>
     <ul class="cr-fb-list">
       <% @feedbacks.each do |fb| %>

@@ -14,11 +14,11 @@ class ArchiveGateAndColorsTest < ActionDispatch::IntegrationTest
   test "Archive Season is hidden until a match has been played" do
     @team.matches.create!(opponent: "Later", match_date: 10.days.from_now)
     get team_path(@team)
-    assert_select "input[value='Archive Season']", count: 0
+    assert_select "input[value='Archive season']", count: 0
 
     @team.matches.create!(opponent: "Done", match_date: 10.days.ago, result: "win")
     get team_path(@team)
-    assert_select "input[value='Archive Season']", count: 1
+    assert_select "input[value='Archive season']", count: 1
   end
 
   test "colour legend shows names, never hex codes or numbers" do
