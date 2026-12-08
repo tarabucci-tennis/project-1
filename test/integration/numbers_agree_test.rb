@@ -168,8 +168,7 @@ class NumbersAgreeFollowupTest < ActionDispatch::IntegrationTest
     get team_path(team)
     assert_select ".cr-hero-stat-value", text: "2"
     assert_select ".cr-hero-breakdown", text: /2 to play · 1 friendly/
-    assert_select ".cr-stat-card-label", text: "To play"
-    assert_select ".cr-stat-card", text: /2\s*To play/
+    assert_select ".cr-stat-card", 0
     assert_select ".cr-hero-stat-value", text: (Date.current + 2).strftime("%b %-d").upcase
     assert_select ".cr-sched-event", 3
   end

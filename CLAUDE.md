@@ -316,7 +316,10 @@ JetBrains Mono removed; logo untouched); buttons = Main (blue) / Second (white +
 in list rows, sentence-case labels ("Set lineup", never "Set Lineup"); corners 8 / 14 / pill (status pills only); page
 widths 920 (pages) and 680 (forms) only. Every page title = `.cr-page-title` / main h1 at 36px (28 on phones).
 Tara's answers: phone team page shows ONE tab at a time; doodles stay but never behind titles/tabs; remove the team page's
-four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page → 3 My Teams →
+four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page (done: phones show the tab bar as an even 3-across grid and ONE
+tab at a time, the old ≤720px "hide tabs, stack every panel" rule is gone; 4 stat boxes removed, Players moved into the banner;
+banner eyebrow no longer repeats the team name; "Team colors: not set" only for captains/creator/admins; team-page titles sit
+on a page-coloured strip so doodles never run behind them) → 3 My Teams →
 4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
 
 ## UPCOMING LAYOUT (Tara, Nov 23 2026): option B

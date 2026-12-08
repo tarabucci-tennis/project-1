@@ -50,8 +50,16 @@ class RepeatFixesTest < ActionDispatch::IntegrationTest
     assert_select ".cr-chart-recent-badge", text: "T"
   end
 
-  test "team colors line always shows" do
+  test "team colors 'not set' shows to captains, not to players" do
     get team_path(@team)
     assert_select ".cr-team-colors-text", text: /Team colors:\s+not set/
+    player = User.create!(name: "RF Player", email: "rf-player@example.com", password: "tennis-123")
+    TeamMembership.create!(user: player, tennis_team: @team, role: "player")
+    delete session_path
+    post session_path, params: { email: player.email, password: "tennis-123" }
+    get team_path(@team)
+    assert_select ".cr-team-colors", 0
+    assert_select ".cr-hero-stat-label", text: "Players"
+    assert_select ".cr-stat-card", 0
   end
 end
