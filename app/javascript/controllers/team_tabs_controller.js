@@ -21,18 +21,12 @@ export default class extends Controller {
       )
       if (idx >= 0) {
         this.showTab(idx)
-        // On mobile the sub-tab strip is hidden and all panels are
-        // stacked (see @media max-width: 720px in application.css),
-        // so "switching" a tab is a no-op visually. Scroll the
-        // requested panel into view so taps on Roster/Standings in
-        // the bottom nav actually land on the right section.
-        if (window.matchMedia("(max-width: 720px)").matches) {
-          const panel = this.panelTargets[idx]
-          if (panel) {
-            requestAnimationFrame(() => {
-              panel.scrollIntoView({ behavior: "smooth", block: "start" })
-            })
-          }
+        // Phones show one tab at a time too (Tara, Dec 8 2026), so a
+        // deep link from the bottom bar scrolls the tab bar into view
+        // with the chosen tab open under it.
+        if (window.matchMedia("(max-width: 720px)").matches && this.tabTargets[0]) {
+          const bar = this.tabTargets[0].parentElement
+          requestAnimationFrame(() => bar.scrollIntoView({ behavior: "smooth", block: "start" }))
         }
         return
       }

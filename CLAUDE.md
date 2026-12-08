@@ -33,7 +33,6 @@ Waiting on Tara (things only she can do):
       `turnstile_secret_key`, then `SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh`. Check: `curl -s https://yourcourtreport.com/signup | grep cf-turnstile`.
 - [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.
 - [ ] **Password-reset check** (read-only, droplet Console) → did anyone use the reset hole before Nov 30?
-- [ ] **Player Stats**: answer "team tab, profile, or both?" so the fix can start.
 - [ ] **Daily site check (scheduled task)**: say yes and Claude sets it up (phone alert if the site breaks).
 - [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
 - [ ] **Revoke the two old DigitalOcean tokens** pasted in chat in May (cloud.digitalocean.com → API → Tokens).
@@ -303,8 +302,23 @@ JetBrains Mono removed; logo untouched); buttons = Main (blue) / Second (white +
 in list rows, sentence-case labels ("Set lineup", never "Set Lineup"); corners 8 / 14 / pill (status pills only); page
 widths 920 (pages) and 680 (forms) only. Every page title = `.cr-page-title` / main h1 at 36px (28 on phones).
 Tara's answers: phone team page shows ONE tab at a time; doodles stay but never behind titles/tabs; remove the team page's
-four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page → 3 My Teams →
+four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page (done: phones show the tab bar as an even 3-across grid and ONE
+tab at a time, the old ≤720px "hide tabs, stack every panel" rule is gone; 4 stat boxes removed, Players moved into the banner;
+banner eyebrow no longer repeats the team name; "Team colors: not set" only for captains/creator/admins; team-page titles sit
+on a page-coloured strip so doodles never run behind them) → 3 My Teams →
 4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+
+## PLAYER STATS = PROFILE (Tara, Dec 8 2026: "too much on one team page")
+
+The team page's "Player stats" tab is GONE. Roster rows show the player's line record for that team (W–L, after the
+rating) and the name opens a small stats card (`teams/_player_peek`, `player_peek_controller.js`, CSS block "ROSTER STATS
+CARD"): hover on computers (clicking the name still opens the profile), first tap on phones (tap again / outside / Esc
+closes). Card = rating, team · season, Record / Won % · N lines / Usual line, last 3 matches, "See full stats" →
+`player_path(user, team: team.id)` (the profile's "Stats for <team>" view). Numbers come from `PlayerRecord.team_cards`
+(same lines as `PlayerRecord.new(user, team:)`). Moved: "Open full stats sheet" → Roster header; Doubles Pairs → Captain tab
+(replaced the old Doubles Pairings table). Dropped: the team charts (Team Record, Singles vs Doubles, Win % by Line, Matches
+per Player, Recent Results); the banner shows record + last 5. Phone tab bar is a 6-column grid (5 tabs = 3 + 2 halves).
+Old PR #85 (Del-Tri W-L popup, April) is superseded; close it.
 
 ## UPCOMING LAYOUT (Tara, Nov 23 2026): option B
 
@@ -559,7 +573,10 @@ partial; `@captain_team_ids` in teams#index. /friendlies uses the full column wi
   Davidse was skipped by the data update** (both can sign in, or not exactly 2 records): check Possible duplicates.
 - **Why duplicates appear:** sign-up and the captain's "add player by name + email" create a new person without reusing a
   same-name roster placeholder. Deliberately NOT auto-claiming (anyone could join a stranger's teams by typing a name).
-- Kiss My Ace and Kiss My Ace Winter are two teams (separate seasons). Tri Hards dropped to Past Seasons on Nov 16–17
+- Kiss My Ace and Kiss My Ace Winter are two teams (separate seasons). **Season link (Tara, Dec 8 2026):** `tennis_teams.next_season_team_id`
+  (Kiss My Ace → Kiss My Ace Winter, set by a database update). `/teams/:id` and `/teams/:id/matches` redirect to the newest
+  linked season the viewer is on; `?season=ID` keeps an older one. Season row `teams/_season_switch` (`.cr-season-switch`).
+  Other teams have no link yet: set the column to link a new season. Tri Hards dropped to Past Seasons on Nov 16–17
   because someone tapped Archive (nothing archives by date); a captain can tap **Restore to active**.
 
 **Lessons:**
