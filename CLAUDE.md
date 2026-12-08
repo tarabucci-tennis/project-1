@@ -318,7 +318,9 @@ closes). Card = rating, team · season, Record / Won % · N lines / Usual line, 
 (same lines as `PlayerRecord.new(user, team:)`). Moved: "Open full stats sheet" → Roster header; Doubles Pairs → Captain tab
 (replaced the old Doubles Pairings table). Dropped: the team charts (Team Record, Singles vs Doubles, Win % by Line, Matches
 per Player, Recent Results); the banner shows record + last 5. Phone tab bar is a 6-column grid (5 tabs = 3 + 2 halves).
-Old PR #85 (Del-Tri W-L popup, April) is superseded; close it.
+PR #85 closed (replaced by #399). **Cue (Tara, Dec 8: players won't know names open a card):** dotted underline + small
+stats icon after every roster name, and a hint above the roster ("Tap a player's name to see their stats." on phones,
+"Point at a player's name…" with a mouse).
 
 ## UPCOMING LAYOUT (Tara, Nov 23 2026): option B
 

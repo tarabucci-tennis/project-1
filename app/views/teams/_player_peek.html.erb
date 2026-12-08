@@ -5,10 +5,10 @@
 <% user = membership.user %>
 <% profile = player_path(user, team: team.id) %>
 <span class="cr-peek-wrap" data-controller="player-peek">
-  <%= link_to user.name + (is_self ? " (you)" : ""), profile,
+  <%= link_to profile,
               class: "cr-roster-name #{'cr-roster-self' if is_self}",
               data: { action: "click->player-peek#tap", player_peek_target: "name" },
-              aria: { haspopup: "dialog" } %>
+              aria: { haspopup: "dialog" }, title: "#{user.name}: stats" do %><span class="cr-peek-label"><%= user.name %><%= " (you)" if is_self %></span><svg class="cr-peek-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 14h12M4 11V8M8 11V4M12 11V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><% end %>
   <span class="cr-peek" role="dialog" aria-label="<%= user.name %> stats for <%= team.name %>" data-player-peek-target="card">
     <span class="cr-peek-head">
       <span class="cr-peek-name"><%= user.name %></span>
