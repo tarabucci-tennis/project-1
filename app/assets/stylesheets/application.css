@@ -8597,3 +8597,10 @@ html body .cr-legal-title {
 .cr-auth-legal a { color: #3f6c8a; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .cr-landing-legal { margin-top: var(--cr-s2); font-size: var(--cr-fs-label); }
 .cr-landing-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* Founder credit in the footer (Tara, Dec 10 2026): its own line on phones, never split. */
+.cr-app-footer-founder { font-weight: 400; color: var(--cr-text-muted); white-space: nowrap; }
+.cr-app-footer-founder::before { content: "·"; margin: 0 6px; }
+@media (max-width: 720px) {
+  .cr-app-footer-founder { display: block; margin-top: 4px; }
+  .cr-app-footer-founder::before { content: none; }
+}

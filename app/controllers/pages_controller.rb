@@ -13,7 +13,7 @@ class PagesController < ApplicationController
   end
 
   # Legal pages. Public (no sign-in), linked from every footer.
-  LEGAL_UPDATED_ON = Date.new(2026, 12, 8)
+  LEGAL_UPDATED_ON = Date.new(2026, 12, 10)
 
   def privacy
     @updated_on = LEGAL_UPDATED_ON
