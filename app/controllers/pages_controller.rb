@@ -15,6 +15,9 @@ class PagesController < ApplicationController
   # Legal pages. Public (no sign-in), linked from every footer.
   LEGAL_UPDATED_ON = Date.new(2026, 12, 10)
 
+  # About page (Tara, Dec 10 2026): first name only, never her last name.
+  def about; end
+
   def privacy
     @updated_on = LEGAL_UPDATED_ON
   end

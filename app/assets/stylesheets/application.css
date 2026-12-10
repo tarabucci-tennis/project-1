@@ -8597,3 +8597,5 @@ html body .cr-legal-title {
 .cr-auth-legal a { color: #3f6c8a; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .cr-landing-legal { margin-top: var(--cr-s2); font-size: var(--cr-fs-label); }
 .cr-landing-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* ABOUT PAGE (Tara, Dec 10 2026): reuses the LEGAL PAGES card; links line at the bottom. */
+.cr-about .cr-about-links { margin-top: var(--cr-s6); padding-top: var(--cr-s4); border-top: 1px solid var(--cr-card-border, #dde3ea); }
