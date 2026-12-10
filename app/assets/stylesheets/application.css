@@ -8545,3 +8545,62 @@ html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); 
   padding: 10px 0; border-top: 1px solid #dde3ea; font-size: 14px; color: #1B2A4A;
 }
 @media (max-width: 720px) { .cr-sr-admin-row { grid-template-columns: 1fr 1fr; } }
+
+/* ============================================================
+   LEGAL PAGES (Dec 4 2026): /privacy and /terms, public.
+   One narrow centered column (680px, like .cr-rp-narrow), a white
+   card, Fraunces headings, navy text, underlined links. Plus the
+   small Privacy/Terms lines on the sign-in and sign-up pages.
+   Sizes and spacing use the RULEBOOK variables above.
+   ============================================================ */
+.cr-legal {
+  max-width: 680px; margin: var(--cr-s2) auto 0; padding: var(--cr-s6) var(--cr-s6) var(--cr-s6);
+  background: #fff; border: 1px solid var(--cr-card-border, #dde3ea); border-radius: var(--cr-r-card);
+  color: #1b2a4a; font-size: var(--cr-fs-body); line-height: 1.6;
+}
+.cr-legal-head { padding-bottom: var(--cr-s4); margin-bottom: var(--cr-s5); border-bottom: 1px solid var(--cr-card-border, #dde3ea); }
+html body .cr-legal-title {
+  font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: var(--cr-fs-title); line-height: 1.1;
+  letter-spacing: -0.01em; color: #1b2a4a; margin: 0 0 var(--cr-s2); text-transform: none;
+}
+.cr-legal-meta { margin: 0; font-size: var(--cr-fs-detail); color: #1b2a4a; }
+.cr-legal a { color: #3f6c8a; text-decoration: underline; text-underline-offset: 2px; }
+.cr-legal a:hover { color: #335a74; }
+.cr-legal-summary {
+  background: #e4f3e8; border-left: 3px solid #1b6b5a; border-radius: var(--cr-r-sm);
+  padding: var(--cr-s4) var(--cr-s5); margin-bottom: var(--cr-s5);
+}
+.cr-legal-summary h2 {
+  font-family: Inter, system-ui, sans-serif; font-size: var(--cr-fs-label); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #1b2a4a; margin: 0 0 var(--cr-s2);
+}
+.cr-legal-summary ul { margin: 0; padding-left: var(--cr-s5); }
+.cr-legal-summary li { margin: var(--cr-s1) 0; }
+.cr-legal-section { margin-top: var(--cr-s5); }
+.cr-legal-section h2 {
+  font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-item); line-height: 1.3;
+  color: #1b2a4a; margin: 0 0 var(--cr-s2); text-transform: none; letter-spacing: 0;
+}
+.cr-legal-section h3 {
+  font-family: Inter, system-ui, sans-serif; font-size: var(--cr-fs-body); font-weight: 600;
+  color: #1b2a4a; margin: var(--cr-s4) 0 var(--cr-s1);
+}
+.cr-legal-section p { margin: 0 0 var(--cr-s3); }
+.cr-legal-section ul { margin: 0 0 var(--cr-s3); padding-left: var(--cr-s5); }
+.cr-legal-section li { margin: var(--cr-s1) 0; }
+@media (max-width: 720px) {
+  .cr-legal { margin: 0 auto; padding: var(--cr-s5) var(--cr-s4) var(--cr-s5); }
+  html body .cr-legal-title { font-size: var(--cr-fs-figure); }
+  body:not(.cr-has-sb) .cr-app-footer { padding-bottom: var(--cr-s6); }
+}
+.cr-auth-legal { margin: var(--cr-s3) 0 0; font-size: var(--cr-fs-label); line-height: 1.5; text-align: center; color: #1b2a4a; }
+.cr-auth-legal a { color: #3f6c8a; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.cr-landing-legal { margin-top: var(--cr-s2); font-size: var(--cr-fs-label); }
+.cr-landing-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* Founder credit in the footer (Tara, Dec 10 2026): its own line on phones, never split. */
+.cr-app-footer-founder { font-weight: 400; color: var(--cr-text-muted); white-space: nowrap; }
+.cr-app-footer-founder::before { content: "·"; margin: 0 6px; }
+@media (max-width: 720px) {
+  .cr-app-footer-founder { display: block; margin-top: 4px; }
+  .cr-app-footer-founder::before { content: none; }
+}

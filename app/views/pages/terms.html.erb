@@ -1,0 +1,107 @@
+<% content_for :title, "Terms of Use · Your Court Report" %>
+
+<%# Plain-English terms of use. Keep @updated_on (PagesController::LEGAL_UPDATED_ON)
+    current when this text changes. %>
+<article class="cr-legal">
+  <header class="cr-legal-head">
+    <h1 class="cr-legal-title">Terms of Use</h1>
+    <p class="cr-legal-meta">Last updated <%= @updated_on.strftime("%B %-d, %Y") %> · <%= link_to "Privacy Policy", privacy_path %></p>
+  </header>
+
+  <section class="cr-legal-summary" aria-label="Summary">
+    <h2>The short version</h2>
+    <ul>
+      <li>Your Court Report is free and still in beta, so things may change or break.</li>
+      <li>Your league's own website is the official record. Scores, standings and ratings here are for convenience.</li>
+      <li>Enter information honestly, only about people you play with, and don't misuse the site.</li>
+      <li>Questions: <a href="mailto:tara@yourcourtreport.com">tara@yourcourtreport.com</a>.</li>
+    </ul>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>1. Agreeing to these terms</h2>
+    <p>By creating an account or using yourcourtreport.com, you agree to these Terms of Use and to our <%= link_to "Privacy Policy", privacy_path %>. If you don't agree, please don't use the site. In these terms, "we" and "us" mean Your Court Report, and "you" means anyone who uses the site.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>2. The site is in beta</h2>
+    <p>Your Court Report is in an early test period. Features may change, move or be removed, and there may be mistakes or downtime. Please keep your own copy of anything you can't afford to lose.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>3. Your account</h2>
+    <ul>
+      <li>You must be 18 or older.</li>
+      <li>Use your real name and keep your details up to date. One person per account.</li>
+      <li>Keep your password private. You're responsible for what happens under your account.</li>
+      <li>Tell us right away at <a href="mailto:tara@yourcourtreport.com">tara@yourcourtreport.com</a> if you think someone else has used it.</li>
+    </ul>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>4. What you add to the site</h2>
+    <p>You're responsible for what you add: scores, lineups, availability, rosters, messages and uploaded files. Please:</p>
+    <ul>
+      <li>Enter scores and results honestly and as they were played.</li>
+      <li>Only add people you actually play with or captain, and only the details the site asks for.</li>
+      <li>Only upload files you're allowed to use, such as your own team's TennisLink exports.</li>
+    </ul>
+    <p>You still own what you add. You give us permission to store it, show it to the people described in our Privacy Policy, and copy it as needed to run and back up the site. We may edit or remove anything that breaks these terms.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>5. Things you may not do</h2>
+    <ul>
+      <li>Try to get into another person's account, or a team you're not on.</li>
+      <li>Send spam, harass anyone, or pretend to be someone else.</li>
+      <li>Copy information off the site in bulk with automated tools, or use it to contact players for advertising.</li>
+      <li>Interfere with the site, overload it, or get around its security checks.</li>
+      <li>Use the site for anything illegal.</li>
+    </ul>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>6. Official results and ratings</h2>
+    <p>Your league's own website (for example USTA TennisLink or a league's Tenniscores site) is the official record of schedules, scores, standings and eligibility. Information here may be late, incomplete or wrong. USTA is the only authority for NTRP ratings; any rating, estimate or stat on this site is for information only. Always check with your league or captain before relying on it for a lineup, eligibility or a dispute.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>7. We're independent</h2>
+    <p>Your Court Report is not affiliated with, endorsed by or sponsored by the USTA, USTA Middle States, Del-Tri, Bux-Mont, Philadelphia Inter-Club, Tenniscores or any other league or club. Their names are used only to describe where information comes from and belong to their owners.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>8. Cost</h2>
+    <p>Your Court Report is free to use. If we ever introduce paid features, we'll tell you first and you'll choose whether to pay. Nothing will be charged without your agreement.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>9. Closing an account</h2>
+    <p>You can stop using the site at any time and ask us to delete your account. We may suspend or close an account that breaks these terms or puts other members at risk, and we'll tell you why where we can.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>10. No guarantees</h2>
+    <p>The site is provided "as is" and "as available." To the extent the law allows, we don't promise that it will always be available, error-free or accurate.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>11. Limit of responsibility</h2>
+    <p>To the extent the law allows, Your Court Report is not responsible for indirect or consequential losses, such as a missed match, a lineup or eligibility problem, a league penalty, or lost data. Our total responsibility for any claim about the site is limited to the greater of $50 or the amount you paid us in the 12 months before the claim.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>12. Governing law</h2>
+    <p>These terms are governed by the laws of the Commonwealth of Pennsylvania, United States.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>13. Changes to these terms</h2>
+    <p>If we change these terms, we'll update the date at the top. If a change is significant, we'll let members know on the site before it takes effect. Using the site after that means you accept the new terms.</p>
+  </section>
+
+  <section class="cr-legal-section">
+    <h2>14. Contact</h2>
+    <p>Questions about these terms: <a href="mailto:tara@yourcourtreport.com">tara@yourcourtreport.com</a>.</p>
+  </section>
+</article>

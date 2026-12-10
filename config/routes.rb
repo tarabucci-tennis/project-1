@@ -154,6 +154,10 @@ Rails.application.routes.draw do
   get "settings", to: "profiles#settings", as: :settings
   get "players/:id",  to: "profiles#player", as: :player
 
+  # Privacy Policy and Terms of Use: public, no sign-in needed.
+  get "privacy", to: "pages#privacy", as: :privacy
+  get "terms",   to: "pages#terms",   as: :terms
+
   # Stats test page (pulls from Google Sheets)
   get "stats-test", to: "pages#stats_test", as: :stats_test
 

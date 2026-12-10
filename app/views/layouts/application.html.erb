@@ -70,7 +70,7 @@
     <main class="cr-main">
       <%= yield %>
     </main>
-    <% if current_user %><%= render "shared/app_footer" %></div></div><% end %>
+    <% if current_user %><%= render "shared/app_footer" %></div></div><% elsif !(controller_name == "sessions" && action_name == "new") %><%= render "shared/app_footer" %><% end %>
 
     <%# Tiny inline scripts: password eye toggle + join-link copy button %>
     <script>

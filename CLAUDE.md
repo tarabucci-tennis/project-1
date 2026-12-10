@@ -32,6 +32,8 @@ Waiting on Tara (things only she can do):
 - [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.
 - [ ] **Password-reset check** (read-only, droplet Console) → did anyone use the reset hole before Nov 30?
 - [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
+- [ ] **Form a Pennsylvania LLC** before charging anyone or inviting players beyond her own teams (Claude's advice,
+      Dec 10 2026), then swap its name into /privacy and /terms. One-hour lawyer review of both pages before charging.
 - [ ] **Try "Add USTA matches" with your own file**: Profile → Add USTA matches, follow the 4 steps, upload. Report what
       the green note says and whether your matches look right under Match History. Then share the page with players.
 - [ ] **Kiss My Ace Winter Team Summary**: on the team page tap "Upload latest Team Summary", pick the TennisLink file,
@@ -45,6 +47,19 @@ Done (keep the last few for context):
 - [x] RobertMah spam deleted · old DigitalOcean tokens revoked · daily site check set up — all Dec 8 2026.
 - [x] Feedback needs sign-in (#383) · Ask to join + no roster takeover (#384) · Reset-link hole closed (#385) ·
       CAPTCHA code live, off until keys (#386) — all verified live Nov 30.
+
+## PRIVACY POLICY + TERMS OF USE (Dec 4 2026)
+
+Public pages `/privacy` and `/terms` (`pages#privacy` / `pages#terms`, `app/views/pages/*.html.erb`, CSS block "LEGAL
+PAGES" at the end of application.css). Linked from every footer: signed-in footer, a signed-out footer (now shown on every
+main-layout page except sign-in, which has its own), the sign-in page footer, the public home page footer, and a "By
+signing up you agree…" line under Sign Up. The text states facts about the code: **if you add an outside service (anything
+that receives visitor data), a new kind of personal data, or change who can see what, update the pages and
+`PagesController::LEGAL_UPDATED_ON` in the same PR.** Today's providers: DigitalOcean (hosting, backups), Google (Analytics,
+Fonts, Gmail SMTP), Cloudflare (Turnstile), Anthropic (score screenshot reader, picture not kept). Draft template, not legal advice. **Tara confirmed (Dec 10 2026):** operator = "Your
+Court Report" (no personal name; an LLC name later), 18+, Pennsylvania law, liability = greater of $50 or 12 months'
+payments, 30-day deletion with team scores kept and the name removed. **Founder credit:** "Founded by Tara Bucci" in
+every footer (app footer `.cr-app-footer-founder`, sign-in page, public home page) — credit, NOT the legal operator.
 
 ## PLAYERS ADD THEIR OWN USTA MATCHES (Dec 8 2026)
 
