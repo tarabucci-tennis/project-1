@@ -23,6 +23,18 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "about page is public, first name only, linked from footers" do
+    get about_path
+    assert_response :success
+    assert_select "h1", "About Your Court Report"
+    assert_includes response.body, "I'm Tara"
+    assert_not_includes response.body, "Bucci"
+    [ login_path, root_path, privacy_path ].each do |path|
+      get path
+      assert_select "a[href='#{about_path}']", { minimum: 1 }, "#{path} should link About"
+    end
+  end
+
   test "signed-in footer links both" do
     user = User.create!(name: "Lee Legal", email: "legal@example.com", password: "tennis-123")
     post session_path, params: { email: user.email, password: "tennis-123" }

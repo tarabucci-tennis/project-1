@@ -155,6 +155,7 @@ Rails.application.routes.draw do
   get "players/:id",  to: "profiles#player", as: :player
 
   # Privacy Policy and Terms of Use: public, no sign-in needed.
+  get "about",   to: "pages#about",   as: :about
   get "privacy", to: "pages#privacy", as: :privacy
   get "terms",   to: "pages#terms",   as: :terms
 
