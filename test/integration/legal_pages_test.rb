@@ -14,6 +14,18 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Terms of Use"
   end
 
+  # Tara, Dec 10 2026: providers by type only, and never the word "AI".
+  test "public pages name no providers and never say AI" do
+    [ privacy_path, terms_path, about_path ].each do |path|
+      get path
+      text = Nokogiri::HTML(response.body).at("main, body").text
+      %w[DigitalOcean Cloudflare Anthropic Claude].each do |name|
+        assert_not_includes text, name, "#{path} names #{name}"
+      end
+      assert_no_match(/\bAI\b/, text, "#{path} says AI")
+    end
+  end
+
   test "signed-out footer, sign-in, sign-up and home pages link both" do
     [ signup_path, login_path, root_path, privacy_path ].each do |path|
       get path
