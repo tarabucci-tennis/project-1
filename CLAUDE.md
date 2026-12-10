@@ -56,7 +56,8 @@ main-layout page except sign-in, which has its own), the sign-in page footer, th
 signing up you agree…" line under Sign Up. The text states facts about the code: **if you add an outside service (anything
 that receives visitor data), a new kind of personal data, or change who can see what, update the pages and
 `PagesController::LEGAL_UPDATED_ON` in the same PR.** Today's providers: DigitalOcean (hosting, backups), Google (Analytics,
-Fonts, Gmail SMTP), Cloudflare (Turnstile), Anthropic (score screenshot reader, picture not kept). Draft template, not legal advice. **Tara confirmed (Dec 10 2026):** operator = "Your
+Fonts, Gmail SMTP), Cloudflare (Turnstile), Anthropic (score screenshot reader, picture not kept). **The page names them by TYPE only** (hosting company, security
+service, AI service; Google Analytics stays named) — Tara, Dec 10 2026, doesn't want copycats seeing her stack; names given on request by email. Draft template, not legal advice. **Tara confirmed (Dec 10 2026):** operator = "Your
 Court Report" (no personal name; an LLC name later), 18+, Pennsylvania law, liability = greater of $50 or 12 months'
 payments, 30-day deletion with team scores kept and the name removed. **No founder name (Tara, Dec 10 2026, later):** the
 "Founded by Tara Bucci" footer credit was added then REMOVED at her request; don't put her name on public pages. $50 cap kept.
