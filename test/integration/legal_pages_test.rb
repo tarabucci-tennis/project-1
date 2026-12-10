@@ -19,7 +19,7 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
       get path
       assert_select "a[href='#{privacy_path}']", { minimum: 1 }, "#{path} should link Privacy"
       assert_select "a[href='#{terms_path}']", { minimum: 1 }, "#{path} should link Terms"
-      assert_includes response.body, "Founded by Tara Bucci", "#{path} should credit the founder"
+      assert_not_includes response.body, "Tara Bucci", "#{path} should not show the founder's name (Tara, Dec 10 2026)"
     end
   end
 
