@@ -66,6 +66,29 @@ else
   echo "[secrets] Screenshot reader: off (no key in $SECRETS_DIR)"
 fi
 
+# 5. Email sending (Gmail, Dec 11 2026). Reset and lineup emails need the Gmail address and its
+#    16-letter app password. Put them in $SECRETS_DIR/smtp_username and $SECRETS_DIR/smtp_password
+#    (never in GitHub). Older droplets kept them in /root/.smtp_credentials (SMTP_USERNAME=... and
+#    SMTP_PASSWORD=... lines); that file is still read if the two new files are missing.
+#    Before this, force-/auto-deploy never passed them to the site, so no email ever sent.
+SMTP_USERNAME=""
+SMTP_PASSWORD=""
+[ -s "$SECRETS_DIR/smtp_username" ] && SMTP_USERNAME=$(tr -d '[:space:]' < "$SECRETS_DIR/smtp_username")
+[ -s "$SECRETS_DIR/smtp_password" ] && SMTP_PASSWORD=$(tr -d '[:space:]' < "$SECRETS_DIR/smtp_password")
+if { [ -z "$SMTP_USERNAME" ] || [ -z "$SMTP_PASSWORD" ]; } && [ -s /root/.smtp_credentials ]; then
+  # Read the old file line by line instead of running it as a script.
+  _cr_smtp_val() { grep -E "^[[:space:]]*(export[[:space:]]+)?$1=" /root/.smtp_credentials | tail -1 | cut -d= -f2- | tr -d "\"' [:space:]"; }
+  [ -z "$SMTP_USERNAME" ] && SMTP_USERNAME=$(_cr_smtp_val SMTP_USERNAME)
+  [ -z "$SMTP_PASSWORD" ] && SMTP_PASSWORD=$(_cr_smtp_val SMTP_PASSWORD)
+  unset -f _cr_smtp_val
+fi
+export SMTP_USERNAME SMTP_PASSWORD
+if [ -n "$SMTP_USERNAME" ] && [ -n "$SMTP_PASSWORD" ]; then
+  echo "[secrets] Email sending: ON"
+else
+  echo "[secrets] Email sending: off (no smtp_username/smtp_password in $SECRETS_DIR)"
+fi
+
 cr_git_fetch() {
   if [ -n "$GH_TOKEN" ]; then
     local auth
