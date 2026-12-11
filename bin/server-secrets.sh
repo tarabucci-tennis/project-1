@@ -82,7 +82,13 @@ if { [ -z "$SMTP_USERNAME" ] || [ -z "$SMTP_PASSWORD" ]; } && [ -s /root/.smtp_c
   [ -z "$SMTP_PASSWORD" ] && SMTP_PASSWORD=$(_cr_smtp_val SMTP_PASSWORD)
   unset -f _cr_smtp_val
 fi
-export SMTP_USERNAME SMTP_PASSWORD
+# Which email service to use (Dec 11 2026). DigitalOcean blocks Gmail's ports, so these point
+# at a service on port 2525. Optional; blank = the Gmail defaults in production.rb.
+SMTP_ADDRESS=""; SMTP_PORT=""; SMTP_FROM=""
+[ -s "$SECRETS_DIR/smtp_address" ] && SMTP_ADDRESS=$(tr -d '[:space:]' < "$SECRETS_DIR/smtp_address")
+[ -s "$SECRETS_DIR/smtp_port" ] && SMTP_PORT=$(tr -dc '0-9' < "$SECRETS_DIR/smtp_port")
+[ -s "$SECRETS_DIR/smtp_from" ] && SMTP_FROM=$(head -1 "$SECRETS_DIR/smtp_from" | tr -d '\r')
+export SMTP_USERNAME SMTP_PASSWORD SMTP_ADDRESS SMTP_PORT SMTP_FROM
 if [ -n "$SMTP_USERNAME" ] && [ -n "$SMTP_PASSWORD" ]; then
   echo "[secrets] Email sending: ON"
 else

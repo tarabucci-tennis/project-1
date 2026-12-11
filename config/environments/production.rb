@@ -61,8 +61,13 @@ Rails.application.configure do
   config.action_mailer.raise_delivery_errors = true
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
-    address: "smtp.gmail.com",
-    port: 587,
+    # DigitalOcean blocks ports 25/465/587 on every droplet (checked Dec 11 2026), so Gmail
+    # can't be reached. Use an email service that listens on 2525 (Brevo, Postmark, SendGrid)
+    # by putting smtp_address / smtp_port in /root/secrets (see bin/server-secrets.sh).
+    address: ENV["SMTP_ADDRESS"].presence || "smtp.gmail.com",
+    port: (ENV["SMTP_PORT"].presence || "587").to_i,
+    open_timeout: 10,
+    read_timeout: 15,
     user_name: ENV["SMTP_USERNAME"],
     password: ENV["SMTP_PASSWORD"],
     authentication: :plain,
