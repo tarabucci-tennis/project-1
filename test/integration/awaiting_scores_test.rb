@@ -27,7 +27,7 @@ class AwaitingScoresTest < ActionDispatch::IntegrationTest
   test "players can add their own score but get no upload button" do
     sign_in(@player)
     get team_path(@team)
-    assert_select ".cr-awaiting-row a.cr-awaiting-badge-link", text: "Add my score"
+    assert_select ".cr-awaiting-row a.cr-row-link", text: "Add my score"
     assert_select "a.cr-awaiting-alert-btn", count: 0
   end
 end

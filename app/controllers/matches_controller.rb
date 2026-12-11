@@ -2,7 +2,7 @@ class MatchesController < ApplicationController
   before_action :require_login
   before_action :set_team
   before_action :require_membership
-  before_action :require_results_editor, only: [ :edit_results, :update_results ]
+  before_action :require_results_editor, only: [ :edit_results, :update_results, :read_scores ]
 
   def index
     # Same default as the team page: open the newest linked season.
@@ -74,25 +74,26 @@ class MatchesController < ApplicationController
 
   def edit_results
     @match = @team.matches.find(params[:id])
-    @members = @team.members.order(:name)
+    load_results_form
+  end
 
-    # Build empty lines if none exist yet, in the team's format (USTA 1S+4D,
-    # Tri-Level 3 doubles, Del-Tri / Cup 6 doubles). Lines built earlier in
-    # the wrong format are rebuilt as long as nothing was entered on them.
-    rebuild_unused_lines(@match) if wrong_layout?(@match)
-    if @match.match_lines.empty?
-      build_default_lines(@match)
+  # POST /teams/:team_id/matches/:id/read_scores — the captain's Enter scores
+  # takes one screenshot and every line opens filled in (Tara, Dec 11 2026:
+  # "This is getting a little bit too complicated"). Nothing saves until Save.
+  # Same paid reader and caps as a player's read_score.
+  def read_scores
+    @match = @team.matches.find(params[:id])
+    load_results_form
+    result = ScoreReader.new(user: current_user, match: @match, file: params[:screenshot]).call
+    if result.ok
+      filled = prefill_lines_from_read(result.read)
+      @read_lines = result.read.lines
+      flash.now[:notice] = filled.positive? ? "Read it! #{filled} #{'line'.pluralize(filled)} filled in. Check them, then tap Save results." :
+        "Read it, but couldn't match the lines. Here's what it says; please type the scores."
+    else
+      flash.now[:alert] = result.message
     end
-
-    # Pre-populate player dropdowns from the published lineup so captains
-    # don't have to re-pick the same names they already set in Set Lineup.
-    # Only runs for match_lines that currently have ZERO players — once the
-    # captain has saved at least one player on a line, we respect their
-    # choice and don't auto-fill anymore (so subs stick).
-    populate_players_from_lineup(@match) if @match.lineup&.published?
-
-    @match_lines = @match.match_lines.includes(:players).order(position: :asc)
-    @player_groups = player_groups(@match)
+    render :edit_results
   end
 
   # GET /teams/:team_id/matches/:id/my_line — a player enters just her own
@@ -304,6 +305,48 @@ class MatchesController < ApplicationController
 
   # Lines in the team's format. Singles take the first positions, doubles
   # follow (positions are unique per match).
+  # Lines, players and the screenshot box for Enter scores.
+  def load_results_form
+    @members = @team.members.order(:name)
+
+    # Build empty lines if none exist yet, in the team's format (USTA 1S+4D,
+    # Tri-Level 3 doubles, Del-Tri / Cup 6 doubles). Lines built earlier in
+    # the wrong format are rebuilt as long as nothing was entered on them.
+    rebuild_unused_lines(@match) if wrong_layout?(@match)
+    build_default_lines(@match) if @match.match_lines.empty?
+
+    # Pre-populate player dropdowns from the published lineup so captains
+    # don't have to re-pick the same names they already set in Set Lineup.
+    # Only runs for match_lines that currently have ZERO players — once the
+    # captain has saved at least one player on a line, we respect their
+    # choice and don't auto-fill anymore (so subs stick).
+    populate_players_from_lineup(@match) if @match.lineup&.published?
+
+    @match_lines = @match.match_lines.includes(:players).order(position: :asc).to_a
+    @player_groups = player_groups(@match)
+    @prefill_players = {}
+    @can_read_screenshot = ScoreReader.configured? && @match.result.blank?
+  end
+
+  # Fills the (unsaved) lines from a read: sets, W/L, opponents, our players
+  # by name. Returns how many lines were filled.
+  def prefill_lines_from_read(read)
+    people = @player_groups.flat_map { |_, ppl| ppl }.uniq
+    read.lines.count do |rl|
+      line = @match_lines.find { |l| l.position == read_position(rl) }
+      next false unless line
+
+      sets = Array(rl["sets"]).first(3).map { |st| "#{st['ours'].to_i}-#{st['theirs'].to_i}" }
+      line.set1_score, line.set2_score, line.set3_score = sets[0], sets[1], sets[2]
+      line.result = rl["our_result"] if %w[win loss].include?(rl["our_result"])
+      opp = Array(rl["their_players"]).join(" / ").presence
+      line.opponents = opp if opp
+      ids = Array(rl["our_players"]).filter_map { |n| people.find { |u| UstaPlayerResultsImport.same_person?(u.name, n) }&.id }
+      @prefill_players[line.id] = ids if ids.any?
+      true
+    end
+  end
+
   # Sets @line (or @open_lines) for her score form. Redirects and returns
   # true when there's nothing she can fill in.
   def load_my_line_form

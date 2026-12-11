@@ -17,6 +17,38 @@
       </div>
     </div>
 
+    <% if @can_read_screenshot %>
+      <%# Paid Claude read, capped in ScoreReader (Tara, Dec 8 / Dec 11 2026). %>
+      <%= form_with url: read_scores_team_match_path(@team, @match), method: :post, local: true, multipart: true,
+            class: "cr-sr-box", data: { turbo: false } do %>
+        <div class="cr-sr-text">
+          <strong>Have a screenshot of the scores?</strong>
+          <span>Pick it and Court Report fills in every line for you to check.</span>
+        </div>
+        <div class="cr-sr-actions">
+          <label class="cr-btn cr-btn-outline cr-sr-pick">
+            Choose picture
+            <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp" required
+                   onchange="this.closest('form').querySelector('.cr-sr-name').textContent = this.files[0] ? this.files[0].name : ''">
+          </label>
+          <%= submit_tag "Read it", class: "cr-btn cr-btn-gold", data: { disable_with: "Reading…" } %>
+        </div>
+        <span class="cr-sr-name"></span>
+      <% end %>
+      <% if @read_lines.present? %>
+        <details class="cr-sr-read">
+          <summary>What the picture says (<%= @read_lines.size %> <%= "line".pluralize(@read_lines.size) %>)</summary>
+          <ul>
+            <% @read_lines.each do |l| %>
+              <li><strong><%= l["line_label"].presence || "#{l['line_type'].to_s.capitalize} #{l['line_number']}" %>:</strong>
+                <%= Array(l["our_players"]).join(" / ") %> vs <%= Array(l["their_players"]).join(" / ") %> ·
+                <%= Array(l["sets"]).map { |st| "#{st['ours']}-#{st['theirs']}" }.join(", ") %></li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
+    <% end %>
+
     <% mode = LineScoring.mode_for(@team) %>
     <%= form_tag results_team_match_path(@team, @match), method: :patch, class: "cr-enter-results",
           data: { controller: "score-entry", score_entry_mode_value: mode } do %>
@@ -68,7 +100,7 @@
                 <%= line.line_type == "singles" ? "Player" : "Players" %>
               </label>
               <% player_count = line.line_type == "singles" ? 1 : 2 %>
-              <% existing_player_ids = line.players.map(&:id) %>
+              <% existing_player_ids = @prefill_players[line.id] || line.players.map(&:id) %>
               <% player_count.times do |i| %>
                 <select name="lines[<%= line.id %>][player_ids][]" class="cr-select" aria-label="<%= line.line_label %> player <%= i + 1 %>">
                   <option value="">-- Select player --</option>

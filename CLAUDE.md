@@ -113,6 +113,7 @@ estimated $. **Key ONLY on the droplet:** `/root/secrets/anthropic_api_key`, rea
 force-/auto-deploy as `ANTHROPIC_API_KEY`. Tara must also set a monthly spend limit (~$20) in the Anthropic Console.
 Never tested against the real API from here (tests use a fake client; request shape checked against a local stub).
 Tests: `test/integration/screenshot_reader_test.rb`.
+**Captains too (Tara, Dec 11 2026: "this is getting a little bit too complicated"):** the captain's Enter scores page (`matches/edit_results`) has the same photo box; `matches#read_scores` reads ONE picture and fills EVERY line (sets, W/L, players by name, opponents), same caps, nothing saves until Save results. Results-tab "Scores needed" rows use the Schedule's balanced columns (date | opponent | place | status | button) and the WHOLE row opens the score page (`.cr-row-link` stretched over the row; block "RESULTS ROWS" at the end of application.css).
 
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 

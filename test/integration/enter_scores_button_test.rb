@@ -42,7 +42,7 @@ class EnterScoresButtonTest < ActionDispatch::IntegrationTest
   test "the Scores needed row goes straight to the form, for USTA too" do
     sign_in(@cap)
     get team_path(@team)
-    assert_select "a.cr-awaiting-badge-link[href=?]", edit_results_team_match_path(@team, @played), text: "Enter scores"
+    assert_select "a.cr-row-link[href=?]", edit_results_team_match_path(@team, @played), text: "Enter scores"
   end
 
   test "players don't get the captain's form, only their own line (Dec 8 2026)" do
