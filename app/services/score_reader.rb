@@ -129,9 +129,22 @@ class ScoreReader
       For every line you can read, give: line_type (singles or doubles), line_number (1 = first singles or first doubles line
       of that type; for a level like "4.0 Doubles" give the level as line_label), our_players and their_players as written,
       each set as games for OUR team and for THEIRS (a 10-point match tiebreak counts as a set: e.g. 10-7), and our_result.
-      Work out which side is our team from the team names; if you can't tell, say so in note and leave lines empty.
+      Our players (#{team.name} roster): #{roster_names(team).join(", ")}.
+      Work out which side is ours by these PLAYER NAMES first: scorecards often list only the players, not the team
+      names. Names may be written as first names, last names, nicknames or initials; a pair with any of our players is our
+      side, and its scores are OUR games. Use the team names only when no player name matches.
+      If the lines aren't numbered, number them in the order they appear on the picture.
+      Only if neither the player names nor the team names tell you which side is ours, say so in note and leave lines empty.
       Only report what is in the picture. Never guess a score you can't read.
     TEXT
+  end
+
+  # Everyone on the team, subs and past players too: a handwritten card names
+  # whoever played (Tara, Dec 11 2026: "read the players on the team").
+  def roster_names(team)
+    names = team.team_memberships.includes(:user).filter_map { |m| m.user&.name.presence }
+    names += team.team_subs.includes(:user).filter_map { |s| s.user&.name.presence }
+    names.uniq.first(80)
   end
 
   SCHEMA = {
