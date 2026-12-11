@@ -52,4 +52,52 @@ class EventToMatchTest < ActionDispatch::IntegrationTest
     assert_equal Time.zone.local(2026, 11, 19, 12), TeamEventsController.match_time_for(Date.new(2026, 11, 19), "Morning")
     assert_equal Time.zone.local(2026, 11, 19, 19), TeamEventsController.match_time_for(Date.new(2026, 11, 19), "7 PM")
   end
+
+  test "a league game added to the calendar becomes a real match right away" do
+    sign_in(@captain)
+    assert_difference -> { @team.matches.count } => 1, -> { @team.team_events.count } => 0 do
+      post team_events_path(@team), params: { event_date: Date.current + 3, kind: "other", kind_other: "Match",
+                                              title: "Over Served vs Net Results (Away)", start_time: "7 PM" }
+    end
+    match = @team.matches.order(:id).last
+    assert_equal "Net Results", match.opponent
+    assert_equal "away", match.home_away
+    assert_match "Match vs Net Results added", flash[:notice]
+  end
+
+  test "friendlies, clinics, round robins and dinners stay calendar entries" do
+    sign_in(@captain)
+    assert_no_difference -> { @team.matches.count } do
+      post team_events_path(@team), params: { event_date: Date.current + 3, kind: "friendly", title: "Over Served vs Smashers" }
+      post team_events_path(@team), params: { event_date: Date.current + 3, kind: "clinic" }
+      post team_events_path(@team), params: { event_date: Date.current + 3, kind: "other", kind_other: "Round robin", title: "vs Aces" }
+      post team_events_path(@team), params: { event_date: Date.current + 3, kind: "other", kind_other: "Team dinner" }
+    end
+  end
+
+  test "should_be_match? rules" do
+    ev = ->(kind, title) { @team.team_events.new(kind: kind, title: title, event_date: Date.current) }
+    assert ev.call("Match", "Over Served vs Smashers").should_be_match?
+    assert ev.call("Match", "Smashers").should_be_match?
+    assert ev.call("Tournament", "@ Smashers").should_be_match?
+    assert_not ev.call("friendly", "Over Served vs Smashers").should_be_match?
+    assert_not ev.call("Lesson", "Lesson with Joe").should_be_match?
+    assert_not ev.call("Round Robin", "Round robin vs Aces").should_be_match?
+  end
+
+  test "data update turns existing calendar games into matches and skips duplicates" do
+    require Rails.root.join("db/migrate/20261211150000_calendar_games_become_matches")
+    dup_date = Date.current - 2
+    dup = @team.team_events.create!(title: "Over Served vs Aces", kind: "Match", event_date: dup_date)
+    @team.matches.create!(opponent: "Aces", match_date: Time.zone.local(dup_date.year, dup_date.month, dup_date.day, 18))
+    dinner = @team.team_events.create!(title: "Team dinner", kind: "Team dinner", event_date: Date.current + 1)
+
+    assert_difference -> { @team.matches.count } => 1 do
+      ActiveRecord::Migration.suppress_messages { CalendarGamesBecomeMatches.new.up }
+    end
+    assert_not TeamEvent.exists?(@event.id)
+    assert TeamEvent.exists?(dup.id)
+    assert TeamEvent.exists?(dinner.id)
+    assert_equal "Smashers", @team.matches.order(:id).last.opponent
+  end
 end

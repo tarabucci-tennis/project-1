@@ -27,6 +27,19 @@ class TeamEventsController < ApplicationController
     )
 
     if event.save
+      # A league game ("vs Smashers", kind "Match") becomes a real match right
+      # away so it can get a score; no "Make this a match" step.
+      if event.should_be_match?
+        match = begin
+          event.convert_to_match!
+        rescue ActiveRecord::RecordInvalid
+          nil
+        end
+      end
+      if match
+        return redirect_back fallback_location: teams_path,
+                             notice: "Match vs #{match.opponent} added for #{match.match_date.strftime('%b %-d')}."
+      end
       redirect_back fallback_location: teams_path,
                     notice: "#{event.kind_label} added for #{event.event_date.strftime('%b %-d')}."
     else
@@ -58,18 +71,7 @@ class TeamEventsController < ApplicationController
     end
 
     event = @team.team_events.find(params[:id])
-    match = nil
-    TeamEvent.transaction do
-      match = @team.matches.create!(
-        opponent:   self.class.opponent_from(event.title_without_side, @team.name),
-        home_away:  event.side&.downcase,
-        match_date: self.class.match_time_for(event.event_date, event.start_time),
-        match_time: event.start_time,
-        location:   event.location,
-        notes:      event.notes
-      )
-      event.destroy!
-    end
+    match = event.convert_to_match!
     redirect_to edit_team_match_path(@team, match),
                 notice: "#{match.match_date.strftime('%b %-d')} is now a match. Check the opponent and home/away, then save."
   rescue ActiveRecord::RecordInvalid => e
@@ -81,13 +83,8 @@ class TeamEventsController < ApplicationController
     TeamEvent.opponent_from(title, team_name)
   end
 
-  # Stored as the wall-clock time typed, like matches added with Add Match.
-  # No usable time ("Morning", blank) → noon, so the match doesn't drop off
-  # Upcoming at midnight.
   def self.match_time_for(date, start_time)
-    text = start_time.to_s
-    parsed = text.match?(/\d/) ? (Time.zone.parse("#{date} #{text}") rescue nil) : nil
-    parsed || Time.zone.local(date.year, date.month, date.day, 12)
+    TeamEvent.match_time_for(date, start_time)
   end
 
   private

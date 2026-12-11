@@ -114,6 +114,14 @@ force-/auto-deploy as `ANTHROPIC_API_KEY`. Tara must also set a monthly spend li
 Never tested against the real API from here (tests use a fake client; request shape checked against a local stub).
 Tests: `test/integration/screenshot_reader_test.rb`.
 
+## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
+
+A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/
+dinner…, and it names an opponent or its kind says Match/Playoff) becomes a real `Match` when it's added
+(`TeamEventsController#create` → `TeamEvent#convert_to_match!`), so it can hold scores and "Add my score" works.
+Database update `20261211150000_calendar_games_become_matches` converted the existing ones (skips a day that already
+has a match vs the same opponent). "Make this a match" stays for leftovers. Tests: `test/integration/event_to_match_test.rb`.
+
 ## USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter only, others after she checks it live
 
 Team page Schedule header (`.cr-usta-refresh`): "Upload latest Team Summary" (a label around a hidden file box; picking
