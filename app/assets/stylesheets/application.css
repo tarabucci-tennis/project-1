@@ -7974,7 +7974,7 @@ html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; back
   @page { size: letter portrait; margin: 0.45in; }
   html, html body { background: #fff !important; }
   html body::before, html body .cr-shell-main::before, html body .cr-shell-main::after { display: none !important; content: none !important; }
-  html body .cr-sb, html body .cr-sb-backdrop, html body .cr-fb-fab, html body .cr-site-footer, html body .cr-header, html body .cr-bottom-nav { display: none !important; }
+  html body .cr-sb, html body .cr-sb-backdrop, html body .cr-fb-dock, html body .cr-site-footer, html body .cr-header, html body .cr-bottom-nav { display: none !important; }
   html body .cr-shell, html body .cr-shell-main, html body main, html body .cr-main { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
   html body .cr-fr-page { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
   html body .cr-fr-page > *:not(.cr-rp-hero):not(.cr-fr-place):not(.cr-fr-lineup) { display: none !important; }
@@ -8307,7 +8307,7 @@ html body .cr-seg-btn { border-radius: var(--cr-r-sm); }
 html body .cr-fb-fab { font-size: var(--cr-fs-detail); }
 @media (max-width: 720px) {
   html body .cr-fb-fab { font-size: var(--cr-fs-label); }
-  body.cr-has-sb .cr-shell-main { padding-bottom: 72px; }
+  body.cr-has-sb .cr-shell-main { padding-bottom: 92px; }
 }
 /* Phone bottom bar: plain words, not shouty capitals (was a typewriter font). */
 html body .cr-bnav-label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: var(--cr-fs-label); }
