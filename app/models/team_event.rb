@@ -40,6 +40,48 @@ class TeamEvent < ApplicationRecord
     display_kind == "other"
   end
 
+  # Not a team match even when typed under "Something else…".
+  NOT_A_MATCH = /round[\s-]*robin|friendly|clinic|lesson|practice|drill|dinner|party|social|meeting|banquet/i
+
+  # A league game that should be a real Match (so it can hold scores), not a
+  # calendar entry (Tara, Dec 11 2026: "They're always going to be a match
+  # unless somebody types in a friendly or a round robin"). True when it isn't a
+  # friendly/clinic/round robin/lesson… and it names an opponent ("vs
+  # Smashers", "@ Smashers") or was added as a "Match" / "Playoff".
+  def should_be_match?
+    return false unless match_like?
+    return false if "#{kind} #{title}".match?(NOT_A_MATCH)
+    opponent.present? || kind.to_s.match?(/match|playoff/i)
+  end
+
+  # Turns this entry into a real match (same date, time, place and notes) and
+  # removes the calendar copy. Returns the match.
+  def convert_to_match!
+    team = tennis_team
+    match = nil
+    self.class.transaction do
+      match = team.matches.create!(
+        opponent:   self.class.opponent_from(title_without_side, team.name),
+        home_away:  side&.downcase,
+        match_date: self.class.match_time_for(event_date, start_time),
+        match_time: start_time,
+        location:   location,
+        notes:      notes
+      )
+      destroy!
+    end
+    match
+  end
+
+  # Stored as the wall-clock time typed, like matches added with Add Match.
+  # No usable time ("Morning", blank) → noon, so the match doesn't drop off
+  # Upcoming at midnight.
+  def self.match_time_for(date, start_time)
+    text = start_time.to_s
+    parsed = text.match?(/\d/) ? (Time.zone.parse("#{date} #{text}") rescue nil) : nil
+    parsed || Time.zone.local(date.year, date.month, date.day, 12)
+  end
+
   def playoff?
     "#{kind} #{title}".match?(/playoff/i)
   end
