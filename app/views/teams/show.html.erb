@@ -420,34 +420,39 @@
             <div class="cr-sched-list cr-awaiting-list">
               <% awaiting.sort_by(&:match_date).reverse_each do |match| %>
                 <div class="cr-sched-item">
-                  <div class="cr-sched-row cr-awaiting-row <%= 'cr-has-venue' if match.venue %>">
+                  <%# Same balanced columns as the Schedule rows: date | opponent | place | status | action.
+                      The whole row opens the score page (Tara, Dec 11 2026: "click on that line"). %>
+                  <% score_path = if @is_captain && !auto_synced then edit_results_team_match_path(@team, match)
+                                  elsif !@is_captain && match.can_add_my_score?(current_user) then my_line_team_match_path(@team, match) end %>
+                  <div class="cr-sched-row cr-sched-row-full cr-awaiting-row <%= 'cr-row-tappable' if score_path %>">
                     <div class="cr-sched-date">
                       <div class="cr-sched-date-dow"><%= match.match_date.strftime("%a").upcase %></div>
                       <div class="cr-sched-date-mon"><%= match.match_date.strftime("%b").upcase %></div>
                       <div class="cr-sched-date-day"><%= match.match_date.strftime("%-d") %></div>
                     </div>
                     <div class="cr-sched-main">
-                      <div class="cr-sched-myteam"><%= @team.name %></div>
                       <div class="cr-sched-opp"><%= render "teams/opponent_name", team: @team, match: match, division_by_name: @division_by_name %></div>
                       <div class="cr-sched-sub">
+                        <% if match.playoff? %><span class="cr-tag cr-tag-playoff"><%= match.playoff_level %></span><% end %>
                         <% if match.home? %><span class="cr-tag cr-tag-home">Home</span><% elsif match.away? %><span class="cr-tag cr-tag-away">Away</span><% end %>
-                        <% if match.location.present? && !match.venue %><span><%= match.location %></span><% end %>
+                        <% if match.time_label %><span><%= match.time_label %></span><% end %>
                       </div>
                     </div>
-                    <div class="cr-sched-right">
-                      <% if @is_captain && !auto_synced %>
-                        <%# Straight to the score form for every league; USTA's file upload stays in the alert above. %>
-                        <%= link_to "Enter scores", edit_results_team_match_path(@team, match),
-                              class: "cr-awaiting-badge cr-awaiting-badge-link", title: "Scores needed" %>
-                      <% elsif !@is_captain && match.can_add_my_score?(current_user) %>
-                        <%# Any teammate adds her own line's score (lineup or not). %>
-                        <%= link_to "Add my score", my_line_team_match_path(@team, match),
-                              class: "cr-awaiting-badge cr-awaiting-badge-link", title: "Scores needed" %>
+                    <div class="cr-sched-place">
+                      <% place = match_place_block(match) %>
+                      <% if place %><%= render "matches/venue", venue: place, link: false %>
+                      <% elsif match.location.present? %><span class="cr-sched-place-text"><%= match.location %></span>
+                      <% else %><span class="cr-sched-place-tbd">Place TBD</span><% end %>
+                    </div>
+                    <div class="cr-sched-status"><span class="cr-cu-pill cr-sched-pill-draft">Scores needed</span></div>
+                    <div class="cr-sched-action">
+                      <% if score_path %>
+                        <%= link_to (@is_captain ? "Enter scores" : "Add my score"), score_path, class: "cr-cu-btn cr-cu-btn-gold cr-row-link" %>
                       <% else %>
-                        <span class="cr-awaiting-badge">Scores needed</span>
+                        <%= link_to "View match", team_match_path(@team, match), class: "cr-cu-btn cr-cu-btn-outline" %>
                       <% end %>
                     </div>
-                    <%= render "matches/venue", venue: match.venue, link: false %>
+                    <span class="cr-sched-caret" aria-hidden="true"></span>
                   </div>
                 </div>
               <% end %>

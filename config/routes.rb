@@ -106,6 +106,8 @@ Rails.application.routes.draw do
         get   "my_line", to: "matches#edit_my_line", as: :my_line
         patch "my_line", to: "matches#update_my_line"
         post  "read_score", to: "matches#read_score", as: :read_score
+        # Captain: one picture fills every line on Enter scores (Tara, Dec 11 2026).
+        post  "read_scores", to: "matches#read_scores", as: :read_scores
       end
       resource :lineup, only: [ :edit, :update ] do
         get "confirm", on: :member

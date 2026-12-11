@@ -8599,3 +8599,10 @@ html body .cr-legal-title {
 .cr-landing-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 /* ABOUT PAGE (Tara, Dec 10 2026): reuses the LEGAL PAGES card; links line at the bottom. */
 .cr-about .cr-about-links { margin-top: var(--cr-s6); padding-top: var(--cr-s4); border-top: 1px solid var(--cr-card-border, #dde3ea); }
+
+/* RESULTS ROWS (Tara, Dec 11 2026): "Scores needed" rows use the Schedule's balanced
+   columns (no empty gap on computers) and the whole row opens the score page. */
+.cr-awaiting-row.cr-row-tappable { position: relative; cursor: pointer; }
+.cr-awaiting-row.cr-row-tappable:hover { background: #f5f9fc; }
+.cr-awaiting-row .cr-row-link::after { content: ""; position: absolute; inset: 0; }
+.cr-awaiting-row .cr-opp-link { position: relative; z-index: 1; }

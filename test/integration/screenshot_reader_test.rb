@@ -134,4 +134,30 @@ class ScreenshotReaderTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".cr-mem-stat strong", text: "1 / 300"
   end
+
+  test "captain's Enter scores: one picture fills every line, nothing saves yet" do
+    sign_in(@cap)
+    get edit_results_team_match_path(@team, @match)
+    assert_select "form.cr-sr-box[action='#{read_scores_team_match_path(@team, @match)}']"
+
+    post read_scores_team_match_path(@team, @match), params: { screenshot: picture }
+    assert_response :success
+    assert_match "2 lines filled in", flash[:notice]
+    singles = @match.match_lines.find_by(position: 1)
+    dbl2 = @match.match_lines.find_by(position: 3)
+    assert_select "input[name='lines[#{singles.id}][set1_ours]'][value='6']"
+    assert_select "input[name='lines[#{dbl2.id}][set3_ours]'][value='10']"
+    assert_select "input[name='lines[#{dbl2.id}][opponents]'][value='Opp Two / Opp Three']"
+    assert_select "select[name='lines[#{dbl2.id}][player_ids][]'] option[selected][value='#{@amy.id}']"
+    assert_select "input#line_#{singles.id}_win[checked]"
+    assert_nil singles.reload.set1_score
+    assert_nil @match.reload.result
+    assert_equal 1, @fake.calls
+  end
+
+  test "players can't use the captain's whole-match reader" do
+    sign_in(@amy)
+    post read_scores_team_match_path(@team, @match), params: { screenshot: picture }
+    assert_equal 0, @fake.calls
+  end
 end
