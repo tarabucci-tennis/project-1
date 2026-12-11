@@ -8,10 +8,11 @@ class ScreenshotReaderTest < ActionDispatch::IntegrationTest
   FakeResponse = Struct.new(:content, :usage)
 
   class FakeClient
-    attr_reader :calls
+    attr_reader :calls, :last_params
     def initialize(json) = (@json = json; @calls = 0)
     def messages = self
-    def create(**_params)
+    def create(**params)
+      @last_params = params
       @calls += 1
       FakeResponse.new([ FakeBlock.new(:text, @json) ], FakeUsage.new(2000, 300))
     end
@@ -159,5 +160,13 @@ class ScreenshotReaderTest < ActionDispatch::IntegrationTest
     sign_in(@amy)
     post read_scores_team_match_path(@team, @match), params: { screenshot: picture }
     assert_equal 0, @fake.calls
+  end
+
+  test "the reader is told our players' names so a names-only scorecard can be read" do
+    sign_in @cap
+    post read_scores_team_match_path(@team, @match), params: { screenshot: picture }
+    text = @fake.last_params[:messages].first[:content].find { |c| c[:type] == "text" }[:text]
+    [ "Amy Shot", "Bea Shot", "Cat Shot" ].each { |n| assert_includes text, n }
+    assert_includes text, "PLAYER NAMES first"
   end
 end
