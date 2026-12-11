@@ -29,9 +29,13 @@ before ticking it here; never tick on her word alone if it can be checked. Keep 
 Waiting on Tara (things only she can do):
 - [ ] **Cloudflare CAPTCHA keys** → droplet Console: `echo 'SITE' > /root/secrets/turnstile_site_key`, same for
       `turnstile_secret_key`, then `SKIP_FETCH=1 bash /root/app/bin/force-deploy.sh`. Check: `curl -s https://yourcourtreport.com/signup | grep cf-turnstile`.
-- [ ] **RobertMah check** (read-only, droplet Console) → paste output; then clean up whatever the bot touched.
-- [ ] **Password-reset check** (read-only, droplet Console) → did anyone use the reset hole before Nov 30?
-- [ ] **Email sending (Gmail app password on the droplet)**: without it, reset emails and lineup emails never arrive.
+- [x] **RobertMah check** (Dec 11 2026, droplet): 0 RobertMah users and 0 feedback rows (whole feedback table empty);
+      no sign-ups since Nov 29. Nothing to clean up.
+- [x] **Password-reset check** (Dec 11 2026): the only user with reset_password_sent_at is Tara (Dec 7). Nobody else used it.
+- [ ] **Email sending**: FOUND Dec 11 2026 that force-/auto-deploy never passed SMTP_USERNAME/SMTP_PASSWORD to the
+      container, so no email ever sent even though /root/.smtp_credentials (a @gmail.com app password) existed since Apr.
+      Fixed: `bin/server-secrets.sh` reads /root/secrets/smtp_username + smtp_password, falling back to that old file.
+      After the deploy, check the log says "Email sending: ON" and try Forgot password on Tara's own email.
 - [ ] **Form a Pennsylvania LLC** before charging anyone or inviting players beyond her own teams (Claude's advice,
       Dec 10 2026), then swap its name into /privacy and /terms. One-hour lawyer review of both pages before charging.
 - [ ] **Try "Add USTA matches" with your own file**: Profile → Add USTA matches, follow the 4 steps, upload. Report what

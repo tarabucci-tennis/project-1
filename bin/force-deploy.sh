@@ -51,6 +51,8 @@ docker run -d \
   -e "TURNSTILE_SECRET_KEY=$TURNSTILE_SECRET_KEY" \
   -e "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" \
   -e "SCORE_READER_MONTHLY_LIMIT=$SCORE_READER_MONTHLY_LIMIT" \
+  -e "SMTP_USERNAME=$SMTP_USERNAME" \
+  -e "SMTP_PASSWORD=$SMTP_PASSWORD" \
   -e "TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com" \
   -v /root/storage:/rails/storage \
   -v /root/thruster-storage:/rails/.thruster \
