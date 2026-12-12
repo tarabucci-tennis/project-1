@@ -12,8 +12,8 @@ class PasswordsController < ApplicationController
     password = params[:password].to_s
     confirmation = params[:password_confirmation].to_s
 
-    if password.length < 6
-      flash.now[:alert] = "Password must be at least 6 characters."
+    if password.length < User::MIN_PASSWORD_LENGTH
+      flash.now[:alert] = "Password must be at least #{User::MIN_PASSWORD_LENGTH} characters."
       return render :new, status: :unprocessable_entity
     end
 

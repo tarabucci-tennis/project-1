@@ -55,6 +55,11 @@ class PasswordResetsController < ApplicationController
       return render :edit, status: :unprocessable_entity
     end
 
+    if params[:password].to_s.length < User::MIN_PASSWORD_LENGTH
+      flash.now[:alert] = "Password must be at least #{User::MIN_PASSWORD_LENGTH} characters."
+      return render :edit, status: :unprocessable_entity
+    end
+
     @user.password = params[:password]
     @user.password_confirmation = params[:password_confirmation]
 
