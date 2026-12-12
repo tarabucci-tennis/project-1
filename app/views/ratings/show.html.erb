@@ -1,4 +1,4 @@
-<% content_for :title, "#{@name} · Ratings · Court Report" %>
+<% content_for :title, "#{@name} · Ratings · Your Court Report" %>
 <%
   singles = @entries.select { |e| e.line.line_type == "singles" }
   doubles = @entries - singles
