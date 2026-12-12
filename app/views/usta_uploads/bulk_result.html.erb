@@ -1,4 +1,4 @@
-<% content_for :title, "Scorecards uploaded · Court Report" %>
+<% content_for :title, "Scorecards uploaded · Your Court Report" %>
 <% saved = @results.count { |r| %i[added filled].include?(r[:status]) } %>
 <% labels = {
      added:          "Saved. This match wasn't on the schedule yet, so it was added.",
