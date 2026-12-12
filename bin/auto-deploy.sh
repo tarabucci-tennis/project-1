@@ -63,6 +63,9 @@ docker run -d \
   -e "SCORE_READER_MONTHLY_LIMIT=$SCORE_READER_MONTHLY_LIMIT" \
   -e "SMTP_USERNAME=$SMTP_USERNAME" \
   -e "SMTP_PASSWORD=$SMTP_PASSWORD" \
+  -e "SMTP_ADDRESS=$SMTP_ADDRESS" \
+  -e "SMTP_PORT=$SMTP_PORT" \
+  -e "SMTP_FROM=$SMTP_FROM" \
   -e "TLS_DOMAIN=yourcourtreport.com,www.yourcourtreport.com" \
   -v /root/storage:/rails/storage \
   -v /root/thruster-storage:/rails/.thruster \

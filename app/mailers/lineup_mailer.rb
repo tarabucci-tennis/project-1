@@ -1,5 +1,5 @@
 class LineupMailer < ApplicationMailer
-  default from: "Your Court Report <courtreport.app@gmail.com>"
+  default from: -> { ENV["SMTP_FROM"].presence || "Your Court Report <courtreport.app@gmail.com>" }
 
   def lineup_posted(lineup_slot)
     @slot = lineup_slot
