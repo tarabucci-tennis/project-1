@@ -59,7 +59,14 @@ class UstaScorecardImport
         pl.our_players.each { |name| line.match_line_players.create!(user: person(name)) }
       end
 
-      attrs = { result: p.result, score_summary: "#{p.won}-#{p.lost}" }
+      # USTA scores team matches by points per position, so an even split of
+      # courts (2-2) is not a tie: the Team Summary's points ("7-10") decide.
+      # Keep a result the match already has rather than turn it into a tie.
+      attrs = if p.result == "tie" && match.result.present?
+        {}
+      else
+        { result: p.result, score_summary: "#{p.won}-#{p.lost}" }
+      end
       attrs[:usta_status] = @parsed.status if @parsed.status.present?
       match.update!(attrs)
     end

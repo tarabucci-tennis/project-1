@@ -55,6 +55,15 @@ class UstaScorecardImportTest < ActiveSupport::TestCase
     assert_includes lines[0].players, @ann
   end
 
+  # Dec 11 2026, Kiss My Ace Winter 12/10 vs UMLY Fusion: USTA had it L 7-10
+  # (points per position) with courts split 2-2; the scorecard made it a tie.
+  test "an even split of courts keeps the team result USTA already gave" do
+    @match.update!(result: "loss", score_summary: "7-10")
+    assert UstaScorecardImport.new(@team, @parsed).apply!
+    assert_equal 2, @match.reload.match_lines.count
+    assert_equal [ "loss", "7-10", "Confirmed by 48 hr rule" ], [ @match.result, @match.score_summary, @match.usta_status ]
+  end
+
   test "a scorecard for a different team changes nothing" do
     @team.update!(name: "Someone Else")
     import = UstaScorecardImport.new(@team, @parsed)
