@@ -5,6 +5,9 @@ class User < ApplicationRecord
   # plays line 1. Players see only their official USTA (NTRP) rating. The
   # number is still computed in the background; flip this to bring it back.
   SHOW_COURT_REPORT_RATING = false
+  # New passwords need 8+ characters (Tara, Dec 12 2026; was 6). Checked when a
+  # password is set (sign-up, set password, reset). Old shorter ones still work.
+  MIN_PASSWORD_LENGTH = 8
   # has_secure_password with validations: false so existing users without a
   # password_digest can still be saved. New users created via /signup get
   # their password validated by an explicit check in RegistrationsController.

@@ -32,10 +32,11 @@ Waiting on Tara (things only she can do):
 - [x] **RobertMah check** (Dec 11 2026, droplet): 0 RobertMah users and 0 feedback rows (whole feedback table empty);
       no sign-ups since Nov 29. Nothing to clean up.
 - [x] **Password-reset check** (Dec 11 2026): the only user with reset_password_sent_at is Tara (Dec 7). Nobody else used it.
-- [ ] **Email sending**: FOUND Dec 11 2026 that force-/auto-deploy never passed SMTP_USERNAME/SMTP_PASSWORD to the
-      container, so no email ever sent even though /root/.smtp_credentials (a @gmail.com app password) existed since Apr.
-      Fixed: `bin/server-secrets.sh` reads /root/secrets/smtp_username + smtp_password, falling back to that old file.
-      After the deploy, check the log says "Email sending: ON" and try Forgot password on Tara's own email.
+- [x] **Email sending WORKS (Dec 12 2026):** DigitalOcean blocks ports 25/465/587, so Gmail SMTP could never work.
+      Site email now goes through **Brevo** (free, 300/day): smtp-relay.brevo.com port **2525**, sender "Your Court Report
+      <hello@yourcourtreport.com>" (hello@ = free alias on tara@ in Google Admin). Droplet files /root/secrets/smtp_username,
+      smtp_password (Brevo SMTP key, Tara pasted it), smtp_address, smtp_port, smtp_from (#414). yourcourtreport.com is
+      authenticated in Brevo (GoDaddy: TXT @ brevo-code, CNAME brevo1/brevo2._domainkey). Tara tested Forgot password: received.
 - [ ] **Form a Pennsylvania LLC** before charging anyone or inviting players beyond her own teams (Claude's advice,
       Dec 10 2026), then swap its name into /privacy and /terms. One-hour lawyer review of both pages before charging.
 - [ ] **Try "Add USTA matches" with your own file**: Profile → Add USTA matches, follow the 4 steps, upload. Report what
@@ -60,7 +61,7 @@ main-layout page except sign-in, which has its own), the sign-in page footer, th
 signing up you agree…" line under Sign Up. The text states facts about the code: **if you add an outside service (anything
 that receives visitor data), a new kind of personal data, or change who can see what, update the pages and
 `PagesController::LEGAL_UPDATED_ON` in the same PR.** Today's providers: DigitalOcean (hosting, backups), Google (Analytics,
-Fonts, Gmail SMTP), Cloudflare (Turnstile), Anthropic (score screenshot reader, picture not kept). **The page names them by TYPE only** (hosting company, security
+Fonts), Brevo (site emails, since Dec 12 2026), Cloudflare (Turnstile), Anthropic (score screenshot reader, picture not kept). **The page names them by TYPE only** (hosting company, security
 service, score-reading service; Google Analytics stays named) — Tara, Dec 10 2026, doesn't want copycats seeing her stack, and never the word "AI" on public pages (players don't trust AI yet); names given on request by email. Draft template, not legal advice. **Tara confirmed (Dec 10 2026):** operator = "Your
 Court Report" (no personal name; an LLC name later), 18+, Pennsylvania law, liability = greater of $50 or 12 months'
 payments, 30-day deletion with team scores kept and the name removed. **No founder name (Tara, Dec 10 2026, later):** the
