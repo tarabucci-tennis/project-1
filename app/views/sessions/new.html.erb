@@ -72,12 +72,12 @@
       <%= form_with url: session_path, method: :post do |f| %>
         <div class="cr-field">
           <%= f.label :email, "Email address" %>
-          <%= f.email_field :email, value: params[:email], placeholder: "you@example.com", autofocus: !email_prefilled %>
+          <%= f.email_field :email, value: params[:email], placeholder: "you@example.com", autofocus: !email_prefilled, autocomplete: "username" %>
         </div>
         <div class="cr-field">
           <%= f.label :password, "Password" %>
           <div class="cr-password-wrap">
-            <%= f.password_field :password, placeholder: "Your password", autofocus: email_prefilled %>
+            <%= f.password_field :password, placeholder: "Your password", autofocus: email_prefilled, autocomplete: "current-password" %>
             <button type="button" class="cr-password-toggle" onclick="togglePassword(this)" aria-label="Show password">Show</button>
           </div>
         </div>
