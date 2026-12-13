@@ -8621,3 +8621,24 @@ html body .cr-legal-title {
 .cr-rp-est-note[open] .cr-rp-est-note-sum .cr-rp-card-title::after { content: " ▴"; }
 .cr-rp-est-list { margin: 0; padding: 12px 18px 14px 36px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: #1B2A4A; }
 .cr-rp-est-match, .cr-rp-est-cell { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* COURT REPORT ESTIMATE COLUMN (Tara, Dec 13 2026: "these margins are off"): the admin-only Estimate column
+   made ranked tables wider than their card. Computers: slimmer cell padding so all 8 columns fit the 920px
+   column. Phones: # | player | level | estimate | record; win %, last 5 and last match drop. */
+@media (min-width: 601px) {
+  .cr-rp-has-est th, .cr-rp-has-est td { padding-left: 8px; padding-right: 8px; }
+  .cr-rp-has-est th { letter-spacing: 0.5px; }
+  .cr-rp-has-est td:nth-child(2), .cr-rp-has-est th:nth-child(2) { padding-right: 14px; }
+  .cr-rp-has-est th:first-child, .cr-rp-has-est td:first-child { padding-left: 14px; padding-right: 4px; }
+}
+@media (max-width: 600px) {
+  .cr-rp-has-est th:nth-child(2), .cr-rp-has-est td:nth-child(2) { width: 36%; }
+  .cr-rp-has-est th:nth-child(3), .cr-rp-has-est td:nth-child(3) { width: 16%; }
+  .cr-rp-has-est th:nth-child(4), .cr-rp-has-est td:nth-child(4) { width: 20%; }
+  .cr-rp-has-est th:nth-child(5), .cr-rp-has-est td:nth-child(5) { width: 19%; display: table-cell; }
+  .cr-rp-has-est th:nth-child(n+6), .cr-rp-has-est td:nth-child(n+6) { display: none; }
+}
+/* Narrow computers and tablets (the left menu takes room): drop Last 5 and Last match so it still fits. */
+@media (min-width: 601px) and (max-width: 1279px) {
+  .cr-rp-has-est th:nth-child(n+7), .cr-rp-has-est td:nth-child(n+7) { display: none; }
+}
