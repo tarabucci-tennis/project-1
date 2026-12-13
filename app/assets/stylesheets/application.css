@@ -3335,7 +3335,7 @@ button.cr-header-pill {
 }
 
 /* Single-column pages (forms, Set Lineup, Enter Results, uploads...) use a
-   readable width instead of stretching across a wide screen (Tara: no
+   readable width instead of stretching across a wide screen (owner: no
    hollow areas). */
 .cr-page { max-width: var(--cr-col); margin: 0 auto; }
 
@@ -3863,7 +3863,7 @@ button.cr-header-pill {
   .cr-bottom-nav { display: block; }
 
   /* Phones show the team tabs and one tab at a time, like computers
-     (Tara, Dec 8 2026). The tab bar's phone layout lives in TEAM PAGE
+     (owner, Dec 8 2026). The tab bar's phone layout lives in TEAM PAGE
      at the end of this file. */
 }
 
@@ -4860,7 +4860,7 @@ a.cr-dash-cal-item-title { display: block; color: var(--cr-text); text-decoratio
 
 /* ============================================================
    Home standings — warm-white listings + soft pastel W/L circles
-   (Final tone pass per Tara: ivory rows, warmer form dots)
+   (Final tone pass per owner: ivory rows, warmer form dots)
    ============================================================ */
 
 /* Warm white (ivory) team listings instead of stark white */
@@ -5439,7 +5439,7 @@ body.cr-ctx-lineups-edit .cr-field > span { color: var(--cr-text); }
    Player Ratings (/ratings) — navy hero, stat tiles, history table.
    ============================================================ */
 body.cr-ctx-ratings-index, body.cr-ctx-ratings-show, body.cr-ctx-ratings-new { background: var(--cr-navy-page); }
-/* One centered 760px column, like the team page (Tara's rule). */
+/* One centered 760px column, like the team page (the owner's rule). */
 .cr-rp-page { max-width: var(--cr-col); margin: 0 auto; padding: 16px 16px 96px; }
 .cr-rp-hero {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -6178,9 +6178,9 @@ body.cr-ctx-admin-members { background: var(--cr-navy-page); }
    slides the same column in over the page (bottom tab bar stays).
    ======================================================== */
 :root { --cr-hh: 64px; --cr-sb-w: 248px; }
-/* One centered column on every page. Widened Nov 18 2026 (Tara: 760px left
+/* One centered column on every page. Widened Nov 18 2026 (owner: 760px left
    ~450px of grey each side on a big monitor). */
-:root { --cr-col: 920px; }   /* Tara, Nov 18 2026 (later): 1040/1200 felt too wide on her computer — thinner. */
+:root { --cr-col: 920px; }   /* owner, Nov 18 2026 (later): 1040/1200 felt too wide on her computer — thinner. */
 .cr-has-sb .cr-header-inner { max-width: none; height: var(--cr-hh); padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
 .cr-sb-burger {
   display: none; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px;
@@ -6619,7 +6619,7 @@ body.cr-ctx-matches-edit_results .cr-result-option:has(input:checked) .cr-result
 /* Upcoming card: "Time & place TBD" when neither is known yet. */
 .cr-my-week-tbd { font-size: 0.75rem; color: var(--cr-text-light); font-style: italic; }
 
-/* Names are never cut off with "…" (Tara, Nov 18): they wrap to a second line. */
+/* Names are never cut off with "…" (owner, Nov 18): they wrap to a second line. */
 .cr-sb-team-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; overflow-wrap: anywhere; }
 .cr-dash-cal-chip, .cr-dash-cal-full .cr-dash-cal-chip {
   white-space: normal; overflow: hidden; text-overflow: clip; overflow-wrap: anywhere;
@@ -6638,7 +6638,7 @@ body.cr-ctx-matches-edit_results .cr-result-option:has(input:checked) .cr-result
 /* Sidebar league tags read like the league headings (DEL-TRI, BUX-MONT). */
 .cr-sb-team small { text-transform: uppercase; letter-spacing: 0.4px; }
 
-/* Calendar (Tara's review, Nov 18): shorter day cells, the colour key at
+/* Calendar (the owner's review, Nov 18): shorter day cells, the colour key at
    the top, today's number inside its cell. */
 .cr-dash-cal-full .cr-dash-cal-day { min-height: 70px; }
 .cr-dash-cal-legend.cr-dash-cal-legend-top { margin: 4px 0 10px; justify-content: center; font-size: 0.75rem; gap: 16px; }
@@ -6649,10 +6649,10 @@ body.cr-ctx-matches-edit_results .cr-result-option:has(input:checked) .cr-result
 }
 
 /* ============================================================
-   Nov 18 2026 (Tara): squiggle pattern, team "⋯" menu, footer.
+   Nov 18 2026 (owner): squiggle pattern, team "⋯" menu, footer.
    ============================================================ */
 
-/* The net in gold on the navy team hero (Tara, Nov 18 2026). */
+/* The net in gold on the navy team hero (owner, Nov 18 2026). */
 .cr-team-hero::after {
   content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 60%;
   pointer-events: none;
@@ -6665,7 +6665,7 @@ body.cr-ctx-matches-edit_results .cr-result-option:has(input:checked) .cr-result
   /* Phones: the text fills the hero, so keep the net faint. */
   .cr-team-hero::after { width: 55%; opacity: 0.6; }
 }
-/* Tara's court photo as one full-page background (Nov 18 2026, 3rd try):
+/* the owner's court photo as one full-page background (Nov 18 2026, 3rd try):
    the WHOLE court, very faded, pinned behind the content and sized to fit
    the screen, so it always reads as a court (never a cropped band) and
    stays put while the page scrolls. A fixed layer (not background-
@@ -6675,7 +6675,7 @@ body.cr-ctx-matches-edit_results .cr-result-option:has(input:checked) .cr-result
 .cr-has-sb .cr-shell-main::before {
   content: ""; position: fixed; z-index: -1; pointer-events: none;
   inset: var(--cr-hh) 0 0 0;
-  background: url("/court-tall.jpg") center 58% / contain no-repeat;   /* the court stands up and down, net across (Tara) */
+  background: url("/court-tall.jpg") center 58% / contain no-repeat;   /* the court stands up and down, net across (owner) */
   opacity: 0.2;
 }
 @media (min-width: 1000px) {
@@ -6764,7 +6764,7 @@ body.cr-ctx-division_teams-show .cr-shell-main::before { display: none; }
 .cr-fr-steps strong { color: var(--cr-text); }
 
 /* ============================================================
-   Nov 18 2026, wasted-space follow-up (Tara).
+   Nov 18 2026, wasted-space follow-up (owner).
    ============================================================ */
 
 /* Calendar entries: the time on its own line, then who/what (up to 2 lines). */
@@ -6893,7 +6893,7 @@ body.cr-ctx-division_teams-show .cr-shell-main::before { display: none; }
 .cr-lookup-tbl td.cr-lookup-wide { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
 
 /* =====================================================================
-   SITE PALETTE (Tara, Nov 18 2026) — keep to this everywhere:
+   SITE PALETTE (owner, Nov 18 2026) — keep to this everywhere:
    light-blue page (from the court photo) + the faded court; white header
    with a navy wordmark and the gold ball tile; navy text & headings; navy
    primary buttons (white text); soft grey secondary text & borders; white
@@ -7071,7 +7071,7 @@ body.cr-ctx-sessions-new .cr-admin-reset-note, .cr-dt-page .cr-back-link a { col
 .cr-playing-stat-value-none { color: var(--cr-text-light); }
 
 /* =====================================================================
-   WARM-UP (Tara, Nov 18 2026) — same bones as the SITE PALETTE above, plus:
+   WARM-UP (owner, Nov 18 2026) — same bones as the SITE PALETTE above, plus:
    • one warm accent, a muted dusty blush rose, in tiny doses only
      (Upcoming pill, the soft tint behind "needs attention" cards, small
      highlights) — warmth, never a pink site;
@@ -7139,7 +7139,7 @@ html body .cr-rp-name { font-size: 2.25rem; line-height: 1.1; }
 html body .cr-pp-head-title, html body .cr-pp-name-text { font-family: var(--cr-serif); text-transform: none; letter-spacing: -0.01em; font-weight: 600; color: var(--cr-navy); }
 
 /* =====================================================================
-   Rows fill the wide column (Tara, Nov 18 2026): every Upcoming /
+   Rows fill the wide column (owner, Nov 18 2026): every Upcoming /
    Friendlies row is date | match info | venue | status | ONE real action
    button | calendar + share — no half-empty card. Phones stack it.
    ===================================================================== */
@@ -7227,7 +7227,7 @@ html body .cr-pp-head-title, html body .cr-pp-name-text { font-family: var(--cr-
 .cr-cu-pill.cr-sched-pill, .cr-cu-pill.cr-sched-pill-draft { text-transform: none; letter-spacing: 0; font-size: 0.75rem; padding: 4px 10px; }
 .cr-team-page { padding-bottom: 12px; }
 
-/* Court in the margins (Tara, Nov 19 2026): on computers the one court sat
+/* Court in the margins (owner, Nov 19 2026): on computers the one court sat
    hidden behind the 920px column and the sides were plain blue. Now a row of
    whole, upright courts runs across the screen (like a row of courts at a
    club), so the margins on both sides read as tennis court. A touch stronger. */
@@ -7240,7 +7240,7 @@ html body .cr-pp-head-title, html body .cr-pp-name-text { font-family: var(--cr-
   }
 }
 
-/* Feature tiles keep their original colourful icons (Tara, Nov 19 2026): the
+/* Feature tiles keep their original colourful icons (owner, Nov 19 2026): the
    six "See your week / Set availability / …" tiles on the sign-in and home
    pages. The ONLY place these colours are allowed; everything else stays navy. */
 html body .cr-tone-red    { color: #e5484d !important; background: #fdecec !important; }
@@ -7251,7 +7251,7 @@ html body .cr-tone-orange { color: #d97706 !important; background: #fdf1e1 !impo
 html body .cr-tone-purple { color: #7c4dce !important; background: #f1ebfb !important; }
 
 /* ================================================================
-   FINAL LOCKED PALETTE (Tara, Nov 19 2026) — do not change again.
+   FINAL LOCKED PALETTE (owner, Nov 19 2026) — do not change again.
    Light blue page + tennis-court light green accent (the green surround
    of a blue hard court), in small doses: highlights, the top value,
    section markers. The green is NOT the win colour (wins gold, losses
@@ -7273,7 +7273,7 @@ html body .cr-tone-purple { color: #7c4dce !important; background: #f1ebfb !impo
 html body .cr-awaiting-alert, html body .cr-lineup-confirm-prompt { border-color: var(--cr-court-green-line) !important; }
 .cr-hero-side-label:first-child, .cr-lookup-tbl .cr-you, .cr-you-tag, .cr-st-you { color: var(--cr-navy) !important; }
 
-/* Your own row (Tara Bucci): court green tint, navy text. */
+/* Your own row (the signed-in player): court green tint, navy text. */
 .cr-me-row, .cr-me-row > td, tr.cr-me-row td,
 .cr-standings-tbl-self, .cr-standings-tbl-self > td { background: var(--cr-court-green-tint) !important; color: var(--cr-navy) !important; }
 .cr-roster-row.cr-me-row { border-radius: 8px; box-shadow: inset 3px 0 0 var(--cr-court-green); }
@@ -7325,7 +7325,7 @@ html body .cr-chart-section, html body .cr-ps-col-card { border-radius: 12px; pa
   body.cr-ctx-division_teams-show .cr-shell-main::after { display: none; }
 }
 
-/* All text navy (Tara, Nov 19 2026): links too (underlined so they still read as links). */
+/* All text navy (owner, Nov 19 2026): links too (underlined so they still read as links). */
 html body .cr-main a:not([class]), html body .cr-back-link, html body .cr-back-link a, html body .cr-rp-plink,
 html body .cr-fr-box-link, html body .cr-rp-hero-link, html body .cr-enter-results-link, html body .cr-ps-playerlink,
 html body .cr-pp-head-link, html body .cr-archive-row-record, html body .cr-dp-tag, html body .cr-pp-city-edit summary, html body .cr-pp-city-edit > summary,
@@ -7336,7 +7336,7 @@ html body .cr-main a:not([class]), html body .cr-rp-hero-link, html body .cr-pp-
 html body .cr-roster-history-link, html body button.cr-roster-history-link { color: var(--cr-navy) !important; background: #fff; border: 1px solid #cfd9e4; }
 
 /* ================================================================
-   DESIGN SYSTEM (Tara, Nov 19 2026) — one system on every page.
+   DESIGN SYSTEM (owner, Nov 19 2026) — one system on every page.
    Navy #1B2A4A for ALL text; gold #C9A227 primary buttons with navy text;
    Court Green #6CAF7E the only other accent (tint #E4F3E8 for your own row);
    every card solid cream/white, 1px visible border, same radius + padding.
@@ -7406,7 +7406,7 @@ html body .cr-band-actions .cr-cal-btn, html body .cr-band-actions .cr-share-ico
   border: 1px solid var(--cr-card-border); background: #fff; color: var(--cr-navy); border-radius: 10px; box-sizing: border-box;
 }
 
-/* Logo tile (Tara, Nov 19 2026): a tennis court in the site palette (court-blue court, court-green surround,
+/* Logo tile (owner, Nov 19 2026): a tennis court in the site palette (court-blue court, court-green surround,
    white lines) with the same bouncing ball. */
 html body .cr-brand-ball {
   background: #6CAF7E url("/logo-court.svg") center / cover no-repeat;
@@ -7414,7 +7414,7 @@ html body .cr-brand-ball {
 }
 
 /* ================================================================
-   MOCKUP LOOK (Tara's "C. Header Band" mockup, Nov 19 2026) — the model
+   MOCKUP LOOK (the owner's "C. Header Band" mockup, Nov 19 2026) — the model
    for every page: white cards with a soft 1px border, a green-tint band,
    navy headings, soft slate for secondary lines, pill-shaped gold button,
    plain outline icons.
@@ -7469,7 +7469,7 @@ html body .cr-band-venue + .cr-band-actions, html body .cr-band-note + .cr-band-
 html body .cr-band-body > .cr-band-actions { margin-top: auto; padding-top: 14px; }
 html body .cr-band-body > :nth-last-child(2) { margin-bottom: 10px; }
 
-/* Logo wordmark in the site's heading font, Fraunces (Tara, Nov 19 2026). */
+/* Logo wordmark in the site's heading font, Fraunces (owner, Nov 19 2026). */
 html body .cr-brand-text {
   font-family: var(--cr-serif); font-weight: 700; font-size: 1.95rem; letter-spacing: 0; text-transform: none; line-height: 1;
 }
@@ -7479,7 +7479,7 @@ html body .cr-brand-your {
 }
 @media (max-width: 720px) { html body .cr-brand-text { font-size: 1.3rem; letter-spacing: 0; } }
 
-/* Header Band fixes (Tara, Nov 19 2026, #334): TWO pills on every band (date · time, and status);
+/* Header Band fixes (owner, Nov 19 2026, #334): TWO pills on every band (date · time, and status);
    ALL secondary text navy #1B2A4A; only the team / event name in the serif. */
 :root { --cr-slate: #1b2a4a; --cr-text-muted: #1b2a4a; --cr-text-light: #1b2a4a; }
 html body .cr-band-head { justify-content: space-between; }
@@ -7507,7 +7507,7 @@ html body .cr-fr-past-title { max-width: var(--cr-col); width: 100%; box-sizing:
   html body .cr-band-pill { font-size: 0.75rem; padding: 4px 9px; }
 }
 
-/* Logo tile: solid court green with the bouncing ball, no court lines (Tara, Nov 19 2026). */
+/* Logo tile: solid court green with the bouncing ball, no court lines (owner, Nov 19 2026). */
 html body .cr-brand-ball { background: #6CAF7E; }
 
 /* Logo: solid court green with a bouncing yellow tennis ball (drawn, so every phone shows the same ball). */
@@ -7524,7 +7524,7 @@ html body .cr-brand-ball-inner {
   88% { transform: translateY(-6%) scale(1, 1); }
 }
 
-/* Card buttons in deep court blue with white letters (Tara picked option C, Nov 19 2026).
+/* Card buttons in deep court blue with white letters (owner picked option C, Nov 19 2026).
    The "You're on 6D" / "You're in" tag goes navy with white letters (no gold on the cards). */
 :root { --cr-card-btn: #3F6C8A; --cr-card-btn-hover: #335a74; }
 html body .cr-band-btn { background: var(--cr-card-btn) !important; color: #fff !important; border: 0; }
@@ -7533,20 +7533,20 @@ html body .cr-band-chip { background: var(--cr-navy); color: #fff !important; }
 
 /* Month on the navy date squares must show (it went navy-on-navy in #330). */
 html body .cr-sched-date-mon { color: #fff !important; opacity: .85; }
-/* Weekday above the month on the schedule date squares (Tara: "month, and day"). */
+/* Weekday above the month on the schedule date squares (owner: "month, and day"). */
 html body .cr-sched-date-dow { font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; color: #fff; opacity: .75; line-height: 1.2; }
 
-/* Section A (Tara, Nov 21 2026): split titles — only the team / event name is
+/* Section A (owner, Nov 21 2026): split titles — only the team / event name is
    in the serif; "vs Smashers" stays in the body sans (team schedule rows). */
 html body .cr-title-main { font-family: var(--cr-serif); }
 html body .cr-title-vs { font-family: Inter, system-ui, -apple-system, sans-serif; font-weight: 500; letter-spacing: 0; }
 
-/* Tara's list #19/#31/#75 (Nov 22 2026): "Team colors:" in navy like all other
+/* the owner's list #19/#31/#75 (Nov 22 2026): "Team colors:" in navy like all other
    secondary text, and every swatch outlined so a white colour still shows. */
 html body .cr-team-colors-text, html body .cr-team-colors-label { color: var(--cr-navy) !important; }
 html body .cr-team-colors-label { font-weight: 700; }
 html body .cr-team-colors .cr-color-dot { box-shadow: 0 0 0 1px var(--cr-navy); }
-/* My Teams standings gained a T column (Tara's list #17/#37): T is column 5,
+/* My Teams standings gained a T column (the owner's list #17/#37): T is column 5,
    Win% 6, Last 7, Next 8. Phones show W · L · T (Win% and Next stay hidden, as before). */
 @media (min-width: 900px) {
   html body .cr-home-st th:nth-child(5) { width: 44px; }
@@ -7558,7 +7558,7 @@ html body .cr-team-colors .cr-color-dot { box-shadow: 0 0 0 1px var(--cr-navy); 
 }
 html body .cr-home-st .cr-st-t { font-weight: 700; color: var(--cr-navy); }
 
-/* Match scores, Tara's list #26/#102/#122 (Nov 22 2026): the results area on a
+/* Match scores, the owner's list #26/#102/#122 (Nov 22 2026): the results area on a
    Court Green tint, every name and score navy, bigger bolder set scores,
    Set 1/2/3 headers, each pair labelled with its team, the line total, and the
    league's line rule in one sentence. */
@@ -7585,10 +7585,10 @@ html body .cr-sheet-entered { opacity: 1; font-weight: 600; }
   html body .cr-sheet-line-head { flex-wrap: wrap; }
 }
 
-/* Court behind the page (Tara, Nov 22 2026, LOCKED — "option A"): on computers ONE
+/* Court behind the page (owner, Nov 22 2026, LOCKED — "option A"): on computers ONE
    big court sits behind the page, centred, so the 920px column rests on the court
    and its sidelines, alleys and the two ends of the net show in the margins on
-   both sides. Tara's original court photo (court-tall.jpg), net running ACROSS.
+   both sides. the owner's original court photo (court-tall.jpg), net running ACROSS.
    Sizing: the court lines span 70.5% of the photo's width, so a photo
    (column + 380px) / 0.705 wide puts each sideline ~190px outside the column. */
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
@@ -7597,20 +7597,20 @@ html body .cr-sheet-entered { opacity: 1; font-weight: 600; }
     background-size: calc((var(--cr-col) + 380px) / 0.705) auto;
     background-repeat: no-repeat;
     background-position: center center;
-    opacity: 1;   /* full strength (Tara, Nov 23): at 0.55 it all but vanished on her laptop */
+    opacity: 1;   /* full strength (owner, Nov 23): at 0.55 it all but vanished on her laptop */
     inset-block: var(--cr-hh) 0;   /* the whole area under the header, no pale strips */
   }
-  /* One court behind the WHOLE page (Tara, Nov 23: "it still looks like 2 courts"):
+  /* One court behind the WHOLE page (owner, Nov 23: "it still looks like 2 courts"):
      the light-blue band that hid the court behind the column is gone, so the
      middle of the court shows through between the cards. */
   .cr-has-sb .cr-shell-main::after { display: none; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LOCKED PALETTE — teal wins (Tara's final decision, Nov 22 2026).
+   LOCKED PALETTE — teal wins (the owner's final decision, Nov 22 2026).
    Do not revisit. This block wins over every earlier palette block.
      Text      navy  #1B2A4A, all text everywhere (never grey text)
-     Buttons   blue  #3F6C8A ("option C", Tara's Nov 19 pick), hover #335A74,
+     Buttons   blue  #3F6C8A ("option C", the owner's Nov 19 pick), hover #335A74,
                WHITE text — every primary button, one style, site-wide
      Accent    Court Green #6CAF7E, tint #E4F3E8 (band, small marks, scores area)
                — the accent only, never the win colour
@@ -7660,7 +7660,7 @@ html body .cr-cu-res-l, html body .cr-result-l {
 html body .cr-auth-logo { background: #6CAF7E !important; box-shadow: 0 2px 8px rgba(27, 42, 74, 0.18) !important; }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   BALL DOODLES (Tara, Nov 23 2026) — SUPERSEDES the court-photo background.
+   BALL DOODLES (owner, Nov 23 2026) — SUPERSEDES the court-photo background.
    The court photo behind the pages was too busy to read over. Every signed-in
    page is now plain light blue with thin line-drawn tennis balls and dashed
    bounce trails in court blue (like Instagram's doodle chat backgrounds).
@@ -7678,7 +7678,7 @@ html body .cr-auth-logo { background: #6CAF7E !important; box-shadow: 0 2px 8px 
 @media (max-width: 720px) {
   .cr-has-sb .cr-shell-main::before { background-image: url("/ball-doodles-sm.svg") !important; background-size: 420px 420px !important; }   /* phones: tighter tile so every page shows balls */
 }
-/* Every page shows the doodles (Tara, Nov 23): signed-out pages (sign in, sign up,
+/* Every page shows the doodles (owner, Nov 23): signed-out pages (sign in, sign up,
    reset password) have no sidebar shell, so the layer sits on the body there. */
 body:not(.cr-has-sb)::before {
   content: ""; position: fixed; inset: var(--cr-hh) 0 0 0; z-index: -1; pointer-events: none;
@@ -7687,13 +7687,13 @@ body:not(.cr-has-sb)::before {
 @media (max-width: 720px) { body:not(.cr-has-sb)::before { background-image: url("/ball-doodles-sm.svg"); background-size: 420px 420px; } }
 body.cr-ctx-division_teams-show .cr-shell-main::before { display: block !important; }
 
-/* Postseason banner (Districts / Sectionals / Nationals) = win teal (Tara, Nov 23 2026),
+/* Postseason banner (Districts / Sectionals / Nationals) = win teal (owner, Nov 23 2026),
    white trophy and words. The lighter court green was too pale for white text. */
 .cr-playoff-banner { background: var(--cr-win-teal, #1B6B5A) !important; border-color: var(--cr-win-teal, #1B6B5A) !important; }
 .cr-playoff-banner-title, .cr-playoff-banner-sub, .cr-playoff-trophy, .cr-playoff-trophy svg { color: #fff !important; }
 .cr-playoff-banner-sub { opacity: 0.92; }
 
-/* Upcoming week headings (Tara, Nov 23 2026, option B): two cards across, grouped
+/* Upcoming week headings (owner, Nov 23 2026, option B): two cards across, grouped
    under "This week / Next week / Later" so the soonest match is easy to find. */
 .cr-band-grid > .cr-week-head {
   grid-column: 1 / -1; margin: 18px 0 0; padding-left: 10px;
@@ -7704,7 +7704,7 @@ body.cr-ctx-division_teams-show .cr-shell-main::before { display: block !importa
 .cr-band-grid > .cr-week-head:first-child { margin-top: 0; }
 .cr-week-head-count { font-family: Inter, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; margin-left: 6px; color: #1B2A4A; }
 
-/* Ratings → USTA teams: one dropdown to pick a team (Tara, Nov 23 2026). */
+/* Ratings → USTA teams: one dropdown to pick a team (owner, Nov 23 2026). */
 .cr-rp-team-pick { display: flex; align-items: center; gap: 12px; padding: 14px 18px; margin-bottom: 14px; }
 .cr-rp-team-pick-label { font-weight: 700; font-size: 0.75rem; letter-spacing: .08em; text-transform: uppercase; color: #1B2A4A; }
 .cr-rp-team-select {
@@ -7718,12 +7718,12 @@ section.cr-rp-team .cr-rp-team-head { cursor: default; border-bottom: 1px solid 
 section.cr-rp-team .cr-rp-team-head::after { content: none; }
 section.cr-rp-team .cr-rp-team-head .cr-rp-card-title { font-family: "Fraunces", Georgia, serif; }
 
-/* Profile: "Playing Stats — <team>" says which team the stats are for (Tara, Nov 23 2026). */
+/* Profile: "Playing Stats — <team>" says which team the stats are for (owner, Nov 23 2026). */
 .cr-stats-for-team { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: .7em; color: #1B2A4A; text-transform: none; letter-spacing: 0; }
 .cr-stats-empty { background: #fff; border: 1px solid var(--cr-card-border, #dde3ea); border-radius: 14px; padding: 16px 18px; color: #1B2A4A; }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   DEEP GREEN — option B "bolder" (Tara, Nov 23 2026: "I love B… change that on
+   DEEP GREEN — option B "bolder" (owner, Nov 23 2026: "I love B… change that on
    the whole site"). The win teal #1B6B5A, used for:
      • big banners: team page banner, Ratings banner, Team Standings header
        (white words; the white side cards inside stay white with navy words);
@@ -7758,7 +7758,7 @@ html body .cr-standings-head, html body .cr-standings-head * { color: #fff !impo
 .cr-st-league td { box-shadow: inset 4px 0 0 var(--cr-deep-green) !important; }
 .cr-band-grid > .cr-week-head { border-left-color: var(--cr-deep-green) !important; }
 
-/* New Team → "Start from a previous team" (Tara, Nov 23 2026). */
+/* New Team → "Start from a previous team" (owner, Nov 23 2026). */
 .cr-replicate { background: #fff; border: 1px solid var(--cr-card-border, #dde3ea); border-radius: 14px; padding: 16px 18px; margin-bottom: 22px; }
 .cr-replicate-title { font-family: "Fraunces", Georgia, serif; font-size: 1.125rem; font-weight: 700; color: #1B2A4A; margin: 0 0 4px; }
 .cr-replicate-sub { font-size: 0.875rem; color: #1B2A4A; margin: 0 0 12px; }
@@ -7769,11 +7769,11 @@ html body .cr-standings-head, html body .cr-standings-head * { color: #fff !impo
 .cr-replicate-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 600; cursor: pointer; }
 html body .cr-replicate-btn, html body .cr-replicate-btn:hover { color: #fff !important; }
 @media (max-width: 520px) { .cr-replicate-btn { flex: 1 1 100%; } }
-/* Create a Team → League menu (Tara, Nov 23 2026). */
+/* Create a Team → League menu (owner, Nov 23 2026). */
 .cr-league-select { width: 100%; padding: 12px 16px; border: 1px solid var(--cr-border); border-radius: 8px; font-size: 1rem; background: #fff; color: #1B2A4A; }
 #cr-league-name-field[hidden] { display: none !important; }
 
-/* Friendlies → Archive (Tara, Nov 23 2026). */
+/* Friendlies → Archive (owner, Nov 23 2026). */
 .cr-fr-archive-all { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .cr-fr-archive-all form { margin: 0; }
 .cr-fr-archive-note { font-size: 0.875rem; color: #1B2A4A; margin: 0; }
@@ -7784,7 +7784,7 @@ html body .cr-replicate-btn, html body .cr-replicate-btn:hover { color: #fff !im
 .cr-fr-archived-name a { color: #1B2A4A; font-weight: 600; }
 .cr-fr-archived-form { margin: 0; flex: 0 0 auto; }
 
-/* Past friendlies → one "Look back" menu by date (Tara, Nov 23 2026). */
+/* Past friendlies → one "Look back" menu by date (owner, Nov 23 2026). */
 .cr-fr-lookback-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--cr-card-border, #dde3ea); border-radius: 14px; padding: 12px 16px; }
 .cr-fr-lookback-label { font-weight: 700; font-size: 0.75rem; letter-spacing: .08em; text-transform: uppercase; color: #1B2A4A; flex: 0 0 auto; }
 .cr-fr-lookback-select { flex: 1 1 auto; min-width: 0; max-width: 520px; padding: 10px 38px 10px 14px; border: 1px solid #cfd9e4; border-radius: 12px; font: inherit; font-weight: 600; color: #1B2A4A; appearance: none; -webkit-appearance: none;
@@ -7793,7 +7793,7 @@ html body .cr-replicate-btn, html body .cr-replicate-btn:hover { color: #fff !im
 .cr-fr-lookback-card[hidden] { display: none !important; }
 @media (max-width: 520px) { .cr-fr-lookback-row { flex-wrap: wrap; } .cr-fr-lookback-select { flex-basis: 100%; } .cr-fr-lookback-cards { max-width: none; } }
 
-/* Friendly scores, no sign-in (Tara, Nov 23 2026). */
+/* Friendly scores, no sign-in (owner, Nov 23 2026). */
 .cr-fr-score-rows { list-style: none; margin: 0 0 14px; padding: 0; }
 .cr-fr-score-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 120px auto; gap: 6px 14px; align-items: center; padding: 12px 0; border-top: 1px solid #e3e9f0; color: #1B2A4A; }
 .cr-fr-score-row:first-child { border-top: 0; }
@@ -7843,19 +7843,19 @@ html body .cr-fr-scores { padding-bottom: 20px; margin-bottom: 16px; }
 .cr-fr-se-set-label { width: 8.2em; flex: 0 0 auto; }
 
 /* iPhone date boxes: Safari/Chrome on iOS give <input type=date> a built-in
-   minimum width and centred text, so it ran past the card's right edge (Tara,
+   minimum width and centred text, so it ran past the card's right edge (owner,
    Nov 23 2026, Edit friendly). Same width as the other boxes, text on the left. */
 input[type="date"], input[type="datetime-local"], input[type="time"] {
   -webkit-appearance: none; appearance: none; box-sizing: border-box;
   max-width: 100%; min-width: 0; text-align: left;
 }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; }
-/* Round robin / friendly type hint under the Type menu (Tara, Nov 24 2026). */
+/* Round robin / friendly type hint under the Type menu (owner, Nov 24 2026). */
 html body .cr-fr-form .cr-fr-kind-hint { font-weight: 500; font-size: 0.75rem; color: #1B2A4A; line-height: 1.4; }
 
 
 
-/* Singles/doubles menu hides for round robins (Tara, Nov 24 2026). */
+/* Singles/doubles menu hides for round robins (owner, Nov 24 2026). */
 html body .cr-fr-form .cr-fr-format[hidden] { display: none; }
 
 /* Sync scores: spinner shown the moment the button is tapped (QA qa-167). Same blue button, just disabled. */
@@ -7882,7 +7882,7 @@ html body .cr-form-cancel a { color: #1B2A4A; text-decoration: underline; text-u
   html body .cr-captain-analytics-header .cr-captain-col-stat { overflow: hidden; text-overflow: clip; }
 }
 
-/* LOGO (Tara's file, Nov 29 2026): tile #7bad82, ball #e9f06a with tile-green seams, "YOUR" in #496b87,
+/* LOGO (the owner's file, Nov 29 2026): tile #7bad82, ball #e9f06a with tile-green seams, "YOUR" in #496b87,
    dotted bounce trail + small ball after the wordmark (computers). The ball bounces and slowly turns. */
 html body .cr-brand-ball { background: #7bad82 !important; }
 html body .cr-brand-your { color: #496b87 !important; letter-spacing: 0.38em; }
@@ -7899,7 +7899,7 @@ html body .cr-brand-trail { width: 76px; height: 21px; flex-shrink: 0; align-sel
 @media (max-width: 720px) { html body .cr-brand-trail { display: none; } }
 @media (prefers-reduced-motion: reduce) { html body .cr-brand-ball-inner, html body .cr-brand-ball-inner::before { animation: none; } }
 
-/* LOGO, Nov 29 2026 (Tara): tile in the site's deep green (the Team Standings bar); the ball ROLLS like a real
+/* LOGO, Nov 29 2026 (owner): tile in the site's deep green (the Team Standings bar); the ball ROLLS like a real
    tennis ball — its seams slide across a round ball with soft shading — with a lower, slower hop. */
 html body .cr-brand-ball { background: var(--cr-deep-green) !important; }
 html body .cr-brand-ball-inner {
@@ -7927,7 +7927,7 @@ html body .cr-brand-ball-inner::after {
   html body .cr-brand-ball-inner, html body .cr-brand-ball-skin { animation: none; }
 }
 
-/* LOGO, Nov 29 2026 (Tara, later): the rolling seams gave her a headache. The ball no longer turns: it keeps the same
+/* LOGO, Nov 29 2026 (owner, later): the rolling seams gave her a headache. The ball no longer turns: it keeps the same
    slow hop (1.8s) with still white seams and "YCR" printed on it like a brand on a real ball. Supersedes the roll above. */
 html body .cr-brand-ball-inner { width: 64%; height: 64%; margin-left: -32%; bottom: 7%; container-type: inline-size; }
 html body .cr-brand-ball-skin {
@@ -7940,7 +7940,7 @@ html body .cr-brand-ball-skin::before {
   letter-spacing: -0.02em; line-height: 1; color: var(--cr-deep-green); transform: translateY(4%);
 }
 
-/* FRIENDLY LINEUP NAMES (Tara, Nov 29 2026: the chips looked "kid-like" and some were grey for no reason).
+/* FRIENDLY LINEUP NAMES (owner, Nov 29 2026: the chips looked "kid-like" and some were grey for no reason).
    Each pair is one quiet box; the names inside are plain text with a thin divider. Same on every court:
    left pair = pale tint, right pair = white, so the two sides of the net read at a glance. */
 html body .cr-fr-pair {
@@ -7968,7 +7968,7 @@ html body .cr-fr-vs { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08
 html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; background: #fff; font-weight: 600; min-height: 36px; }
 .cr-fr-score-blank { display: none; }
 
-/* FRIENDLY PRINTOUT (Tara, Nov 29 2026: "professional on one page"). Only the title, date, place and the lineup
+/* FRIENDLY PRINTOUT (owner, Nov 29 2026: "professional on one page"). Only the title, date, place and the lineup
    print: sets side by side, each court as a small box with a write-in score line. Everything else is hidden. */
 @media print {
   @page { size: letter portrait; margin: 0.45in; }
@@ -8020,10 +8020,10 @@ html body .cr-fr-chip-sit { border: 1px dashed #b9c6d4; border-radius: 8px; back
   html body .cr-fr-sitting { padding: 4px 8px !important; font-size: 8pt; }
 }
 
-/* Nov 29 2026 (Tara, latest): no "YCR" — just a plain tennis ball (still seams, no turning) with the same slow hop. */
+/* Nov 29 2026 (owner, latest): no "YCR" — just a plain tennis ball (still seams, no turning) with the same slow hop. */
 html body .cr-brand-ball-skin { opacity: 1; }
 
-/* FRIENDLY "Who's playing" — no wide gaps (Tara, Nov 29 2026: "wasted space… sloppy"). Computers: names in two
+/* FRIENDLY "Who's playing" — no wide gaps (owner, Nov 29 2026: "wasted space… sloppy"). Computers: names in two
    columns (read down), each name with its Out / × right beside it; the count note sits right after the title;
    the "You're in" bar is slim. Phones keep one column. */
 html body #players .cr-rp-card-head { justify-content: flex-start; gap: 6px 14px; }
@@ -8038,7 +8038,7 @@ html body #players .cr-fr-list li { padding: 8px 18px; min-height: 52px; }
 }
 html body #players > .cr-fr-claim { margin: 0; padding: 12px 18px; border-bottom: 1px solid var(--cr-border); background: var(--cr-deep-green-tint); border-radius: 0; }
 
-/* BALANCED ROWS, Nov 29 2026 (Tara: "no wasted space", then "balanced, not empty on the right"). Columns are spread
+/* BALANCED ROWS, Nov 29 2026 (owner: "no wasted space", then "balanced, not empty on the right"). Columns are spread
    across the whole card in proportion, like a printed fixture list: no one big gap, nothing bunched to the left.
    Computers only; phones keep their stacked rows. */
 @media (min-width: 721px) {
@@ -8069,7 +8069,7 @@ html body #players > .cr-fr-claim { margin: 0; padding: 12px 18px; border-bottom
 .cr-sched-place-col { display: none; font-size: 0.875rem; }
 @media (min-width: 900px) { .cr-sched-place-col { display: block; } }
 
-/* ASK TO JOIN (Tara, Nov 30 2026): captains approve people who asked from Find a Team.
+/* ASK TO JOIN (owner, Nov 30 2026): captains approve people who asked from Find a Team.
    Balanced row on computers: name | asked | roster note | buttons; stacked on phones. */
 .cr-jr-card { background: #fff; border: 1px solid #cfd9e4; border-left: 4px solid var(--cr-deep-green); border-radius: 14px; margin: 0 0 16px; overflow: hidden; color: #1B2A4A; }
 .cr-jr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 18px 10px; border-bottom: 1px solid #dde3ea; }
@@ -8103,7 +8103,7 @@ html body .cr-ft-row form { margin: 0; }
 .cr-reset-admin-link { width: 100%; padding: 10px 12px; border: 1px solid #cfd9e4; border-radius: 8px; font-size: 0.875rem; color: #1B2A4A; background: #fff; }
 .cr-turnstile { margin: 4px 0 12px; min-height: 65px; }
 
-/* ── USTA REFRESH LOOP (Tara, Dec 1 2026) — Kiss My Ace Winter first ──
+/* ── USTA REFRESH LOOP (owner, Dec 1 2026) — Kiss My Ace Winter first ──
    "Upload latest Team Summary" is a label around a hidden file box: choosing
    the file opens the preview. Same blue button as Sync scores. */
 .cr-usta-refresh-form { margin: 0; }
@@ -8190,7 +8190,7 @@ html body .cr-ft-row form { margin: 0; }
   .cr-ur-art { grid-column: 2; max-width: 240px; }
   .cr-ur-faq-list { grid-template-columns: 1fr; }
 }
-/* ── FRIENDLY LEVELS (Tara, Dec 7 2026): courts by level ──────────────────
+/* ── FRIENDLY LEVELS (owner, Dec 7 2026): courts by level ──────────────────
    A small level picker (organizer) or tag (everyone else) after each name. */
 .cr-fr-level-form { display: inline-flex; margin: 0; flex-shrink: 0; }
 .cr-fr-level-select {
@@ -8209,7 +8209,7 @@ html body .cr-ft-row form { margin: 0; }
   html body #players .cr-fr-list li:has(.cr-fr-level-form) .cr-fr-name { flex: 1 1 calc(100% - 40px); }
   html body #players .cr-fr-list li:has(.cr-fr-level-form) .cr-fr-level-form { margin-left: 34px; }
 }
-/* Levels per court (Tara, Dec 8 2026): organizer picks a level for each court. */
+/* Levels per court (owner, Dec 8 2026): organizer picks a level for each court. */
 .cr-fr-court-levels { display: block; flex: 0 0 100%; width: 100%; box-sizing: border-box; margin: 0 0 var(--cr-s4); padding: var(--cr-s3) var(--cr-s4); background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-card); }
 .cr-fr-court-levels-title { font-size: var(--cr-fs-label); font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #1B2A4A; margin-bottom: 8px; }
 .cr-fr-court-levels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px 12px; margin-bottom: var(--cr-s3); }
@@ -8217,7 +8217,7 @@ html body .cr-ft-row form { margin: 0; }
 .cr-fr-claim-level { width: auto; min-width: 120px; flex-shrink: 0; }
 
 /* =====================================================================
-   RULEBOOK (Tara, Dec 8 2026: "make it look high-end"). Design audit:
+   RULEBOOK (owner, Dec 8 2026: "make it look high-end"). Design audit:
    https://claude.ai/artifact/UR85grxRwWnVrzR2oybjNf
    One fixed set of sizes for the whole site. Colours are NOT here: the
    LOCKED PALETTE above still owns every colour.
@@ -8326,7 +8326,7 @@ html body .cr-landing-feature-title {
   html body .cr-dash-cal-full .cr-dash-cal-more { font-size: 0.5625rem; }
 }
 
-/* ═══ TEAM PAGE (design rulebook step 2, Tara Dec 8 2026) ═══
+/* ═══ TEAM PAGE (design rulebook step 2, owner Dec 8 2026) ═══
    One tab at a time on every screen. The tab bar is a solid white card so the
    ball doodles never sit behind the tab words. Phones: the tabs sit in an even
    3-across grid (no sideways swipe); a 7th tab (Captain) takes a full row. */
@@ -8391,7 +8391,7 @@ html body .cr-team-colors-text { margin-left: 0; }
   html body .cr-team-hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
 }
 
-/* ═══ ROSTER STATS CARD (Tara, Dec 8 2026) ═══
+/* ═══ ROSTER STATS CARD (owner, Dec 8 2026) ═══
    The team page's Player stats tab is gone ("too much on one team page").
    Each roster row shows the player's line record for this team, and the
    name opens a small stats card: on hover on computers (click goes to the
@@ -8467,7 +8467,7 @@ html body .cr-peek a.cr-peek-btn, html body .cr-peek a.cr-peek-btn:visited { col
   html body .cr-subtab:nth-child(7):last-child { grid-column: 1 / -1; }
 }
 
-/* Roster names look tappable (Tara, Dec 8 2026): a dotted underline, a small
+/* Roster names look tappable (owner, Dec 8 2026): a dotted underline, a small
    stats icon after each name, and a one-line hint above the roster. */
 .cr-peek-wrap .cr-roster-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .cr-peek-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -8485,7 +8485,7 @@ html body .cr-peek-wrap.is-open .cr-peek-label { text-decoration: underline soli
   .cr-peek-hint-mouse { display: inline; }
 }
 
-/* ── SEASON SWITCH (Tara, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
+/* ── SEASON SWITCH (owner, Dec 8 2026) — Kiss My Ace Spring ↔ Winter ──
    Small row under "← My Teams": the newest season opens by default, older
    seasons one tap away. Current season = deep green, others outlined. Sizes follow the RULEBOOK. */
 .cr-season-switch { max-width: var(--cr-col); margin: 0 auto 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #1B2A4A; }
@@ -8494,7 +8494,7 @@ html body .cr-season-switch-item { display: inline-flex; align-items: center; mi
 html body a.cr-season-switch-item:hover { border-color: var(--cr-deep-green); }
 html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); border-color: var(--cr-deep-green); color: #fff; }
 
-/* ═══ BULK SCORECARDS (Tara, Dec 8 2026): what happened to each file ═══ */
+/* ═══ BULK SCORECARDS (owner, Dec 8 2026): what happened to each file ═══ */
 .cr-bulk-summary { color: #1B2A4A; font-size: var(--cr-fs-body); margin: 4px 0 14px; }
 .cr-bulk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cr-bulk-row { background: #fff; border: 1px solid #cfd9e4; border-left: 4px solid #6B7688; border-radius: 8px; padding: 12px 14px; color: #1B2A4A; }
@@ -8502,7 +8502,7 @@ html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); 
 .cr-bulk-title { font-weight: 600; font-size: var(--cr-fs-body); overflow-wrap: anywhere; }
 .cr-bulk-note { font-size: var(--cr-fs-detail); margin-top: 2px; }
 
-/* ── PICK YOUR LINE (Tara, Dec 8 2026) ──
+/* ── PICK YOUR LINE (owner, Dec 8 2026) ──
    "Add my score" with no lineup posted: the open lines as big tap targets. */
 .cr-ml-pick { border: 0; padding: 0; margin: 0 0 var(--cr-s4, 16px); min-width: 0; }
 .cr-ml-pick legend { margin-bottom: 8px; }
@@ -8517,7 +8517,7 @@ html body .cr-season-switch-item.is-current { background: var(--cr-deep-green); 
 .cr-ml-pick-opt input:checked + span { background: #3F6C8A; border-color: #3F6C8A; color: #fff; }
 .cr-ml-pick-opt input:focus-visible + span { outline: 2px solid #1B6B5A; outline-offset: 2px; }
 
-/* ── SCREENSHOT READER (Tara, Dec 8 2026) ──
+/* ── SCREENSHOT READER (owner, Dec 8 2026) ──
    "Have a screenshot?" box above the score form; the file box hides inside
    a Second button so phones show one tidy row. */
 .cr-sr-box {
@@ -8597,10 +8597,10 @@ html body .cr-legal-title {
 .cr-auth-legal a { color: #3f6c8a; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .cr-landing-legal { margin-top: var(--cr-s2); font-size: var(--cr-fs-label); }
 .cr-landing-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-/* ABOUT PAGE (Tara, Dec 10 2026): reuses the LEGAL PAGES card; links line at the bottom. */
+/* ABOUT PAGE (owner, Dec 10 2026): reuses the LEGAL PAGES card; links line at the bottom. */
 .cr-about .cr-about-links { margin-top: var(--cr-s6); padding-top: var(--cr-s4); border-top: 1px solid var(--cr-card-border, #dde3ea); }
 
-/* RESULTS ROWS (Tara, Dec 11 2026): "Scores needed" rows use the Schedule's balanced
+/* RESULTS ROWS (owner, Dec 11 2026): "Scores needed" rows use the Schedule's balanced
    columns (no empty gap on computers) and the whole row opens the score page. */
 .cr-awaiting-row.cr-row-tappable { position: relative; cursor: pointer; }
 .cr-awaiting-row.cr-row-tappable:hover { background: #f5f9fc; }
@@ -8622,7 +8622,7 @@ html body .cr-legal-title {
 .cr-rp-est-list { margin: 0; padding: 12px 18px 14px 36px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: #1B2A4A; }
 .cr-rp-est-match, .cr-rp-est-cell { font-variant-numeric: tabular-nums; font-weight: 700; }
 
-/* COURT REPORT ESTIMATE COLUMN (Tara, Dec 13 2026: "these margins are off"): the admin-only Estimate column
+/* COURT REPORT ESTIMATE COLUMN (owner, Dec 13 2026: "these margins are off"): the admin-only Estimate column
    made ranked tables wider than their card. Computers: slimmer cell padding so all 8 columns fit the 920px
    column. Phones: # | player | level | estimate | record; win %, last 5 and last match drop. */
 @media (min-width: 601px) {

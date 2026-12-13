@@ -21,7 +21,7 @@ export default class extends Controller {
       )
       if (idx >= 0) {
         this.showTab(idx)
-        // Phones show one tab at a time too (Tara, Dec 8 2026), so a
+        // Phones show one tab at a time too (owner, Dec 8 2026), so a
         // deep link from the bottom bar scrolls the tab bar into view
         // with the chosen tab open under it.
         if (window.matchMedia("(max-width: 720px)").matches && this.tabTargets[0]) {
