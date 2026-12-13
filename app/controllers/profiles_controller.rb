@@ -11,6 +11,7 @@ class ProfilesController < ApplicationController
     @is_self = true
     @shared_teams = []
     split_teams(@user, @teams)
+    @league_groups = PlayerRecord.league_groups(@user)
     load_record(@user)
     render :player
   end
@@ -143,13 +144,16 @@ class ProfilesController < ApplicationController
     # stats to one of this player's teams so you can flip between them without
     # leaving the page. Nil = "All Teams" (the default combined view).
     @selected_team = @teams.detect { |t| t.id.to_s == params[:team].to_s } if params[:team].present?
+    # Or one league (Tara, Dec 13 2026: "split my page details by league").
+    @league_groups = PlayerRecord.league_groups(@user)
+    @selected_league = @league_groups.detect { |g| g == params[:league].to_s } unless @selected_team
 
     # Find teams you share with this player
     my_team_ids = current_user.member_teams.pluck(:id)
     their_team_ids = @user.member_teams.pluck(:id)
     shared_ids = my_team_ids & their_team_ids
     @shared_teams = TennisTeam.where(id: shared_ids).order(start_date: :desc)
-    load_record(@user, team: @selected_team)
+    load_record(@user, team: @selected_team, league: @selected_league)
   end
 
   private
@@ -163,9 +167,10 @@ class ProfilesController < ApplicationController
     @current_teams, @past_teams = user.current_and_past_teams(teams)
   end
 
-  def load_record(user, team: nil)
-    @record = build_record(user, team: team)
+  def load_record(user, team: nil, league: nil)
+    @record = PlayerRecord.new(user, team: team, league: league)
     @playing_stats = build_playing_stats(@record)
+    @quick_facts = build_quick_facts(@record, team: team)
     @league_year_stats = @record.by_league_year
     @year_stats = @record.by_year
     @deltri_matches = user.player_matches.chronological.group_by { |pm| [ pm.league, pm.division ] }
@@ -284,6 +289,71 @@ class ProfilesController < ApplicationController
     end
 
     stats
+  end
+
+  # Lineup Quick Facts follow the SEASON, not the whole career, and are split
+  # by league (Tara, Dec 13 2026: "I usually play line 1D or singles… it
+  # depends on the league", "I play with different players for different
+  # leagues"). One row per league; USTA one row per team.
+  # This season = lines on the player's CURRENT teams (the same split as the
+  # profile's Teams / Past seasons), plus league-website rows (subbing) dated
+  # on or after the earliest current team's start. With one team picked in
+  # "Stats for", that team's lines (any season).
+  def build_quick_facts(record, team: nil)
+    entries = team ? record.entries : this_season(record)
+    groups = entries.group_by do |e|
+      league = e.league_group.presence || e.league
+      league == "USTA" ? [ league, e.team_name ] : [ league, nil ]
+    end
+    rows = groups.map do |(league, team_name), group|
+      teams = team_name ? [ team_name ] : group.map(&:team_name).compact.uniq
+      quick_fact_row(league, teams, group)
+    end
+    { this_season: team.nil?, total: entries.size,
+      rows: rows.sort_by { |r| [ -r[:total], r[:league].to_s, r[:teams].join ] } }
+  end
+
+  def this_season(record)
+    current_ids = Array(@current_teams).map(&:id)
+    starts = Array(@current_teams).filter_map(&:start_date)
+    starts += record.entries.select { |e| current_ids.include?(e.team_id) }.filter_map(&:date)
+    season_start = starts.min
+    record.entries.select do |e|
+      if e.source == :court_report
+        current_ids.include?(e.team_id)
+      else
+        season_start && e.date && e.date >= season_start
+      end
+    end
+  end
+
+  def quick_fact_row(league, teams, entries)
+    labelled = entries.select(&:line_label)
+    counts = labelled.map(&:line_label).tally
+    # Most played; a tie goes to the line played most recently.
+    usual = counts.max_by { |label, n| [ n, labelled.rindex { |e| e.line_label == label } ] }&.first
+
+    partners = Hash.new { |h, k| h[k] = { won: 0, total: 0 } }
+    display = {}
+    entries.reject(&:singles).each do |e|
+      e.partners.each do |name|
+        key = name.to_s.unicode_normalize(:nfkd).gsub(/\p{Mn}/, "").downcase.squish
+        display[key] ||= name
+        partners[key][:total] += 1
+        partners[key][:won] += 1 if e.won?
+      end
+    end
+    best = partners.select { |_, d| d[:total] >= MIN_SAMPLE }
+                   .map { |k, d| { name: display[k], won: d[:won], total: d[:total], pct: pct(d[:won], d[:total]) } }
+                   .min_by { |p| [ -p[:pct], -p[:total], p[:name].to_s ] }
+    # Under 3 together: show who she plays with most, without a %.
+    most = partners.max_by { |k, d| [ d[:total], display[k].to_s ] }
+    t = PlayerRecord.tally(entries)
+
+    { league: league, teams: teams, total: entries.size, won: t[:won], lost: t[:lost],
+      usual_line: usual, usual_count: usual ? counts[usual] : 0, lined: labelled.size,
+      singles: entries.count(&:singles), best_partner: best,
+      most_partner: (best.nil? && most) ? { name: display[most.first], total: most.last[:total] } : nil }
   end
 
   # Splits a free-text opponents string ("Jane Smith / Mary Jones") into

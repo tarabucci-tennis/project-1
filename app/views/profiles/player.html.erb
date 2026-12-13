@@ -111,79 +111,77 @@
     </div>
   </div>
 
-  <%# ── Team switcher: see this player's stats one team at a time ── %>
+  <%# ── Stats for: all, one league, or one team (Tara, Dec 13 2026: "split my page details by league") ── %>
   <% switch_teams = @current_teams + ([ @selected_team ] - @current_teams).compact %>
-  <% if switch_teams.size > 1 || (@selected_team && switch_teams.any?) %>
+  <% leagues = Array(@league_groups) %>
+  <% if switch_teams.size > 1 || leagues.size > 1 || @selected_team %>
     <div class="cr-team-switch">
       <label class="cr-team-switch-label" for="cr-team-select">Stats for</label>
       <select id="cr-team-select" class="cr-team-switch-select"
               onchange="if (this.value) window.location.href = this.value;">
-        <option value="<%= player_path(@user) %>" <%= "selected" if @selected_team.nil? %>>All Teams</option>
-        <%# Current teams only (past seasons are listed under Teams below). %>
-        <% switch_teams.each do |t| %>
-          <option value="<%= player_path(@user, team: t.id) %>" <%= "selected" if @selected_team&.id == t.id %>><%= t.name %></option>
+        <option value="<%= player_path(@user) %>" <%= "selected" if @selected_team.nil? && @selected_league.nil? %>>All leagues</option>
+        <% if leagues.size > 1 %>
+          <optgroup label="By league">
+            <% leagues.each do |g| %>
+              <option value="<%= player_path(@user, league: g) %>" <%= "selected" if @selected_league == g %>><%= g %></option>
+            <% end %>
+          </optgroup>
         <% end %>
+        <%# Current teams only (past seasons are listed under Teams below). %>
+        <optgroup label="By team">
+          <% switch_teams.each do |t| %>
+            <option value="<%= player_path(@user, team: t.id) %>" <%= "selected" if @selected_team&.id == t.id %>><%= t.name %></option>
+          <% end %>
+        </optgroup>
       </select>
     </div>
   <% end %>
 
-  <%# ── Lineup Quick Facts — at-a-glance info captains need when setting a lineup ── %>
-  <% if @playing_stats.present? %>
+  <%# ── Lineup Quick Facts: THIS season, one row per league (USTA one row per
+      team): matches, usual line, singles, best partner (Tara, Dec 13 2026).
+      Whole-career numbers stay in Playing Stats below. ── %>
+  <% if @playing_stats.present? && @quick_facts %>
+    <% qf = @quick_facts %>
+    <% scope = @selected_team&.name || (qf[:this_season] ? ["This season", @selected_league].compact.join(" · ") : nil) %>
     <section class="cr-section cr-lineup-facts">
-      <h2 class="cr-section-title">Lineup Quick Facts</h2>
-      <div class="cr-lineup-facts-grid">
-        <div class="cr-lineup-fact">
-          <div class="cr-lineup-fact-label">Matches Played</div>
-          <div class="cr-lineup-fact-value">
-            <%= @playing_stats[:matches_played_total] %>
+      <h2 class="cr-section-title">Lineup Quick Facts <span class="cr-stats-for-team">— <%= scope %></span></h2>
+      <% if qf[:rows].any? %>
+        <div class="cr-qf-table" role="table">
+          <div class="cr-qf-row cr-qf-head" role="row">
+            <span role="columnheader">League · team</span>
+            <span role="columnheader">Matches</span>
+            <span role="columnheader">Usual line</span>
+            <span role="columnheader">Singles</span>
+            <span role="columnheader">Best partner</span>
           </div>
-        </div>
-
-        <div class="cr-lineup-fact">
-          <div class="cr-lineup-fact-label">Plays Singles?</div>
-          <div class="cr-lineup-fact-value">
-            <% if @playing_stats[:singles][:total] > 0 %>
-              Yes · <%= @playing_stats[:singles][:total] %> match<%= @playing_stats[:singles][:total] == 1 ? "" : "es" %>
-            <% else %>
-              Not yet
-            <% end %>
-          </div>
-        </div>
-
-        <div class="cr-lineup-fact">
-          <div class="cr-lineup-fact-label">Usual Doubles Line</div>
-          <div class="cr-lineup-fact-value">
-            <%= @playing_stats[:usual_doubles_line] || "—" %>
-          </div>
-        </div>
-
-        <div class="cr-lineup-fact">
-          <div class="cr-lineup-fact-label">Best Partner</div>
-          <div class="cr-lineup-fact-value">
-            <% if @playing_stats[:best_partner] %>
-              <%# Name on one line, the numbers neatly on the next (not a ragged wrap). %>
-              <span class="cr-fact-name"><%= @playing_stats[:best_partner][:name] %></span>
-              <span class="cr-fact-sub"><%= @playing_stats[:best_partner][:pct] %>% · <%= pluralize(@playing_stats[:best_partner][:total], "match") %></span>
-            <% else %>
-              <span style="color: var(--cr-text-muted); font-weight: 500; font-size: 0.875rem;">Needs <%= ProfilesController::MIN_SAMPLE %>+ matches together</span>
-            <% end %>
-          </div>
-        </div>
-      </div>
-
-      <% if @playing_stats[:matches_played_by_team].any? %>
-        <div class="cr-lineup-fact-breakdown">
-          <strong>Matches by team:</strong>
-          <% @playing_stats[:matches_played_by_team].each_with_index do |t, i| %>
-            <%= t[:team_name] %> (<%= t[:count] %>)<%= "," unless i == @playing_stats[:matches_played_by_team].size - 1 %>
+          <% qf[:rows].each do |r| %>
+            <div class="cr-qf-row" role="row">
+              <span class="cr-qf-who" role="cell">
+                <span class="cr-qf-league"><%= r[:league] %></span>
+                <span class="cr-qf-teams"><%= r[:teams].join(", ") %></span>
+              </span>
+              <span role="cell" data-label="Matches"><strong><%= r[:total] %></strong> <span class="cr-qf-sub"><%= r[:won] %>–<%= r[:lost] %></span></span>
+              <span role="cell" data-label="Usual line">
+                <% if r[:usual_line] %>
+                  <strong><%= r[:usual_line] %></strong> <span class="cr-qf-sub"><%= r[:usual_count] %> of <%= r[:lined] %></span>
+                <% else %>—<% end %>
+              </span>
+              <span role="cell" data-label="Singles"><%= r[:singles] > 0 ? pluralize(r[:singles], "match") : "None" %></span>
+              <span role="cell" data-label="Best partner">
+                <% if r[:best_partner] %>
+                  <strong><%= r[:best_partner][:name] %></strong>
+                  <span class="cr-qf-sub"><%= r[:best_partner][:won] %>–<%= r[:best_partner][:total] - r[:best_partner][:won] %> · <%= r[:best_partner][:pct] %>%</span>
+                <% elsif r[:most_partner] %>
+                  <%= r[:most_partner][:name] %>
+                  <span class="cr-qf-sub"><%= pluralize(r[:most_partner][:total], "match") %> together (needs <%= ProfilesController::MIN_SAMPLE %>+ for a %)</span>
+                <% else %>—<% end %>
+              </span>
+            </div>
           <% end %>
         </div>
-      <% end %>
-
-      <% if @playing_stats[:is_empty] %>
-        <p style="text-align: center; padding: 10px; color: var(--cr-text-muted); font-size: 0.875rem; font-style: italic;">
-          Stats will fill in here as match results are entered.
-        </p>
+        <p class="cr-qf-note"><%= qf[:total] %> matches. One match = one line (court) with a result.</p>
+      <% else %>
+        <p class="cr-qf-note">No matches with scores this season yet. Past seasons are in Playing Stats below.</p>
       <% end %>
     </section>
   <% end %>

@@ -15,22 +15,34 @@
 class PlayerRecord
   Entry = Struct.new(:date, :league, :team_name, :singles, :position, :result,
                      :partners, :opponent, :opponents, :score, :source, :match_id, :player_ids,
-                     :usta, keyword_init: true) do
+                     :usta, :team_id, :league_group, keyword_init: true) do
     def won? = result == "win"
     def lost? = result == "loss"
     def year = date&.year
     def line_label = position ? "#{position}#{singles ? 'S' : 'D'}" : nil
   end
 
-  attr_reader :user, :team
+  attr_reader :user, :team, :league
 
-  def initialize(user, team: nil)
+  # league: one league group ("USTA", "Del-Tri", "Bux-Mont", "Cup") for the
+  # profile's per-league view (Tara, Dec 13 2026). Applied after Court Report
+  # lines and league-site rows are paired, so nothing is counted twice.
+  def initialize(user, team: nil, league: nil)
     @user = user
     @team = team
+    @league = league.presence
   end
 
   def entries
-    @entries ||= (court_report_entries + league_site_entries).sort_by { |e| e.date || Date.new(0) }
+    @entries ||= begin
+      all = (court_report_entries + league_site_entries).sort_by { |e| e.date || Date.new(0) }
+      league ? all.select { |e| e.league_group == league } : all
+    end
+  end
+
+  # League groups this player has any match in, most matches first.
+  def self.league_groups(user)
+    new(user).entries.map(&:league_group).compact.tally.sort_by { |g, n| [ -n, g ] }.map(&:first)
   end
 
   def court_report_entries
@@ -53,7 +65,9 @@ class PlayerRecord
           partners: players.reject { |u| u.id == user.id }.map(&:name),
           opponent: match.opponent, opponents: line.opponents, score: line.score_display, source: :court_report,
           match_id: match.id, player_ids: players.map { |u| { id: u.id, name: u.name } },
-          usta: match.tennis_team.league_group == "USTA"
+          usta: match.tennis_team.league_group == "USTA",
+          team_id: match.tennis_team.id,
+          league_group: match.tennis_team.league_group
         )
       end
     end
@@ -70,7 +84,8 @@ class PlayerRecord
         position: pm.line_label.to_s[/\d+/]&.to_i, result: pm.result,
         partners: [ pm.partner ].compact_blank, opponent: pm.match_label, opponents: pm.opponents,
         score: pm.score, source: :league_site, match_id: nil,
-        player_ids: [ { id: user.id, name: user.name } ]
+        player_ids: [ { id: user.id, name: user.name } ],
+        league_group: pm.league.to_s == "Inter-Club" ? "Cup" : (pm.league.presence || "Other")
       )
     end
   end
