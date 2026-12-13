@@ -147,6 +147,19 @@ scores add to W–L only, with a note. Respects "Stats for <team>". Teammates se
 blended, best-%-first "Doubles Partner Win %" list and the "Best Doubles Partner" line under it; the Best Partner tile in
 Lineup Quick Facts is unchanged (Tara to decide). Not on the roster card yet. Tests: `test/integration/partner_records_test.rb`.
 
+## COURT REPORT RATING (estimate), SPLIT TEST (Tara, Dec 13 2026: "go" on the plan)
+
+`CourtReportRating` (app/services/court_report_rating.rb) replaces the `RatingEstimate` method once Tara approves.
+Start mid-band (4.0 → 3.75; no level → line level, a mixed/55+ pair total halved); expected game share from the gap
+(0.5 better → 75%); move = sensitivity × (actual − expected) × league weight (USTA 1, Del-Tri/Bux-Mont/Cup 0.5), capped
+0.30 for a first match shrinking 0.02 a match to 0.10; repeat the season until settled; shown number blends the start
+(worth 3 matches). Skips lines under 6 games. **Confirmation (Tara approved):** existing and uploaded scores count as
+confirmed; only new player-typed scores will wait for a captain (not built yet). **Split test:** `RatingSplitTest`,
+admin-only `/admin/rating-test` (settings can be tried as ?sensitivity=…), matches before Dec 1 2026 only. Tune on
+GROUP A only; `?reveal=group-b` exactly once at the end, report misses honestly, NO retuning after. Nothing live
+(players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then. Dec 13: Claude
+uploaded the 9 test players' 2026 TennisLink Individual Player Records via /ratings/upload (264 new lines).
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/
