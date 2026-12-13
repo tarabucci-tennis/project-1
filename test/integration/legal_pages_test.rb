@@ -58,6 +58,17 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     assert_includes ApplicationMailer.default[:from].call, "hello@yourcourtreport.com" unless ENV["SMTP_FROM"].present?
   end
 
+  # Tara, Dec 13 2026 ("remove tara from all of the site"): stylesheets and scripts are
+  # public (anyone can open them), so they must not carry her name or address.
+  test "public asset files never name the owner" do
+    files = Dir[Rails.root.join("app/assets/**/*.{css,js}"), Rails.root.join("app/javascript/**/*.js"),
+                Rails.root.join("public/**/*.{html,css,js,txt,json,webmanifest}")]
+    files.each do |f|
+      text = File.read(f, encoding: "utf-8")
+      assert_no_match(/\bTara\b|Bucci|tara@/i, text, "#{f} names the owner")
+    end
+  end
+
   test "signed-in footer links both" do
     user = User.create!(name: "Lee Legal", email: "legal@example.com", password: "tennis-123")
     post session_path, params: { email: user.email, password: "tennis-123" }
