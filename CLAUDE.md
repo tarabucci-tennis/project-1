@@ -147,6 +147,14 @@ GROUP A only; `?reveal=group-b` exactly once at the end, report misses honestly,
 (players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then. Dec 13: Claude
 uploaded the 9 test players' 2026 TennisLink Individual Player Records via /ratings/upload (264 new lines).
 
+## ASK SUBS (Tara, Dec 13 2026: "Maybe texting a sub list to see if they're available"; chose "From your phone (free)")
+No texting service: the captain's phone sends it (`crShare`). "Ask subs" button (`matches/_sub_poll_share_button`,
+shown only when the team has subs) next to "Ask who can play" on the team Schedule and match page, and inside a
+"You need N more players" box on Set Lineup (`.cr-lineup-short`, needed = `lineup_slot_plan` total). Link
+`/a/:token/subs` = same match poll, listing only `sub_rows`; answers save as Availability. `availability_counts` is
+roster-only now, with `:sub_in` apart. Subs who said Yes get a chip in Set Lineup's Players panel. Paid automatic
+texting was rejected (monthly cost + carrier sign-up). Tests: `test/integration/match_poll_test.rb`.
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/

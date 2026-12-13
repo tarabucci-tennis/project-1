@@ -27,12 +27,28 @@ class Match < ApplicationRecord
     availabilities.find_by(user: user)
   end
 
+  # Roster answers only (subs who answer the subs link are counted apart,
+  # in :sub_in), so "No Response" still means teammates who haven't said.
   def availability_counts
-    in_count = availabilities.where(status: "in").count
-    out_count = availabilities.where(status: "out").count
-    total_members = tennis_team.team_memberships.count
-    no_response = total_members - in_count - out_count
-    { in: in_count, out: out_count, no_response: no_response }
+    roster_ids = tennis_team.team_memberships.active.pluck(:user_id)
+    roster = availabilities.where(user_id: roster_ids)
+    in_count = roster.where(status: "in").count
+    out_count = roster.where(status: "out").count
+    no_response = roster_ids.uniq.size - in_count - out_count
+    sub_in = availabilities.where(status: "in").where.not(user_id: roster_ids).count
+    { in: in_count, out: out_count, no_response: no_response, sub_in: sub_in }
+  end
+
+  # How many players this match needs (every spot in the team's lineup plan).
+  def players_needed
+    tennis_team.lineup_slot_plan.values.sum
+  end
+
+  # Teammates plus subs who said they can play, against what's needed.
+  # Positive = still short that many players.
+  def players_short
+    counts = availability_counts
+    players_needed - counts[:in] - counts[:sub_in]
   end
 
   # The match time as "9:00 AM", however it was typed or imported
