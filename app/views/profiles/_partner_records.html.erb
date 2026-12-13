@@ -1,0 +1,40 @@
+<%# Record with each doubles partner, one card per league (never blended).
+    Plain facts: W–L, games won–lost, last played together. No ranking.
+    locals: partner_records (PartnerRecords), user, is_self %>
+<section class="cr-section cr-pr" id="partners">
+  <h2 class="cr-section-title"><%= is_self ? "Your record with each partner" : "#{user.name.to_s.split.first}'s record with each partner" %></h2>
+  <p class="cr-pr-lede">Doubles only, one list per league. Most recent partner first.</p>
+
+  <div class="cr-pr-leagues">
+    <% partner_records.leagues.each do |league| %>
+      <div class="cr-pr-card">
+        <h3 class="cr-pr-league"><%= league[:league] %> <span class="cr-pr-count">· <%= pluralize(league[:partners].size, "partner") %></span></h3>
+        <div class="cr-pr-table" role="table" aria-label="<%= league[:league] %> partners">
+          <div class="cr-pr-row cr-pr-head" role="row">
+            <span class="cr-pr-name" role="columnheader">Partner</span>
+            <span class="cr-pr-rec" role="columnheader">W–L</span>
+            <span class="cr-pr-games" role="columnheader">Games</span>
+            <span class="cr-pr-last" role="columnheader">Last played</span>
+          </div>
+          <% league[:partners].each do |r| %>
+            <div class="cr-pr-row" role="row">
+              <span class="cr-pr-name" role="cell">
+                <% if r.user_id %>
+                  <%= link_to r.name, player_path(r.user_id) %>
+                <% else %>
+                  <%= r.name %>
+                <% end %>
+              </span>
+              <span class="cr-pr-rec" role="cell"><%= r.won %>–<%= r.lost %></span>
+              <span class="cr-pr-games" role="cell"><%= r.games? ? "#{r.games_won}–#{r.games_lost}" : "—" %></span>
+              <span class="cr-pr-last" role="cell"><span class="cr-pr-last-label">Last played </span><%= r.last_played ? r.last_played.strftime("%b %-d, %Y") : "—" %></span>
+            </div>
+          <% end %>
+        </div>
+        <% if league[:partners].any? { |r| r.games_lines < r.total } %>
+          <p class="cr-pr-note">Games count only the lines that have set scores.</p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

@@ -166,6 +166,7 @@ class ProfilesController < ApplicationController
   def load_record(user, team: nil)
     @record = build_record(user, team: team)
     @playing_stats = build_playing_stats(@record)
+    @partner_records = PartnerRecords.new(@record)
     @league_year_stats = @record.by_league_year
     @year_stats = @record.by_year
     @deltri_matches = user.player_matches.chronological.group_by { |pm| [ pm.league, pm.division ] }

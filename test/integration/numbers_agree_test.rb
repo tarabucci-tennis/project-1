@@ -204,11 +204,11 @@ class ProfileCleanupTest < ActionDispatch::IntegrationTest
   test "best partner needs 3+ matches; no singles reads 'No singles yet'" do
     sign_in(@me)
     get profile_path
-    assert_match(/Best Doubles Partner: <strong>Clean Partner 1<\/strong>/, response.body)
+    assert_select ".cr-lineup-fact .cr-fact-name", text: "Clean Partner 1"
     assert_select ".cr-playing-stat-card", text: /No singles yet/
     assert_no_match(/0 of 0 matches/, response.body)
-    # A 1-0 partner shows the real % next to the record (Tara, Nov 19 2026), but isn't Best Partner.
-    assert_select ".cr-playing-stats-row", text: /Clean Partner 2\s*100%\s*1–0 \(1 match\)/
+    # A 1-0 partner shows her record in "record with each partner", but isn't Best Partner.
+    assert_select "#partners .cr-pr-row", text: /Clean Partner 2\s*1–0/
   end
 
   test "no best partner when nobody has 3 matches together" do
