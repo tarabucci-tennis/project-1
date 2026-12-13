@@ -1,0 +1,34 @@
+<% content_for :title, "Rating split test · Your Court Report" %>
+<div class="cr-rp-page">
+  <h1 class="cr-page-title">Court Report Rating: split test</h1>
+  <p>Admins only. Not an official USTA rating. Players can't see this page.</p>
+  <p>Settings: <% @rating.params.each do |k, v| %><%= k.to_s.tr("_", " ") %> <strong><%= v %></strong> · <% end %>settled after <%= @rating.runs %> runs.</p>
+
+  <% [ [ "Group A (used to tune)", @rows_a ], [ "Group B (checked once, no retuning)", @rows_b ] ].each do |title, rows| %>
+    <% next unless rows %>
+    <section class="cr-rp-card">
+      <div class="cr-rp-card-head"><h2 class="cr-rp-card-title"><%= title %></h2></div>
+      <div class="cr-rp-scroll">
+        <table class="cr-rp-tbl">
+          <thead><tr><th>Player</th><th>Dec 1 result</th><th class="cr-rp-c">Matches</th><th class="cr-rp-c">Rating</th><th>Needs</th><th class="cr-rp-c">Result</th></tr></thead>
+          <tbody>
+            <% rows.each do |r| %>
+              <tr>
+                <td><%= r.target.name %></td>
+                <td><%= format("%.1f", r.target.from) %> → <%= format("%.1f", r.target.to) %></td>
+                <td class="cr-rp-c"><%= r.matches %></td>
+                <td class="cr-rp-c"><%= r.rating ? format("%.2f", r.rating) : "—" %></td>
+                <td><%= r.target.goal %></td>
+                <td class="cr-rp-c"><strong><%= r.player.nil? ? "No matches" : (r.pass? ? "Pass" : "Miss") %></strong></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <% unless @reveal_b %>
+    <p>Group B is hidden until tuning is finished.</p>
+  <% end %>
+</div>

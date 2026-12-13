@@ -30,6 +30,7 @@ Rails.application.routes.draw do
   patch "beta/welcomed", to: "feedbacks#welcomed", as: :beta_welcomed
   get "admin/duplicates", to: "admin#duplicates", as: :admin_duplicates
   post "admin/merge", to: "admin#merge", as: :admin_merge
+  get "admin/rating-test", to: "admin#rating_test", as: :admin_rating_test
   get "admin/tennislink_test", to: "admin#tennislink_test", as: :admin_tennislink_test
   get "admin/usta_import", to: "admin#usta_import", as: :admin_usta_import
   post "admin/usta_import", to: "admin#usta_import"
