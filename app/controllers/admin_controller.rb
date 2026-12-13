@@ -26,6 +26,19 @@ class AdminController < ApplicationController
     end
   end
 
+  # GET /admin/rating-test — Tara's split test for the Court Report Rating.
+  # Group A only, unless ?reveal=group-b (checked once, at the end). Settings
+  # can be tried from the address bar (?sensitivity=1.2) without saving anything.
+  def rating_test
+    tune = CourtReportRating::DEFAULTS.keys.each_with_object({}) do |k, h|
+      h[k] = params[k].to_f if params[k].present? && params[k].to_f.positive?
+    end
+    @rating = RatingSplitTest.rating(**tune)
+    @rows_a = RatingSplitTest.rows(@rating, RatingSplitTest::GROUP_A)
+    @reveal_b = params[:reveal] == "group-b"
+    @rows_b = RatingSplitTest.rows(@rating, RatingSplitTest::GROUP_B) if @reveal_b
+  end
+
   # GET /admin/score-reads — paid screenshot reads this month, against the cap.
   def score_reads
     @month = ScoreRead.this_month.includes(:user, match: :tennis_team).order(created_at: :desc).to_a
