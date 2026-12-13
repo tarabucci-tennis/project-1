@@ -120,6 +120,20 @@ Never tested against the real API from here (tests use a fake client; request sh
 Tests: `test/integration/screenshot_reader_test.rb`.
 **Captains too (Tara, Dec 11 2026: "this is getting a little bit too complicated"):** the captain's Enter scores page (`matches/edit_results`) has the same photo box; `matches#read_scores` reads ONE picture and fills EVERY line (sets, W/L, players by name, opponents), same caps, nothing saves until Save results. Results-tab "Scores needed" rows use the Schedule's balanced columns (date | opponent | place | status | button) and the WHOLE row opens the score page (`.cr-row-link` stretched over the row; block "RESULTS ROWS" at the end of application.css).
 
+## COURT REPORT RATING ESTIMATE (Tara, Dec 13 2026: "a rating system based on matches won on USTA. Just usta.")
+
+`RatingEstimate` (app/services/rating_estimate.rb), computed on the fly from `RatingsHistory.lines` (uploaded UstaLines +
+Court Report USTA line scores); no database column. Our OWN method, nothing from TennisRecord (Tara, Sept 2026: "I don't
+want to take anything from tennis record"). Start = middle of the official USTA level's band (4.0 → 3.75), else the line's
+level, else 3.25. Each line oldest first: sides' numbers (pair average) predict the game share (0.5 per point → a side 0.5
+better should win 75%); match rating = number + (actual − expected)/0.5, capped ±0.5; partners move together; estimate =
+start (worth 3 matches) blended with the last 12 match ratings; two passes so unknown opponents start from pass 1. Lines
+under 6 games skipped. Shows only with 3+ matches; "plays like a 4.0" = 3.51–4.00. **Admins only**
+(`RatingEstimate::SHOW_TO_EVERYONE = false`, Tara chose "only I see it at first"): estimate tile + "About the Court Report
+estimate" note + Match rating column on /ratings/player, Estimate column on /ratings. Always labelled "not official". The old
+hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by
+the OFFICIAL USTA rating, not this. Tests: `test/services/rating_estimate_test.rb`, `test/integration/rating_estimate_page_test.rb`.
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/

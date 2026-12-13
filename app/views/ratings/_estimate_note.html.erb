@@ -1,0 +1,14 @@
+<%# How the Court Report estimate works. Admins only for now. %>
+<details class="cr-rp-card cr-rp-est-note">
+  <summary class="cr-rp-est-note-sum">
+    <span class="cr-rp-card-title">About the Court Report estimate</span>
+    <span class="cr-rp-card-note">Only admins can see it for now</span>
+  </summary>
+  <ul class="cr-rp-est-list">
+    <li>It's our own estimate from USTA matches saved on Court Report. It is <strong>not an official USTA or NTRP rating</strong>, and USTA won't accept it in an appeal.</li>
+    <li>Everyone starts in the middle of their USTA level (a 4.0 starts at 3.75). Players we don't know start at the level of the line they played.</li>
+    <li>Before each match, the four players' numbers predict how many games each side should win. Beat that and your number goes up. Fall short and it goes down. Partners move together.</li>
+    <li>Your number blends your starting level with your last <%= RatingEstimate::RECENT %> matches, so one match can't swing it. Defaults and matches with under <%= RatingEstimate::MIN_GAMES %> games don't count.</li>
+    <li>"Plays like a 4.0" means the number falls between 3.51 and 4.00. Few matches = less reliable.</li>
+  </ul>
+</details>
