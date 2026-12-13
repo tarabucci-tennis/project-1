@@ -134,6 +134,18 @@ estimate" note + Match rating column on /ratings/player, Estimate column on /rat
 hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by
 the OFFICIAL USTA rating, not this. Tests: `test/services/rating_estimate_test.rb`, `test/integration/rating_estimate_page_test.rb`.
 
+## PREVIEW THE OTHER TEAM (Tara, Dec 13 2026: "a preview of the other team before a match")
+
+`/teams/:id/matches/:id/preview` (`matches#preview`, `OpponentScout`, view `matches/preview`, CSS block "OPPONENT PREVIEW").
+Linked from the match page ("Preview <team>" next to Ask who can play) and the first chip in each upcoming Schedule row's
+drop-down. Team members only. Players = every name typed (or uploaded from a Scorecard) as an OPPONENT on a scored line vs a
+team with that name (name compared lowercased, punctuation ignored), on any Court Report team in the SAME league group.
+Per player: official USTA level (only when exactly one Court Report person has that name and a rating), record + last 5,
+top 2 partners (record together), usual line. Records stay per league: USTA = `RatingsHistory.lines`; others = Court Report
+line scores in that league group. Facts row: standings (`division_teams` by name), past meetings W–L, players on file.
+League-site teams (division team with source_url) also load the existing live roster pop-up body (`division_teams#roster`).
+**No odds/win %** (Tara agreed predictions wait for more data). Tests: `test/integration/opponent_preview_test.rb`.
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/

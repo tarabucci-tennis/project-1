@@ -8642,3 +8642,76 @@ html body .cr-legal-title {
 @media (min-width: 601px) and (max-width: 1279px) {
   .cr-rp-has-est th:nth-child(n+7), .cr-rp-has-est td:nth-child(n+7) { display: none; }
 }
+
+/* =====================================================================
+   OPPONENT PREVIEW (Tara, Dec 13 2026: "a preview of the other team before a match").
+   /teams/:id/matches/:id/preview. One 920px column; facts row, players table (computers: player | record |
+   last 5 | usual partners | usual line, spread across the card), past meetings. Phones: one card per player.
+   Sizes from the RULEBOOK; colours from the LOCKED PALETTE (navy text, teal W, grey L).
+   ===================================================================== */
+.cr-op { padding: var(--cr-s5) var(--cr-s4) var(--cr-s6); display: flex; flex-direction: column; gap: var(--cr-s4); color: #1B2A4A; }
+.cr-op .cr-back-link { align-self: flex-start; }
+.cr-op-head { margin: 0; }
+.cr-op-eyebrow { margin: 0 0 var(--cr-s1); font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--cr-deep-green, #1B6B5A); }
+.cr-op-title { margin: 0 0 var(--cr-s2); color: #1B2A4A; }
+.cr-op-when { margin: 0; font-size: var(--cr-fs-body); color: #1B2A4A; }
+.cr-op-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cr-s3); }
+.cr-op-fact { background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); padding: var(--cr-s4); min-width: 0; }
+.cr-op-fact-label { font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #1B2A4A; }
+.cr-op-fact-val { margin-top: var(--cr-s1); font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: var(--cr-fs-figure); line-height: 1.15; color: #1B2A4A; font-variant-numeric: tabular-nums; }
+.cr-op-fact-none { font-size: var(--cr-fs-item); line-height: 1.6; }
+.cr-op-fact-cap { margin-top: var(--cr-s1); font-size: var(--cr-fs-detail); color: #1B2A4A; }
+.cr-op-card { background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); padding: var(--cr-s4) var(--cr-s5); }
+.cr-op-card-title { margin: 0 0 var(--cr-s3); font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-item); color: #1B2A4A; }
+.cr-op-sub { font-size: var(--cr-fs-label); color: #1B2A4A; opacity: 0.8; }
+.cr-op-note { margin: var(--cr-s3) 0 0; font-size: var(--cr-fs-label); line-height: 1.55; color: #1B2A4A; opacity: 0.85; }
+.cr-op-empty p { margin: 0 0 var(--cr-s2); font-size: var(--cr-fs-detail); line-height: 1.55; }
+.cr-op-empty p:last-child { margin-bottom: 0; }
+
+.cr-op-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 92px 132px minmax(0, 1.5fr) minmax(0, 0.9fr);
+  gap: var(--cr-s3); align-items: center; padding: var(--cr-s3) 0; border-top: 1px solid #eef1f5; font-size: var(--cr-fs-detail); }
+.cr-op-row-head { border-top: 0; padding-top: 0; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.cr-op-player, .cr-op-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cr-op-name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-body); overflow-wrap: anywhere; }
+.cr-op-level { font-size: var(--cr-fs-label); color: #1B2A4A; }
+.cr-op-record { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cr-op-dots { display: inline-flex; gap: var(--cr-s1); flex-wrap: nowrap; }
+.cr-op-partners { display: flex; flex-direction: column; gap: 2px; }
+.cr-op-partner { overflow-wrap: anywhere; }
+.cr-op-cell-label { display: none; }
+
+.cr-op-meetings { display: flex; flex-direction: column; }
+.cr-op-meeting { display: grid; grid-template-columns: 130px minmax(0, 1fr) 150px; gap: var(--cr-s3); align-items: center;
+  padding: var(--cr-s2) 0; border-top: 1px solid #eef1f5; font-size: var(--cr-fs-detail); }
+.cr-op-meeting:first-child { border-top: 0; }
+.cr-op-meeting-res { display: inline-flex; align-items: center; gap: var(--cr-s2); justify-content: flex-start; }
+.cr-op-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* The "Preview <team>" button on the match page and in schedule rows. */
+.cr-op-btn { display: inline-flex; align-items: center; gap: var(--cr-s2); }
+
+@media (max-width: 720px) {
+  .cr-op { padding: var(--cr-s4) var(--cr-s3) var(--cr-s5); }
+  /* Phones: the three facts become one card of three rows (label + note left, number right). */
+  .cr-op-facts { grid-template-columns: 1fr; gap: 0; overflow: hidden; background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); }
+  .cr-op-fact { border: 0; border-radius: 0; border-top: 1px solid #eef1f5; padding: var(--cr-s3) var(--cr-s4);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label val" "cap val"; column-gap: var(--cr-s3); align-items: center; }
+  .cr-op-fact:first-child { border-top: 0; }
+  .cr-op-fact-label { grid-area: label; }
+  .cr-op-fact-cap { grid-area: cap; margin-top: 2px; font-size: var(--cr-fs-label); }
+  .cr-op-fact-val { grid-area: val; margin-top: 0; font-size: var(--cr-fs-section); text-align: right; }
+  .cr-op-fact-none { font-size: var(--cr-fs-detail); font-family: inherit; }
+  .cr-op-card { padding: var(--cr-s3) var(--cr-s4); }
+  .cr-op-row-head { display: none; }
+  .cr-op-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--cr-s2) var(--cr-s3); align-items: start; }
+  .cr-op-row:nth-child(2) { border-top: 0; }
+  .cr-op-player { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--cr-s2); }
+  .cr-op-cell-label { display: block; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+  .cr-op-meeting { grid-template-columns: 92px minmax(0, 1fr) auto; gap: var(--cr-s2); }
+  .cr-op-meeting-team .cr-op-sub { display: none; }
+}
+.cr-op-share-row { gap: var(--cr-s2); flex-wrap: wrap; align-items: stretch; }
+@media (max-width: 720px) {
+  .cr-op-share-row > * { flex: 1 1 100%; }
+  .cr-op-share-row .cr-op-btn { justify-content: center; }
+}

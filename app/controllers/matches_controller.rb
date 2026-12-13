@@ -31,6 +31,18 @@ class MatchesController < ApplicationController
     end
   end
 
+  # GET /teams/:team_id/matches/:id/preview — the other team at a glance
+  # (players, levels, records, last 5, usual partners and lines), from data
+  # already on Court Report. Facts only, no odds.
+  def preview
+    @match = @team.matches.find(params[:id])
+    return redirect_to(team_match_path(@team, @match), alert: "This match has no opponent yet.") if @match.opponent.blank?
+
+    @scout = OpponentScout.new(@team, @match.opponent)
+    dt = @scout.standing
+    @roster_division_team = dt if dt&.source_url.present?
+  end
+
   def new
     unless @team.captain?(current_user)
       return redirect_to team_matches_path(@team), alert: "Only captains can add matches."

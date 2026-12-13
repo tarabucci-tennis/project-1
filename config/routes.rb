@@ -108,6 +108,8 @@ Rails.application.routes.draw do
         post  "read_score", to: "matches#read_score", as: :read_score
         # Captain: one picture fills every line on Enter scores (Tara, Dec 11 2026).
         post  "read_scores", to: "matches#read_scores", as: :read_scores
+        # Before a match: the other team's players, records and usual partners.
+        get   "preview", to: "matches#preview", as: :preview
       end
       resource :lineup, only: [ :edit, :update ] do
         get "confirm", on: :member
