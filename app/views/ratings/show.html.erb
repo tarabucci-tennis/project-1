@@ -46,7 +46,7 @@
       </div>
       <div class="cr-rp-tile-cap">wins–losses</div>
     </div>
-    <% if show_estimates? %>
+    <% if show_own_estimate? %>
       <%= render "ratings/estimate_tile", estimate: @estimate %>
     <% else %>
       <div class="cr-rp-tile cr-rp-tile-gold">
@@ -57,7 +57,7 @@
     <% end %>
   </section>
 
-  <% if show_estimates? %>
+  <% if show_own_estimate? %>
     <%= render "ratings/estimate_note" %>
   <% end %>
 

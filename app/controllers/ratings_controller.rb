@@ -12,7 +12,7 @@ class RatingsController < ApplicationController
   before_action :require_login
   before_action :require_open
   before_action :require_uploader, only: [ :new, :create ]
-  helper_method :can_upload?, :show_estimates?
+  helper_method :can_upload?, :show_estimates?, :show_own_estimate?
 
   # GET /ratings — everyone with saved USTA history.
   # Players tab: everyone ranked by win %. Teams tab: one dropdown per USTA
@@ -52,7 +52,7 @@ class RatingsController < ApplicationController
     @user = users_by_name([ @name ])[@name.downcase]
     @wins = @entries.count(&:won)
     @losses = @entries.size - @wins
-    @estimate = RatingEstimate.new(lines)[@name] if show_estimates?
+    @estimate = RatingEstimate.new(lines)[@name] if show_own_estimate?
   end
 
   # GET /ratings/upload
@@ -86,6 +86,11 @@ class RatingsController < ApplicationController
   # The Court Report rating estimate: admins only for now (RatingEstimate::SHOW_TO_EVERYONE).
   def show_estimates?
     RatingEstimate.visible_to?(current_user)
+  end
+
+  # A player always sees her own estimate on her own page (Tara, Dec 13 2026).
+  def show_own_estimate?
+    RatingEstimate.visible_for?(current_user, @name)
   end
 
   def require_open
