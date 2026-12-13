@@ -134,6 +134,19 @@ estimate" note + Match rating column on /ratings/player, Estimate column on /rat
 hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by
 the OFFICIAL USTA rating, not this. Tests: `test/services/rating_estimate_test.rb`, `test/integration/rating_estimate_page_test.rb`.
 
+## COURT REPORT RATING (estimate), SPLIT TEST (Tara, Dec 13 2026: "go" on the plan)
+
+`CourtReportRating` (app/services/court_report_rating.rb) replaces the `RatingEstimate` method once Tara approves.
+Start mid-band (4.0 → 3.75; no level → line level, a mixed/55+ pair total halved); expected game share from the gap
+(0.5 better → 75%); move = sensitivity × (actual − expected) × league weight (USTA 1, Del-Tri/Bux-Mont/Cup 0.5), capped
+0.30 for a first match shrinking 0.02 a match to 0.10; repeat the season until settled; shown number blends the start
+(worth 3 matches). Skips lines under 6 games. **Confirmation (Tara approved):** existing and uploaded scores count as
+confirmed; only new player-typed scores will wait for a captain (not built yet). **Split test:** `RatingSplitTest`,
+admin-only `/admin/rating-test` (settings can be tried as ?sensitivity=…), matches before Dec 1 2026 only. Tune on
+GROUP A only; `?reveal=group-b` exactly once at the end, report misses honestly, NO retuning after. Nothing live
+(players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then. Dec 13: Claude
+uploaded the 9 test players' 2026 TennisLink Individual Player Records via /ratings/upload (264 new lines).
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/
