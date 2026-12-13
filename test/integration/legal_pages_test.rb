@@ -7,7 +7,7 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     get privacy_path
     assert_response :success
     assert_select "h1", "Privacy Policy"
-    assert_select "a[href='mailto:tara@yourcourtreport.com']"
+    assert_select "a[href='mailto:hello@yourcourtreport.com']"
 
     get terms_path
     assert_response :success
@@ -45,6 +45,17 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
       get path
       assert_select "a[href='#{about_path}']", { minimum: 1 }, "#{path} should link About"
     end
+  end
+
+  # Tara, Dec 13 2026: every address the site shows is hello@, never tara@ or a gmail.
+  test "public pages show only the hello@ address" do
+    [ privacy_path, terms_path, about_path, root_path, login_path, signup_path ].each do |path|
+      get path
+      emails = response.body.scan(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/).uniq
+      emails -= [ "hello@yourcourtreport.com", "you@example.com" ] # form placeholder
+      assert_empty emails, "#{path} shows another address"
+    end
+    assert_includes ApplicationMailer.default[:from].call, "hello@yourcourtreport.com" unless ENV["SMTP_FROM"].present?
   end
 
   test "signed-in footer links both" do

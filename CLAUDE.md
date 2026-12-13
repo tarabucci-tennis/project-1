@@ -733,7 +733,7 @@ the live site looks right at the end of the session.
 - **Standings FORM column (pending Tara's pick A/B/C):** on computers the 104px Form column is too narrow for 5
   dots and they overlap Next; on phones they're clipped. A = 3 dots phone/5 computer; B = one Record column with
   W n / L n pills replacing W, L, Form; C = like A with soft rounded squares. Recommended B.
-- Tara's email: tara@yourcourtreport.com (text-only signature suggested).
+- Tara's email: tara@yourcourtreport.com (text-only signature suggested). **Public address = hello@yourcourtreport.com** (alias on tara@): every page, mailto link and email sender uses hello@, never tara@ or a gmail address (Tara, Dec 13 2026). Test: legal_pages_test.rb.
 
 ---
 
