@@ -3,11 +3,12 @@
 # also upload TennisLink "Individual Result" files for older matches.
 # Uploads only ever add lines.
 #
-# HIDDEN from everyone but admins until the data is complete (Tara, Oct 16
-# 2026: many USTA matches are missing). Flip PUBLIC to true to open it again.
+# Hidden Oct 16 2026 (many USTA matches missing); OPEN to every signed-in member
+# again since Dec 13 2026 (Tara chose "Open the Ratings pages to all") so each
+# player can see her own Court Report estimate. Set PUBLIC = false to hide it.
 class RatingsController < ApplicationController
   MAX_BYTES = 2.megabytes
-  PUBLIC = false
+  PUBLIC = true
 
   before_action :require_login
   before_action :require_open
