@@ -1,7 +1,7 @@
 <%# A ranked list of players: rank | player | USTA level | (estimate, admins) | record | win % | last 5 | last played.
     rows come from RatingsHistory.rank, so ranked players are already first. %>
 <div class="cr-rp-scroll">
-  <table class="cr-rp-tbl cr-rp-tbl-compact cr-rp-ranked">
+  <table class="cr-rp-tbl cr-rp-tbl-compact cr-rp-ranked<%= " cr-rp-has-est" if @estimates %>">
     <thead>
       <tr>
         <th class="cr-rp-c">#</th>
