@@ -12,7 +12,7 @@ class RatingsController < ApplicationController
   before_action :require_login
   before_action :require_open
   before_action :require_uploader, only: [ :new, :create ]
-  helper_method :can_upload?
+  helper_method :can_upload?, :show_estimates?
 
   # GET /ratings — everyone with saved USTA history.
   # Players tab: everyone ranked by win %. Teams tab: one dropdown per USTA
@@ -38,18 +38,21 @@ class RatingsController < ApplicationController
 
     names = @players.map(&:name) + @teams.flat_map { |_, rows| rows.map(&:name) }
     @users_by_name = users_by_name(names)
+    @estimates = RatingEstimate.new(RatingsHistory.lines) if show_estimates?
   end
 
   # GET /ratings/player?name=Jane+Smith — one player's card + history.
   def show
     @name = params[:name].to_s.squish
-    @entries = @name.present? ? RatingsHistory.entries_for(@name) : []
+    lines = RatingsHistory.lines
+    @entries = @name.present? ? lines.filter_map { |l| l.entry_for(@name) }.sort_by { |e| e.match_date || Date.new(1900) }.reverse : []
     return redirect_to(ratings_path, alert: "No USTA history saved for that player yet.") if @entries.empty?
     # Show the name the way TennisLink prints it.
     @name = @entries.first.line.players.find { |n| n.downcase.squish == @name.downcase } || @name
     @user = users_by_name([ @name ])[@name.downcase]
     @wins = @entries.count(&:won)
     @losses = @entries.size - @wins
+    @estimate = RatingEstimate.new(lines)[@name] if show_estimates?
   end
 
   # GET /ratings/upload
@@ -79,6 +82,11 @@ class RatingsController < ApplicationController
   end
 
   private
+
+  # The Court Report rating estimate: admins only for now (RatingEstimate::SHOW_TO_EVERYONE).
+  def show_estimates?
+    RatingEstimate.visible_to?(current_user)
+  end
 
   def require_open
     return if PUBLIC || current_user&.admin?

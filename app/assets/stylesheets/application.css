@@ -8606,3 +8606,18 @@ html body .cr-legal-title {
 .cr-awaiting-row.cr-row-tappable:hover { background: #f5f9fc; }
 .cr-awaiting-row .cr-row-link::after { content: ""; position: absolute; inset: 0; }
 .cr-awaiting-row .cr-opp-link { position: relative; z-index: 1; }
+
+/* ===== COURT REPORT ESTIMATE (Ratings pages, admins only for now; Dec 13 2026) ===== */
+.cr-rp-est-tile .cr-rp-tile-val { display: flex; align-items: baseline; gap: 8px; }
+.cr-rp-est-trend { font-size: 14px; font-weight: 700; color: #1B2A4A; }
+.cr-rp-est-trend-up { color: #1B6B5A; }
+.cr-rp-est-trend-down { color: #6B7688; }
+.cr-rp-est-note { margin-bottom: 12px; }
+.cr-rp-est-note-sum { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 14px 18px; cursor: pointer; list-style: none; }
+.cr-rp-est-note-sum::-webkit-details-marker { display: none; }
+.cr-rp-est-note-sum .cr-rp-card-title::after { content: " ▾"; font-size: 12px; }
+.cr-rp-est-note[open] .cr-rp-est-note-sum { border-bottom: 1px solid var(--cr-border); }
+.cr-rp-est-note[open] .cr-rp-est-note-sum .cr-rp-card-title::after { content: " ▴"; }
+.cr-rp-est-list { margin: 0; padding: 12px 18px 14px 36px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: #1B2A4A; }
+.cr-rp-est-match, .cr-rp-est-cell { font-variant-numeric: tabular-nums; font-weight: 700; }

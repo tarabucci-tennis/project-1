@@ -46,7 +46,7 @@
           <input type="search" class="cr-rp-filter" placeholder="Find a player…" aria-label="Find a player"
                  oninput="var q=this.value.toLowerCase();document.querySelectorAll('.cr-rp-panel-players [data-rp-name]').forEach(function(r){r.style.display=r.dataset.rpName.indexOf(q)>-1?'':'none'})">
         </div>
-        <p class="cr-rp-rule">Ranked by USTA win % (lines won ÷ lines played). A player needs <%= RatingsHistory::MIN_LINES_TO_RANK %>+ lines for a rank and a win %; until then both show "—".</p>
+        <p class="cr-rp-rule">Ranked by USTA win % (lines won ÷ lines played). A player needs <%= RatingsHistory::MIN_LINES_TO_RANK %>+ lines for a rank and a win %; until then both show "—".<% if @estimates %> <strong>Estimate</strong> = Court Report's own estimate from these matches (only admins see it; not an official USTA rating; needs <%= RatingEstimate::MIN_TO_SHOW %>+ matches).<% end %></p>
         <%= render "ranked_table", rows: @players %>
       </section>
 

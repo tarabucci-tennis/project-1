@@ -46,12 +46,20 @@
       </div>
       <div class="cr-rp-tile-cap">wins–losses</div>
     </div>
-    <div class="cr-rp-tile cr-rp-tile-gold">
-      <div class="cr-rp-tile-label">Court Report rating</div>
-      <div class="cr-rp-tile-val cr-rp-tile-val-sm">Coming soon</div>
-      <div class="cr-rp-tile-cap">being built from these matches</div>
-    </div>
+    <% if show_estimates? %>
+      <%= render "ratings/estimate_tile", estimate: @estimate %>
+    <% else %>
+      <div class="cr-rp-tile cr-rp-tile-gold">
+        <div class="cr-rp-tile-label">Court Report rating</div>
+        <div class="cr-rp-tile-val cr-rp-tile-val-sm">Coming soon</div>
+        <div class="cr-rp-tile-cap">being built from these matches</div>
+      </div>
+    <% end %>
   </section>
+
+  <% if show_estimates? %>
+    <%= render "ratings/estimate_note" %>
+  <% end %>
 
   <div class="cr-rp-actions">
     <% if @user %><%= link_to "Court Report profile", player_path(@user), class: "cr-chip-btn" %><% end %>
@@ -75,6 +83,7 @@
             <th>Opponent(s)</th>
             <th class="cr-rp-c">W/L</th>
             <th>Score</th>
+            <% if @estimate %><th class="cr-rp-c" title="How well this match rates on the NTRP scale (Court Report estimate)">Match rating</th><% end %>
           </tr>
         </thead>
         <tbody>
@@ -93,6 +102,10 @@
               </td>
               <td class="cr-rp-c"><span class="cr-rp-wl <%= e.won ? 'cr-rp-wl-w' : 'cr-rp-wl-l' %>"><%= e.won ? "W" : "L" %></span></td>
               <td class="cr-rp-nowrap cr-rp-score"><%= e.set_scores.join(", ") %></td>
+              <% if @estimate %>
+                <% step = @estimate.step_for(e.line) %>
+                <td class="cr-rp-c cr-rp-nowrap cr-rp-est-match"><%= step ? format("%.2f", step.match_rating) : "—" %></td>
+              <% end %>
             </tr>
           <% end %>
         </tbody>

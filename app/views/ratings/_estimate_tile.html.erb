@@ -1,0 +1,14 @@
+<%# The Court Report rating estimate tile (admins only for now). estimate = RatingEstimate::Player or nil. %>
+<div class="cr-rp-tile cr-rp-tile-gold cr-rp-est-tile">
+  <div class="cr-rp-tile-label">Court Report estimate</div>
+  <% if estimate&.enough? %>
+    <div class="cr-rp-tile-val">
+      <%= format("%.2f", estimate.rating) %>
+      <span class="cr-rp-est-trend cr-rp-est-trend-<%= estimate.trend %>" title="<%= { up: "Going up", down: "Going down", steady: "Steady" }[estimate.trend] %> over the last 3 matches"><%= { up: "▲", down: "▼", steady: "→" }[estimate.trend] %></span>
+    </div>
+    <div class="cr-rp-tile-cap">plays like a <%= format("%.1f", estimate.level) %> · <%= estimate.matches %> <%= "match".pluralize(estimate.matches) %> · not official</div>
+  <% else %>
+    <div class="cr-rp-tile-val cr-rp-tile-val-sm">Not enough yet</div>
+    <div class="cr-rp-tile-cap">needs <%= RatingEstimate::MIN_TO_SHOW %>+ USTA matches with scores (has <%= estimate&.matches || 0 %>)</div>
+  <% end %>
+</div>

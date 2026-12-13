@@ -1,4 +1,4 @@
-<%# A ranked list of players: rank | player | USTA level | record | win % | last 5 | last played.
+<%# A ranked list of players: rank | player | USTA level | (estimate, admins) | record | win % | last 5 | last played.
     rows come from RatingsHistory.rank, so ranked players are already first. %>
 <div class="cr-rp-scroll">
   <table class="cr-rp-tbl cr-rp-tbl-compact cr-rp-ranked">
@@ -7,6 +7,7 @@
         <th class="cr-rp-c">#</th>
         <th>Player</th>
         <th class="cr-rp-c">USTA level</th>
+        <% if @estimates %><th class="cr-rp-c" title="Court Report estimate, not an official USTA rating">Estimate</th><% end %>
         <th class="cr-rp-c">USTA record</th>
         <th class="cr-rp-c">USTA win %</th>
         <th class="cr-rp-form-h">Last 5</th>
@@ -28,6 +29,10 @@
             <% end %>
           </td>
           <td class="cr-rp-c"><%= user&.ntrp_rating.present? ? format("%.1f", user.ntrp_rating) : "—" %></td>
+          <% if @estimates %>
+            <% est = @estimates[p.name] %>
+            <td class="cr-rp-c cr-rp-nowrap cr-rp-est-cell"><%= est&.enough? ? format("%.2f", est.rating) : "—" %></td>
+          <% end %>
           <td class="cr-rp-c cr-rp-nowrap"><%= p.lines.positive? ? "#{p.wins}–#{p.losses}" : "—" %></td>
           <td class="cr-rp-c"><%= p.ranked? ? "#{p.win_pct.round}%" : "—" %></td>
           <td class="cr-rp-form">
