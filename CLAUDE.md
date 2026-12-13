@@ -147,6 +147,12 @@ GROUP A only; `?reveal=group-b` exactly once at the end, report misses honestly,
 (players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then. Dec 13: Claude
 uploaded the 9 test players' 2026 TennisLink Individual Player Records via /ratings/upload (264 new lines).
 
+## LINEUP RATING ORDER (Tara, Dec 13 2026: "higher ranked players play the higher lines"; chose "Warn me, let me decide")
+Set Lineup shows "Check the order" (`.cr-lineup-order`, `lineup_pick_controller#_showOrder`) when a lower line's pair
+average (or singles player) USTA rating beats a higher line's. A warning only, never blocks saving (USTA doesn't require
+rating order). Lines with an empty spot or an unrated player are skipped. Not on Tri-Level. Ratings = `@line_ratings`
+(roster + subs). Tests: `test/integration/lineup_rating_order_test.rb`.
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/
