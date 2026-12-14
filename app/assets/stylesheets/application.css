@@ -8644,7 +8644,7 @@ html body .cr-legal-title {
 }
 
 /* =====================================================================
-   OPPONENT PREVIEW (Tara, Dec 13 2026: "a preview of the other team before a match").
+   OPPONENT PREVIEW (owner, Dec 13 2026: "a preview of the other team before a match").
    /teams/:id/matches/:id/preview. One 920px column; facts row, players table (computers: player | record |
    last 5 | usual partners | usual line, spread across the card), past meetings. Phones: one card per player.
    Sizes from the RULEBOOK; colours from the LOCKED PALETTE (navy text, teal W, grey L).
