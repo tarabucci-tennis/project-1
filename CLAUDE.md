@@ -428,6 +428,17 @@ banner eyebrow no longer repeats the team name; "Team colors: not set" only for 
 on a page-coloured strip so doodles never run behind them) → 3 My Teams →
 4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
 
+## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
+
+Tara checks pages at TABLET width too (~820px), not just phone and 1280. Before shipping any visual change run the
+checker: app on localhost:3000, then `CHECK_EMAIL=… CHECK_PASSWORD=… node test/visual/space_check.js /tmp/space-check`
+(widths 390/820/1024/1280, every main page signed in + out). It flags cards with an empty band at the bottom, short
+cards whose content stops far from the right edge, and sideways scroll; must print nothing. Fixed in this sweep: team
+banner "Next match" card at 560–899px (fits its content, or Next match | Last 5 side by side), match page uses the 920
+column + a short "No lineup posted yet" card, Create a Team / Find a Team = 680 form column (`.cr-form-col`,
+`.cr-form-card`), friendly claim strip has its prompt text, Find a Team result rows two columns. Block "NO WASTED
+SPACE" at the end of application.css. Still open: single upcoming friendly card at half width; Availability rows at 820px.
+
 ## PLAYER STATS = PROFILE (Tara, Dec 8 2026: "too much on one team page")
 
 The team page's "Player stats" tab is GONE. Roster rows show the player's line record for that team (W–L, after the
@@ -745,7 +756,7 @@ the live site looks right at the end of the session.
 - **Standings FORM column (pending Tara's pick A/B/C):** on computers the 104px Form column is too narrow for 5
   dots and they overlap Next; on phones they're clipped. A = 3 dots phone/5 computer; B = one Record column with
   W n / L n pills replacing W, L, Form; C = like A with soft rounded squares. Recommended B.
-- Tara's email: tara@yourcourtreport.com (text-only signature suggested).
+- Tara's email: tara@yourcourtreport.com (text-only signature suggested). **Public address = hello@yourcourtreport.com** (alias on tara@): every page, mailto link and email sender uses hello@, never tara@ or a gmail address (Tara, Dec 13 2026). Test: legal_pages_test.rb.
 
 ---
 

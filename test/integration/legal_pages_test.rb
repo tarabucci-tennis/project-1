@@ -7,7 +7,7 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     get privacy_path
     assert_response :success
     assert_select "h1", "Privacy Policy"
-    assert_select "a[href='mailto:tara@yourcourtreport.com']"
+    assert_select "a[href='mailto:hello@yourcourtreport.com']"
 
     get terms_path
     assert_response :success
@@ -44,6 +44,28 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     [ login_path, root_path, privacy_path ].each do |path|
       get path
       assert_select "a[href='#{about_path}']", { minimum: 1 }, "#{path} should link About"
+    end
+  end
+
+  # Tara, Dec 13 2026: every address the site shows is hello@, never tara@ or a gmail.
+  test "public pages show only the hello@ address" do
+    [ privacy_path, terms_path, about_path, root_path, login_path, signup_path ].each do |path|
+      get path
+      emails = response.body.scan(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/).uniq
+      emails -= [ "hello@yourcourtreport.com", "you@example.com" ] # form placeholder
+      assert_empty emails, "#{path} shows another address"
+    end
+    assert_includes ApplicationMailer.default[:from].call, "hello@yourcourtreport.com" unless ENV["SMTP_FROM"].present?
+  end
+
+  # Tara, Dec 13 2026 ("remove tara from all of the site"): stylesheets and scripts are
+  # public (anyone can open them), so they must not carry her name or address.
+  test "public asset files never name the owner" do
+    files = Dir[Rails.root.join("app/assets/**/*.{css,js}"), Rails.root.join("app/javascript/**/*.js"),
+                Rails.root.join("public/**/*.{html,css,js,txt,json,webmanifest}")]
+    files.each do |f|
+      text = File.read(f, encoding: "utf-8")
+      assert_no_match(/\bTara\b|Bucci|tara@/i, text, "#{f} names the owner")
     end
   end
 

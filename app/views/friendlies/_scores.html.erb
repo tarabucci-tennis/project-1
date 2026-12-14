@@ -48,7 +48,7 @@
           <%= f.select :court, (1..court_count).map { |c| [ "Court #{c}#{' (has a score)' if scores.any? { |s| s.court == c }}", c ] } %>
         </label>
         <label class="cr-fr-se-field">Pair 1
-          <%= f.text_field :pair_a, placeholder: "e.g. Tara & Rebecca", maxlength: 80, list: "cr-fr-score-names" %>
+          <%= f.text_field :pair_a, placeholder: "e.g. Ann & Rebecca", maxlength: 80, list: "cr-fr-score-names" %>
         </label>
         <label class="cr-fr-se-field">Pair 2
           <%= f.text_field :pair_b, placeholder: "e.g. Amy & Jen", maxlength: 80, list: "cr-fr-score-names" %>
