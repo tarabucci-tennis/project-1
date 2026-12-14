@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Roster stats card (Tara, Dec 8 2026). Computers: the card shows on hover
+// Roster stats card (owner, Dec 8 2026). Computers: the card shows on hover
 // (CSS only) and clicking the name opens the profile. Phones and tablets
 // (no hover): the first tap on a name opens the card instead, with a
 // "See full stats" button; tapping the name again, outside, or Esc closes it.

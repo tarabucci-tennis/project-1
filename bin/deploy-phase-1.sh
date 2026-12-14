@@ -192,7 +192,7 @@ green "  DEPLOY COMPLETE!"
 green "════════════════════════════════════════════════════════"
 echo
 echo "  Visit:         http://146.190.112.29"
-echo "  Sign in as:    tarabucci@gmail.com"
+echo "  Sign in with your admin account."
 echo
 echo "  You should see:"
 echo "    - Black header with gold COURT REPORT logo"

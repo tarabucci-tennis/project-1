@@ -50,7 +50,9 @@
         </div>
       <% else %>
         <%= form_with url: claim_friendly_path(@friendly), method: :post, data: { turbo: false }, class: "cr-fr-claim-form" do %>
-          <% unless current_user %>
+          <% if current_user %>
+            <span class="cr-fr-claim-ask">Can you play? One tap adds your name<%= " and level" if @friendly.by_level? %>.</span>
+          <% else %>
             <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
           <% end %>
           <% if @friendly.by_level? %>

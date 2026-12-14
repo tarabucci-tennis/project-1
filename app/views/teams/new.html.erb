@@ -1,6 +1,6 @@
 <% content_for :title, "Create a Team · Your Court Report" %>
 
-<div class="cr-page" style="max-width: 500px; margin: 0 auto; padding: 32px 24px;">
+<div class="cr-page cr-form-col">
   <h1 class="cr-page-title" style="margin-bottom: 8px;">Create a Team</h1>
   <p style="color: var(--cr-text-muted); font-size: 0.875rem; margin-bottom: 24px;">
     You'll be the captain. Add players later from the Captain tab.
@@ -32,7 +32,7 @@
 
   <% src = @source_team %>
   <% roster_count = src ? src.team_memberships.where(archived_season: nil).where.not(user_id: current_user.id).count : 0 %>
-  <%= form_with url: create_team_path, method: :post, local: true do |f| %>
+  <%= form_with url: create_team_path, method: :post, local: true, class: "cr-form-card" do |f| %>
     <% if src %>
       <%= hidden_field_tag :from_team_id, src.id %>
       <div class="cr-replicate-note">
