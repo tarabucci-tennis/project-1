@@ -8643,7 +8643,7 @@ html body .cr-legal-title {
   .cr-rp-has-est th:nth-child(n+7), .cr-rp-has-est td:nth-child(n+7) { display: none; }
 }
 
-/* ═══ PARTNER RECORDS (Tara, Dec 13 2026: "your record with each partner")
+/* ═══ PARTNER RECORDS (owner, Dec 13 2026: "your record with each partner")
    Profile section, one card per league (never blended). Partner | W–L | Games |
    Last played, balanced columns on computers; on phones "Last played" moves under
    the name. Sizes follow the RULEBOOK. */
