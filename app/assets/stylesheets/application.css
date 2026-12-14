@@ -8642,3 +8642,55 @@ html body .cr-legal-title {
 @media (min-width: 601px) and (max-width: 1279px) {
   .cr-rp-has-est th:nth-child(n+7), .cr-rp-has-est td:nth-child(n+7) { display: none; }
 }
+
+/* ═══ NO WASTED SPACE (owner, Dec 13 2026: no wasted space on any page) ═══
+   Checked by test/visual/space_check.js (phone 390, tablet 820, laptop 1024 / 1280). */
+/* Team banner, tablet widths: the banner stacks, so the white Next match card spans the whole
+   banner. Put Next match and Last 5 results side by side in it instead of one narrow column
+   with an empty right half. */
+@media (min-width: 560px) and (max-width: 899px) {
+  html body .cr-hero-side:not(:has(.cr-hero-form)) { width: fit-content; min-width: 300px; max-width: 100%; }
+  html body .cr-hero-side:has(.cr-hero-form) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    column-gap: var(--cr-s5, 24px);
+    row-gap: 6px;
+    align-items: start;
+  }
+  html body .cr-hero-side > .cr-hero-side-label,
+  html body .cr-hero-side > .cr-hero-side-match,
+  html body .cr-hero-side > .cr-hero-side-opp { grid-column: 1; }
+  html body .cr-hero-side > .cr-hero-side-label-form,
+  html body .cr-hero-side > .cr-hero-form { grid-column: 2; }
+  html body .cr-hero-side > .cr-hero-side-label-form { grid-row: 1; margin-top: 0; }
+  html body .cr-hero-side > .cr-hero-form { grid-row: 2; margin-top: 6px; }
+  html body .cr-hero-side > .cr-hero-side-match { margin-top: 0; }
+  html body .cr-team-hero { padding-bottom: var(--cr-s5, 24px); }
+}
+/* Forms that used to float at 500-600px on the doodles: one 680px column on a white card. */
+html body .cr-form-col { max-width: 680px; margin: 0 auto; padding: var(--cr-s6, 32px) var(--cr-s5, 24px); }
+html body .cr-form-card {
+  background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-card, 14px);
+  padding: var(--cr-s5, 24px);
+}
+/* Match page: the same 920px column as every other page. */
+html body .cr-match-page { max-width: var(--cr-col, 920px); margin: 0 auto; padding: var(--cr-s5, 24px); }
+html body .cr-empty-card {
+  background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-card, 14px);
+  padding: var(--cr-s5, 24px); display: flex; align-items: center; justify-content: space-between; gap: var(--cr-s4, 16px);
+  flex-wrap: wrap; margin-top: var(--cr-s2, 8px);
+}
+html body .cr-empty-card-title { font-weight: 700; font-size: var(--cr-fs-body, 1rem); color: var(--cr-navy, #1B2A4A); }
+html body .cr-empty-card-text { font-size: var(--cr-fs-detail, 0.875rem); color: var(--cr-navy, #1B2A4A); margin-top: 2px; }
+/* Friendly page: the claim strip says what the button is for instead of one button in an empty strip. */
+html body .cr-fr-claim-form { display: flex; align-items: center; gap: var(--cr-s3, 12px); flex-wrap: wrap; }
+html body .cr-fr-claim-ask { flex: 1 1 220px; font-weight: 600; font-size: var(--cr-fs-body, 1rem); color: var(--cr-navy, #1B2A4A); }
+/* Search results on computers: name | details side by side, like a fixture list, not a name and empty space. */
+@media (min-width: 720px) {
+  html body .cr-search-row:not(.cr-search-row-split), html body .cr-search-rowlink {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; column-gap: var(--cr-s4, 16px);
+  }
+  html body .cr-search-sub { font-size: var(--cr-fs-detail, 0.875rem); }
+}
