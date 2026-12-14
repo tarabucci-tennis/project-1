@@ -6,6 +6,9 @@
 class UstaUploadsController < ApplicationController
   MAX_BYTES = 2.megabytes
   BULK_MAX = 30
+  CHAMPIONSHIP_STANDINGS = "That's the Districts Team Standings. It only has each team's wins and losses, no scores. " \
+                           "For the scores: on that same TennisLink page tap Match Summary, click a Match ID, tap Send To Excel, " \
+                           "and upload that file here. Do it for each of your matches (you can pick them all at once).".freeze
   CAPTAINS_ONLY = "Only captains can upload the Team Summary or Match Summary. Players can upload a match's Scorecard.".freeze
 
   before_action :require_login
@@ -39,6 +42,12 @@ class UstaUploadsController < ApplicationController
       @import = UstaScorecardImport.new(@team, scorecard)
       @replaces_lines = scored?(@import.plan.match)
       return render :preview_scorecard
+    end
+
+    # Districts / Sectionals "Team Standings" (Championship Reports): only the
+    # win-loss table, no match or line scores (Tara, Dec 13 2026).
+    if html.match?(/Team Standings By Championship Report/i)
+      return redirect_to usta_upload_team_path(@team), alert: CHAMPIONSHIP_STANDINGS
     end
 
     return redirect_to(usta_upload_team_path(@team), alert: CAPTAINS_ONLY) unless captain_uploader?
