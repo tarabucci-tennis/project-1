@@ -40,8 +40,17 @@
     <div style="margin-top: 8px;"><%= render "matches/venue", venue: @match.venue %></div>
   <% end %>
 
-  <% if @is_captain && !@match.finished? %>
-    <div class="cr-lineup-share-row"><%= render "matches/poll_share_button", match: @match %><%= render "matches/sub_poll_share_button", match: @match %></div>
+  <%# Captains: ask who can play / ask subs. Everyone, before the match: preview the other team
+      (players, records, usual partners). One row of buttons. %>
+  <% show_poll = @is_captain && !@match.finished? %>
+  <% show_preview = @match.opponent.present? && !@match.finished? %>
+  <% if show_poll || show_preview %>
+    <div class="cr-lineup-share-row cr-op-share-row">
+      <% if show_poll %><%= render "matches/poll_share_button", match: @match %><%= render "matches/sub_poll_share_button", match: @match %><% end %>
+      <% if show_preview %>
+        <%= link_to preview_team_match_path(@team, @match), class: "cr-btn cr-btn-outline cr-op-btn" do %><%= icon(:users, size: 16) %> Preview <%= @match.opponent %><% end %>
+      <% end %>
+    </div>
   <% end %>
 
   <%# ── Scores: once the match day arrives there's always a place for them,

@@ -147,6 +147,18 @@ scores add to W–L only, with a note. Respects "Stats for <team>". Teammates se
 blended, best-%-first "Doubles Partner Win %" list and the "Best Doubles Partner" line under it; the Best Partner tile in
 Lineup Quick Facts is unchanged (Tara to decide). Not on the roster card yet. Tests: `test/integration/partner_records_test.rb`.
 
+## PREVIEW THE OTHER TEAM (Tara, Dec 13 2026: "a preview of the other team before a match")
+
+`/teams/:id/matches/:id/preview` (`matches#preview`, `OpponentScout`, view `matches/preview`, CSS block "OPPONENT PREVIEW").
+Linked from the match page ("Preview <team>" next to Ask who can play) and the first chip in each upcoming Schedule row's
+drop-down. Team members only. Players = every name typed (or uploaded from a Scorecard) as an OPPONENT on a scored line vs a
+team with that name (name compared lowercased, punctuation ignored), on any Court Report team in the SAME league group.
+Per player: official USTA level (only when exactly one Court Report person has that name and a rating), record + last 5,
+top 2 partners (record together), usual line. Records stay per league: USTA = `RatingsHistory.lines`; others = Court Report
+line scores in that league group. Facts row: standings (`division_teams` by name), past meetings W–L, players on file.
+League-site teams (division team with source_url) also load the existing live roster pop-up body (`division_teams#roster`).
+**No odds/win %** (Tara agreed predictions wait for more data). Tests: `test/integration/opponent_preview_test.rb`.
+
 ## COURT REPORT RATING (estimate), SPLIT TEST (Tara, Dec 13 2026: "go" on the plan)
 
 `CourtReportRating` (app/services/court_report_rating.rb) replaces the `RatingEstimate` method once Tara approves.
