@@ -15,7 +15,7 @@
 class PlayerRecord
   Entry = Struct.new(:date, :league, :team_name, :singles, :position, :result,
                      :partners, :opponent, :opponents, :score, :source, :match_id, :player_ids,
-                     :usta, keyword_init: true) do
+                     :usta, :league_group, :games_won, :games_lost, keyword_init: true) do
     def won? = result == "win"
     def lost? = result == "loss"
     def year = date&.year
@@ -53,7 +53,10 @@ class PlayerRecord
           partners: players.reject { |u| u.id == user.id }.map(&:name),
           opponent: match.opponent, opponents: line.opponents, score: line.score_display, source: :court_report,
           match_id: match.id, player_ids: players.map { |u| { id: u.id, name: u.name } },
-          usta: match.tennis_team.league_group == "USTA"
+          usta: match.tennis_team.league_group == "USTA",
+          league_group: self.class.group_for(match.tennis_team.league_group),
+          games_won: (line.games_total[0] if line.set_games.any?),
+          games_lost: (line.games_total[1] if line.set_games.any?)
         )
       end
     end
@@ -70,8 +73,40 @@ class PlayerRecord
         position: pm.line_label.to_s[/\d+/]&.to_i, result: pm.result,
         partners: [ pm.partner ].compact_blank, opponent: pm.match_label, opponents: pm.opponents,
         score: pm.score, source: :league_site, match_id: nil,
-        player_ids: [ { id: user.id, name: user.name } ]
+        player_ids: [ { id: user.id, name: user.name } ],
+        league_group: self.class.group_for(pm.league), **self.class.games_from_score(pm)
       )
+    end
+  end
+
+  # One name per league, so stats are never blended across leagues (Tara,
+  # Dec 8 2026): "USTA", "Del-Tri", "Bux-Mont", "Inter-Club", else the name.
+  # Court Report teams pass their league_group ("Cup" = Inter-Club); league-site
+  # rows pass their saved league name.
+  def self.group_for(name)
+    n = name.to_s
+    return "Other" if n.blank?
+    return "USTA" if n.match?(/usta/i)
+    return "Del-Tri" if n.match?(/del-?\s*tri/i)
+    return "Bux-Mont" if n.match?(/bux-?\s*mont/i)
+    return "Inter-Club" if n.match?(/\A(cup|inter-?\s*club)/i)
+    n
+  end
+
+  # Games won / lost from a league-site row's score text. A player's own
+  # TennisLink file prints the WINNER's games first ("7-5, 6-1"); the
+  # Tenniscores player pages print hers first ("6-4 3-6").
+  # { games_won: nil, games_lost: nil } when the row has no set scores.
+  def self.games_from_score(pm)
+    sets = pm.score.to_s.scan(/(\d{1,2})-(\d{1,2})/).map { |a, b| [ a.to_i, b.to_i ] }
+    return { games_won: nil, games_lost: nil } if sets.empty?
+
+    first, second = sets.transpose.map(&:sum)
+    winner_first = pm.source == UstaPlayerResultsImport::SOURCE
+    if winner_first && pm.result == "loss"
+      { games_won: second, games_lost: first }
+    else
+      { games_won: first, games_lost: second }
     end
   end
 

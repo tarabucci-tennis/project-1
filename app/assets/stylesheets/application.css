@@ -8643,6 +8643,43 @@ html body .cr-legal-title {
   .cr-rp-has-est th:nth-child(n+7), .cr-rp-has-est td:nth-child(n+7) { display: none; }
 }
 
+/* ═══ PARTNER RECORDS (owner, Dec 13 2026: "your record with each partner")
+   Profile section, one card per league (never blended). Partner | W–L | Games |
+   Last played, balanced columns on computers; on phones "Last played" moves under
+   the name. Sizes follow the RULEBOOK. */
+.cr-pr-lede { margin: 0 0 var(--cr-s3, 12px); font-size: var(--cr-fs-detail); color: #1B2A4A; }
+.cr-pr-leagues { display: grid; gap: var(--cr-s3, 12px); }
+.cr-pr-card { background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-card, 14px); padding: 14px 16px; }
+html body .cr-pr-league { margin: 0 0 8px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-item); color: #1B2A4A; }
+.cr-pr-count { font-family: "Inter", system-ui, sans-serif; font-weight: 500; font-size: var(--cr-fs-detail); }
+.cr-pr-row {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e6ecf2;
+  font-size: var(--cr-fs-detail); color: #1B2A4A;
+}
+.cr-pr-row.cr-pr-head { border-top: 0; padding-top: 0; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+.cr-pr-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.cr-pr-name a { color: #1B2A4A; }
+.cr-pr-rec, .cr-pr-games { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cr-pr-head .cr-pr-rec, .cr-pr-head .cr-pr-games { font-weight: 700; }
+.cr-pr-last { font-variant-numeric: tabular-nums; }
+.cr-pr-last-label { display: none; }
+.cr-pr-note { margin: 8px 0 0; font-size: var(--cr-fs-label); color: #1B2A4A; }
+@media (max-width: 720px) {
+  .cr-pr-card { padding: 12px 14px; }
+  .cr-pr-row {
+    grid-template-columns: minmax(0, 1fr) 56px 68px;
+    grid-template-areas: "name rec games" "last last last";
+    row-gap: 2px; column-gap: 10px;
+  }
+  .cr-pr-name { grid-area: name; }
+  .cr-pr-rec { grid-area: rec; text-align: right; }
+  .cr-pr-games { grid-area: games; text-align: right; }
+  .cr-pr-last { grid-area: last; font-size: var(--cr-fs-label); }
+  .cr-pr-last-label { display: inline; }
+  .cr-pr-head .cr-pr-last { display: none; }
+}
+
 /* ═══ NO WASTED SPACE (owner, Dec 13 2026: no wasted space on any page) ═══
    Checked by test/visual/space_check.js (phone 390, tablet 820, laptop 1024 / 1280). */
 /* Team banner, tablet widths: the banner stacks, so the white Next match card spans the whole

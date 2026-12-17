@@ -134,6 +134,19 @@ estimate" note + Match rating column on /ratings/player, Estimate column on /rat
 hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by
 the OFFICIAL USTA rating, not this. Tests: `test/services/rating_estimate_test.rb`, `test/integration/rating_estimate_page_test.rb`.
 
+## RECORD WITH EACH PARTNER (Tara, Dec 13 2026: "I love 1, 2 and 3, please build it")
+
+Profile section "Your record with each partner" (`profiles/_partner_records`, `#partners`, CSS block "PARTNER RECORDS" at
+the end of application.css), under Playing Stats. `PartnerRecords` (app/services/partner_records.rb) reads the same
+`PlayerRecord` lines as the rest of the profile: doubles only, ONE CARD PER LEAGUE (USTA, Del-Tri, Bux-Mont, Inter-Club;
+`PlayerRecord.group_for`), never blended. Columns: Partner (links to her profile when exactly one Court Report player
+has that name) | W–L | Games won–lost | Last played. Order = most recent partner first, then most matches: NO win % and
+NO ranking. Games: Court Report lines via `MatchLine#games_total`; league-site rows via `PlayerRecord.games_from_score`
+(a player's own TennisLink file prints the WINNER's games first, Tenniscores prints hers first); lines without set
+scores add to W–L only, with a note. Respects "Stats for <team>". Teammates see it too (plain facts). It REPLACED the old
+blended, best-%-first "Doubles Partner Win %" list and the "Best Doubles Partner" line under it; the Best Partner tile in
+Lineup Quick Facts is unchanged (Tara to decide). Not on the roster card yet. Tests: `test/integration/partner_records_test.rb`.
+
 ## COURT REPORT RATING (estimate), SPLIT TEST (Tara, Dec 13 2026: "go" on the plan)
 
 `CourtReportRating` (app/services/court_report_rating.rb) replaces the `RatingEstimate` method once Tara approves.
