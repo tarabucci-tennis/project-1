@@ -61,6 +61,7 @@ class LineupsController < ApplicationController
     load_usual
     load_subs
     load_pair_records
+    load_line_ratings
   end
 
   # PATCH /teams/:team_id/matches/:match_id/lineup — captain saves lineup
@@ -282,6 +283,14 @@ class LineupsController < ApplicationController
     @pair_records = DoublesPairs.new(@team).pairs.to_h do |p|
       court, = p.usual_court
       [ p.players.map(&:id).sort.join("-"), { w: p.wins, l: p.losses, court: court } ]
+    end
+  end
+
+  # Each pickable player's USTA rating (roster + subs), for the rating-order
+  # warning on Set Lineup. Players with no rating are left out.
+  def load_line_ratings
+    @line_ratings = (@members + @subs).uniq.each_with_object({}) do |u, h|
+      h[u.id] = u.ntrp_rating.to_f if u.ntrp_rating.present?
     end
   end
 

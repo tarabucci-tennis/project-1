@@ -5653,6 +5653,16 @@ span.cr-fr-chip { cursor: default; }
 .cr-lineup-said { display: grid; gap: 4px; margin: 0 0 14px; font-size: 0.875rem; color: var(--cr-text); }
 .cr-lineup-said-yes { color: #1b2a4a; } .cr-lineup-said-no { color: #1b2a4a; }
 
+/* Set Lineup: "You need 2 more players" with the Ask subs button */
+.cr-lineup-short { display: grid; gap: 8px; margin: 0 0 14px; padding: 12px 14px; font-size: 0.875rem; color: #1b2a4a;
+  background: #FFF6E0; border-left: 3px solid var(--cr-gold); border-radius: 6px; }
+.cr-lineup-short-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--cr-text-muted); }
+.cr-captain-sub-yes { font-size: 0.8125rem; color: var(--cr-text-muted); }
+/* Set Lineup: "Check the order" when a lower line has higher-rated players */
+.cr-lineup-order { margin: 0 0 14px; padding: 12px 14px; font-size: 0.875rem; color: #1b2a4a;
+  background: #FFF6E0; border-left: 3px solid #3F6C8A; border-radius: 6px; }
+.cr-lineup-order[hidden] { display: none; }
+
 /* Optional court score under each match on a friendly */
 .cr-fr-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
 .cr-fr-score-val { display: inline-flex; align-items: baseline; gap: 6px; font-size: 1rem; font-weight: 600; }
@@ -8643,6 +8653,115 @@ html body .cr-legal-title {
   .cr-rp-has-est th:nth-child(n+7), .cr-rp-has-est td:nth-child(n+7) { display: none; }
 }
 
+/* ═══ PARTNER RECORDS (owner, Dec 13 2026: "your record with each partner")
+   Profile section, one card per league (never blended). Partner | W–L | Games |
+   Last played, balanced columns on computers; on phones "Last played" moves under
+   the name. Sizes follow the RULEBOOK. */
+.cr-pr-lede { margin: 0 0 var(--cr-s3, 12px); font-size: var(--cr-fs-detail); color: #1B2A4A; }
+.cr-pr-leagues { display: grid; gap: var(--cr-s3, 12px); }
+.cr-pr-card { background: #fff; border: 1px solid var(--cr-card-border, #cfd9e4); border-radius: var(--cr-r-card, 14px); padding: 14px 16px; }
+html body .cr-pr-league { margin: 0 0 8px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-item); color: #1B2A4A; }
+.cr-pr-count { font-family: "Inter", system-ui, sans-serif; font-weight: 500; font-size: var(--cr-fs-detail); }
+.cr-pr-row {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e6ecf2;
+  font-size: var(--cr-fs-detail); color: #1B2A4A;
+}
+.cr-pr-row.cr-pr-head { border-top: 0; padding-top: 0; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+.cr-pr-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.cr-pr-name a { color: #1B2A4A; }
+.cr-pr-rec, .cr-pr-games { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cr-pr-head .cr-pr-rec, .cr-pr-head .cr-pr-games { font-weight: 700; }
+.cr-pr-last { font-variant-numeric: tabular-nums; }
+.cr-pr-last-label { display: none; }
+.cr-pr-note { margin: 8px 0 0; font-size: var(--cr-fs-label); color: #1B2A4A; }
+@media (max-width: 720px) {
+  .cr-pr-card { padding: 12px 14px; }
+  .cr-pr-row {
+    grid-template-columns: minmax(0, 1fr) 56px 68px;
+    grid-template-areas: "name rec games" "last last last";
+    row-gap: 2px; column-gap: 10px;
+  }
+  .cr-pr-name { grid-area: name; }
+  .cr-pr-rec { grid-area: rec; text-align: right; }
+  .cr-pr-games { grid-area: games; text-align: right; }
+  .cr-pr-last { grid-area: last; font-size: var(--cr-fs-label); }
+  .cr-pr-last-label { display: inline; }
+  .cr-pr-head .cr-pr-last { display: none; }
+}
+/* =====================================================================
+   OPPONENT PREVIEW (owner, Dec 13 2026: "a preview of the other team before a match").
+   /teams/:id/matches/:id/preview. One 920px column; facts row, players table (computers: player | record |
+   last 5 | usual partners | usual line, spread across the card), past meetings. Phones: one card per player.
+   Sizes from the RULEBOOK; colours from the LOCKED PALETTE (navy text, teal W, grey L).
+   ===================================================================== */
+.cr-op { padding: var(--cr-s5) var(--cr-s4) var(--cr-s6); display: flex; flex-direction: column; gap: var(--cr-s4); color: #1B2A4A; }
+.cr-op .cr-back-link { align-self: flex-start; }
+.cr-op-head { margin: 0; }
+.cr-op-eyebrow { margin: 0 0 var(--cr-s1); font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--cr-deep-green, #1B6B5A); }
+.cr-op-title { margin: 0 0 var(--cr-s2); color: #1B2A4A; }
+.cr-op-when { margin: 0; font-size: var(--cr-fs-body); color: #1B2A4A; }
+.cr-op-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cr-s3); }
+.cr-op-fact { background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); padding: var(--cr-s4); min-width: 0; }
+.cr-op-fact-label { font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #1B2A4A; }
+.cr-op-fact-val { margin-top: var(--cr-s1); font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: var(--cr-fs-figure); line-height: 1.15; color: #1B2A4A; font-variant-numeric: tabular-nums; }
+.cr-op-fact-none { font-size: var(--cr-fs-item); line-height: 1.6; }
+.cr-op-fact-cap { margin-top: var(--cr-s1); font-size: var(--cr-fs-detail); color: #1B2A4A; }
+.cr-op-card { background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); padding: var(--cr-s4) var(--cr-s5); }
+.cr-op-card-title { margin: 0 0 var(--cr-s3); font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-item); color: #1B2A4A; }
+.cr-op-sub { font-size: var(--cr-fs-label); color: #1B2A4A; opacity: 0.8; }
+.cr-op-note { margin: var(--cr-s3) 0 0; font-size: var(--cr-fs-label); line-height: 1.55; color: #1B2A4A; opacity: 0.85; }
+.cr-op-empty p { margin: 0 0 var(--cr-s2); font-size: var(--cr-fs-detail); line-height: 1.55; }
+.cr-op-empty p:last-child { margin-bottom: 0; }
+
+.cr-op-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 92px 132px minmax(0, 1.5fr) minmax(0, 0.9fr);
+  gap: var(--cr-s3); align-items: center; padding: var(--cr-s3) 0; border-top: 1px solid #eef1f5; font-size: var(--cr-fs-detail); }
+.cr-op-row-head { border-top: 0; padding-top: 0; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.cr-op-player, .cr-op-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cr-op-name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--cr-fs-body); overflow-wrap: anywhere; }
+.cr-op-level { font-size: var(--cr-fs-label); color: #1B2A4A; }
+.cr-op-record { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cr-op-dots { display: inline-flex; gap: var(--cr-s1); flex-wrap: nowrap; }
+.cr-op-partners { display: flex; flex-direction: column; gap: 2px; }
+.cr-op-partner { overflow-wrap: anywhere; }
+.cr-op-cell-label { display: none; }
+
+.cr-op-meetings { display: flex; flex-direction: column; }
+.cr-op-meeting { display: grid; grid-template-columns: 130px minmax(0, 1fr) 150px; gap: var(--cr-s3); align-items: center;
+  padding: var(--cr-s2) 0; border-top: 1px solid #eef1f5; font-size: var(--cr-fs-detail); }
+.cr-op-meeting:first-child { border-top: 0; }
+.cr-op-meeting-res { display: inline-flex; align-items: center; gap: var(--cr-s2); justify-content: flex-start; }
+.cr-op-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* The "Preview <team>" button on the match page and in schedule rows. */
+.cr-op-btn { display: inline-flex; align-items: center; gap: var(--cr-s2); }
+
+@media (max-width: 720px) {
+  .cr-op { padding: var(--cr-s4) var(--cr-s3) var(--cr-s5); }
+  /* Phones: the three facts become one card of three rows (label + note left, number right). */
+  .cr-op-facts { grid-template-columns: 1fr; gap: 0; overflow: hidden; background: #fff; border: 1px solid #dde3ea; border-radius: var(--cr-r-card); }
+  .cr-op-fact { border: 0; border-radius: 0; border-top: 1px solid #eef1f5; padding: var(--cr-s3) var(--cr-s4);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label val" "cap val"; column-gap: var(--cr-s3); align-items: center; }
+  .cr-op-fact:first-child { border-top: 0; }
+  .cr-op-fact-label { grid-area: label; }
+  .cr-op-fact-cap { grid-area: cap; margin-top: 2px; font-size: var(--cr-fs-label); }
+  .cr-op-fact-val { grid-area: val; margin-top: 0; font-size: var(--cr-fs-section); text-align: right; }
+  .cr-op-fact-none { font-size: var(--cr-fs-detail); font-family: inherit; }
+  .cr-op-card { padding: var(--cr-s3) var(--cr-s4); }
+  .cr-op-row-head { display: none; }
+  .cr-op-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--cr-s2) var(--cr-s3); align-items: start; }
+  .cr-op-row:nth-child(2) { border-top: 0; }
+  .cr-op-player { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--cr-s2); }
+  .cr-op-cell-label { display: block; font-size: var(--cr-fs-label); font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+  .cr-op-meeting { grid-template-columns: 92px minmax(0, 1fr) auto; gap: var(--cr-s2); }
+  .cr-op-meeting-team .cr-op-sub { display: none; }
+}
+.cr-op-share-row { gap: var(--cr-s2); flex-wrap: wrap; align-items: stretch; }
+@media (max-width: 720px) {
+  .cr-op-share-row > * { flex: 1 1 100%; }
+  .cr-op-share-row .cr-op-btn { justify-content: center; }
+}
+
 /* ═══ NO WASTED SPACE (owner, Dec 13 2026: no wasted space on any page) ═══
    Checked by test/visual/space_check.js (phone 390, tablet 820, laptop 1024 / 1280). */
 /* Team banner, tablet widths: the banner stacks, so the white Next match card spans the whole
@@ -8693,4 +8812,23 @@ html body .cr-fr-claim-ask { flex: 1 1 220px; font-weight: 600; font-size: var(-
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; column-gap: var(--cr-s4, 16px);
   }
   html body .cr-search-sub { font-size: var(--cr-fs-detail, 0.875rem); }
+}
+/* ── QUICK FACTS BY LEAGUE (owner, Dec 13 2026): one row per league, USTA per team ── */
+.cr-qf-table { border: 1px solid #dde3ea; border-radius: 8px; background: #fff; overflow: hidden; }
+.cr-qf-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, 1.4fr);
+  gap: 12px; padding: 12px 16px; border-top: 1px solid #e8edf2; align-items: start; font-size: 14px; color: #1B2A4A; }
+.cr-qf-row:first-child { border-top: 0; }
+.cr-qf-head { background: #E4F3E8; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding-top: 8px; padding-bottom: 8px; }
+.cr-qf-who { display: flex; flex-direction: column; gap: 2px; }
+.cr-qf-league { font-weight: 700; }
+.cr-qf-teams, .cr-qf-sub { font-size: 12px; font-weight: 500; color: #1B2A4A; }
+.cr-qf-row strong { font-weight: 700; }
+.cr-qf-row [data-label="Best partner"] strong { display: block; }
+.cr-qf-row [data-label="Best partner"] .cr-qf-sub { display: block; }
+.cr-qf-note { margin: 8px 0 0; font-size: 12px; color: #1B2A4A; }
+@media (max-width: 720px) {
+  .cr-qf-head { display: none; }
+  .cr-qf-row { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .cr-qf-who { grid-column: 1 / -1; flex-direction: row; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .cr-qf-row [data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 }

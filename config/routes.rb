@@ -45,6 +45,8 @@ Rails.application.routes.draw do
   # "Can you play?" link for one match: players answer Yes / No, no account needed.
   get  "a/:token", to: "match_polls#show", as: :match_poll
   post "a/:token", to: "match_polls#answer", as: :match_poll_answer
+  # The same match, asked of the team's Subs list ("Can you sub?").
+  get  "a/:token/subs", to: "match_polls#show", as: :match_sub_poll, defaults: { subs: "1" }
   get    "f/:token", to: "friendlies#show", as: :friendly
   patch  "f/:token", to: "friendlies#update"
   delete "f/:token", to: "friendlies#destroy"
@@ -109,6 +111,8 @@ Rails.application.routes.draw do
         post  "read_score", to: "matches#read_score", as: :read_score
         # Captain: one picture fills every line on Enter scores (Tara, Dec 11 2026).
         post  "read_scores", to: "matches#read_scores", as: :read_scores
+        # Before a match: the other team's players, records and usual partners.
+        get   "preview", to: "matches#preview", as: :preview
       end
       resource :lineup, only: [ :edit, :update ] do
         get "confirm", on: :member

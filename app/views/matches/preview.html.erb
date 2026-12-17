@@ -1,0 +1,157 @@
+<% content_for :title, "#{@match.opponent} preview · Your Court Report" %>
+<% s = @scout %>
+<% players = s.players %>
+<% meetings = s.meetings %>
+<% won = meetings.count { |m| m.match.won? } %>
+<% lost = meetings.count { |m| m.match.lost? } %>
+
+<div class="cr-page cr-op">
+  <%= link_to "← #{@team.name} vs. #{@match.opponent}", team_match_path(@team, @match), class: "cr-back-link" %>
+
+  <header class="cr-op-head">
+    <p class="cr-op-eyebrow">Preview the other team</p>
+    <h1 class="cr-page-title cr-op-title"><%= @match.opponent %></h1>
+    <p class="cr-op-when">
+      Your match: <%= @match.match_date.strftime("%a, %b %-d") %><% if @match.time_label %> · <%= @match.time_label %><% end %><% if @match.home? %> · Home<% elsif @match.away? %> · Away<% end %>
+    </p>
+  </header>
+
+  <%# Three facts across the top: standings, past meetings, players on file. %>
+  <div class="cr-op-facts">
+    <div class="cr-op-fact">
+      <div class="cr-op-fact-label">Standings</div>
+      <% if (dt = s.standing) %>
+        <div class="cr-op-fact-val"><%= dt.position.present? ? "##{dt.position}" : "—" %></div>
+        <div class="cr-op-fact-cap"><%= dt.wins %>–<%= dt.losses %><%= "–#{dt.ties}" if dt.ties.to_i.positive? %> · <%= dt.points %> pts</div>
+      <% else %>
+        <div class="cr-op-fact-val cr-op-fact-none">Not on file</div>
+        <div class="cr-op-fact-cap">Not in your standings yet</div>
+      <% end %>
+    </div>
+    <div class="cr-op-fact">
+      <div class="cr-op-fact-label">Past meetings</div>
+      <% if meetings.any? %>
+        <div class="cr-op-fact-val"><%= won %>–<%= lost %><%= "–#{meetings.size - won - lost}" if meetings.size > won + lost %></div>
+        <div class="cr-op-fact-cap">Court Report teams vs. them</div>
+      <% else %>
+        <div class="cr-op-fact-val cr-op-fact-none">None yet</div>
+        <div class="cr-op-fact-cap">No scored match vs. them</div>
+      <% end %>
+    </div>
+    <div class="cr-op-fact">
+      <div class="cr-op-fact-label">Players on file</div>
+      <div class="cr-op-fact-val"><%= players.size %></div>
+      <div class="cr-op-fact-cap"><%= players.size == 1 ? "name" : "names" %> from scored lines</div>
+    </div>
+  </div>
+
+  <section class="cr-op-card">
+    <h2 class="cr-op-card-title">Their players</h2>
+    <% if players.any? %>
+      <div class="cr-op-table" role="table" aria-label="<%= @match.opponent %> players">
+        <div class="cr-op-row cr-op-row-head" role="row">
+          <span role="columnheader">Player</span>
+          <span role="columnheader">Record</span>
+          <span role="columnheader">Last 5</span>
+          <span role="columnheader">Usual partners</span>
+          <span role="columnheader">Usual line</span>
+        </div>
+        <% players.each do |p| %>
+          <div class="cr-op-row" role="row">
+            <div class="cr-op-player" role="cell">
+              <span class="cr-op-name"><%= p.name %></span>
+              <span class="cr-op-level"><%= p.level ? "USTA #{p.level}" : "Level not on file" %></span>
+            </div>
+            <div class="cr-op-cell" role="cell">
+              <span class="cr-op-cell-label">Record</span>
+              <% if p.lines.positive? %>
+                <span class="cr-op-record"><%= p.wins %>–<%= p.losses %></span>
+                <span class="cr-op-sub"><%= p.lines %> <%= p.lines == 1 ? "line" : "lines" %></span>
+              <% else %>
+                <span class="cr-op-sub">No lines yet</span>
+              <% end %>
+            </div>
+            <div class="cr-op-cell" role="cell">
+              <span class="cr-op-cell-label">Last 5</span>
+              <% if p.last5.any? %>
+                <span class="cr-op-dots"><% p.last5.each do |r| %><span class="cr-rp-form-dot cr-rp-form-<%= r.downcase %>" title="<%= r == "W" ? "Win" : "Loss" %>"><%= r %></span><% end %></span>
+              <% else %>
+                <span class="cr-op-sub">—</span>
+              <% end %>
+            </div>
+            <div class="cr-op-cell" role="cell">
+              <span class="cr-op-cell-label">Usual partners</span>
+              <% if p.partners.any? %>
+                <span class="cr-op-partners">
+                  <% p.partners.each do |pt| %>
+                    <span class="cr-op-partner"><%= pt.name %> <span class="cr-op-sub"><%= pt.wins %>–<%= pt.losses %></span></span>
+                  <% end %>
+                </span>
+              <% else %>
+                <span class="cr-op-sub">—</span>
+              <% end %>
+            </div>
+            <div class="cr-op-cell" role="cell">
+              <span class="cr-op-cell-label">Usual line</span>
+              <% if p.usual_line %>
+                <span><%= p.usual_line %></span>
+                <span class="cr-op-sub"><%= p.usual_line_count %> of <%= p.lines %></span>
+              <% else %>
+                <span class="cr-op-sub">—</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <p class="cr-op-note">
+        Most recently seen first. <%= s.source_note %> Level = official USTA rating, when that person is on Court Report.
+        Partners show the record together. These are past results, not predictions.
+      </p>
+    <% else %>
+      <div class="cr-op-empty">
+        <p><strong>We don't know <%= @match.opponent %>'s players yet.</strong></p>
+        <p>They show up here once a Court Report team has scores against them with the opponents' names in. Type the other pair's names when you add your score<% if s.usta? %>, or upload the match's TennisLink scorecard<% end %>.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @roster_division_team %>
+    <section class="cr-op-card">
+      <h2 class="cr-op-card-title">Their roster on the league site</h2>
+      <div class="cr-op-roster" data-url="<%= roster_team_division_team_path(@team, @roster_division_team) %>">
+        <p class="cr-result-detail-empty">Loading roster…</p>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var box = document.querySelector(".cr-op-roster");
+        if (!box) return;
+        fetch(box.dataset.url, { headers: { "Accept": "text/html" } })
+          .then(function (r) { return r.text(); })
+          .then(function (html) { box.innerHTML = html; })
+          .catch(function () { box.innerHTML = '<p class="cr-result-detail-empty">Couldn\'t load this roster right now.</p>'; });
+      })();
+    </script>
+  <% end %>
+
+  <section class="cr-op-card">
+    <h2 class="cr-op-card-title">Past meetings</h2>
+    <% if meetings.any? %>
+      <div class="cr-op-meetings">
+        <% meetings.first(8).each do |m| %>
+          <% mt = m.match %>
+          <div class="cr-op-meeting">
+            <span class="cr-op-meeting-date"><%= mt.match_date.strftime("%b %-d, %Y") %></span>
+            <span class="cr-op-meeting-team"><%= m.team.name %><% if m.team.season_name.present? %> <span class="cr-op-sub">· <%= m.team.season_name %></span><% end %></span>
+            <span class="cr-op-meeting-res">
+              <span class="cr-result-badge <%= mt.won? ? 'cr-result-badge-win' : (mt.tied? ? 'cr-result-badge-tie' : 'cr-result-badge-loss') %>"><%= mt.result_label %></span>
+              <% if mt.score_summary.present? %><span class="cr-op-score"><%= mt.score_summary %></span><% end %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="cr-op-sub">No Court Report team has a result against <%= @match.opponent %> yet.</p>
+    <% end %>
+  </section>
+</div>

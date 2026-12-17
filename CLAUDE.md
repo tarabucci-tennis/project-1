@@ -120,6 +120,16 @@ Never tested against the real API from here (tests use a fake client; request sh
 Tests: `test/integration/screenshot_reader_test.rb`.
 **Captains too (Tara, Dec 11 2026: "this is getting a little bit too complicated"):** the captain's Enter scores page (`matches/edit_results`) has the same photo box; `matches#read_scores` reads ONE picture and fills EVERY line (sets, W/L, players by name, opponents), same caps, nothing saves until Save results. Results-tab "Scores needed" rows use the Schedule's balanced columns (date | opponent | place | status | button) and the WHOLE row opens the score page (`.cr-row-link` stretched over the row; block "RESULTS ROWS" at the end of application.css).
 
+## PROFILE BY LEAGUE (Tara, Dec 13 2026: "split my page details by league… I play with different players for different leagues")
+
+Lineup Quick Facts = THIS season (lines on the player's current teams, same split as Teams / Past seasons, plus league-site
+rows dated on/after the earliest current team's start), one row per league and one row per USTA team (Tri-Level counts as
+USTA): matches W–L, usual line ("6D · 4 of 8", most played, tie → most recent), singles, best partner (3+ together, else
+"most played with"). Replaced the old blended "Usual Doubles Line" (it said 3D from last season's Legacy 2). "Stats for"
+now has All leagues / By league (`?league=USTA|Del-Tri|Bux-Mont|Cup`, `PlayerRecord.new(user, league:)`, all seasons of
+that league) / By team. `ProfilesController#build_quick_facts`, CSS block "QUICK FACTS BY LEAGUE". Tara's stated lines:
+Del-Tri 6 with Heather, USTA mostly 1 / singles. Tests: `test/integration/lineup_quick_facts_season_test.rb`.
+
 ## COURT REPORT RATING ESTIMATE (Tara, Dec 13 2026: "a rating system based on matches won on USTA. Just usta.")
 
 `RatingEstimate` (app/services/rating_estimate.rb), computed on the fly from `RatingsHistory.lines` (uploaded UstaLines +
@@ -134,6 +144,31 @@ estimate" note + Match rating column on /ratings/player, Estimate column on /rat
 hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by
 the OFFICIAL USTA rating, not this. Tests: `test/services/rating_estimate_test.rb`, `test/integration/rating_estimate_page_test.rb`.
 
+## RECORD WITH EACH PARTNER (Tara, Dec 13 2026: "I love 1, 2 and 3, please build it")
+
+Profile section "Your record with each partner" (`profiles/_partner_records`, `#partners`, CSS block "PARTNER RECORDS" at
+the end of application.css), under Playing Stats. `PartnerRecords` (app/services/partner_records.rb) reads the same
+`PlayerRecord` lines as the rest of the profile: doubles only, ONE CARD PER LEAGUE (USTA, Del-Tri, Bux-Mont, Inter-Club;
+`PlayerRecord.group_for`), never blended. Columns: Partner (links to her profile when exactly one Court Report player
+has that name) | W–L | Games won–lost | Last played. Order = most recent partner first, then most matches: NO win % and
+NO ranking. Games: Court Report lines via `MatchLine#games_total`; league-site rows via `PlayerRecord.games_from_score`
+(a player's own TennisLink file prints the WINNER's games first, Tenniscores prints hers first); lines without set
+scores add to W–L only, with a note. Respects "Stats for <team>". Teammates see it too (plain facts). It REPLACED the old
+blended, best-%-first "Doubles Partner Win %" list and the "Best Doubles Partner" line under it; the Best Partner tile in
+Lineup Quick Facts is unchanged (Tara to decide). Not on the roster card yet. Tests: `test/integration/partner_records_test.rb`.
+
+## PREVIEW THE OTHER TEAM (Tara, Dec 13 2026: "a preview of the other team before a match")
+
+`/teams/:id/matches/:id/preview` (`matches#preview`, `OpponentScout`, view `matches/preview`, CSS block "OPPONENT PREVIEW").
+Linked from the match page ("Preview <team>" next to Ask who can play) and the first chip in each upcoming Schedule row's
+drop-down. Team members only. Players = every name typed (or uploaded from a Scorecard) as an OPPONENT on a scored line vs a
+team with that name (name compared lowercased, punctuation ignored), on any Court Report team in the SAME league group.
+Per player: official USTA level (only when exactly one Court Report person has that name and a rating), record + last 5,
+top 2 partners (record together), usual line. Records stay per league: USTA = `RatingsHistory.lines`; others = Court Report
+line scores in that league group. Facts row: standings (`division_teams` by name), past meetings W–L, players on file.
+League-site teams (division team with source_url) also load the existing live roster pop-up body (`division_teams#roster`).
+**No odds/win %** (Tara agreed predictions wait for more data). Tests: `test/integration/opponent_preview_test.rb`.
+
 ## COURT REPORT RATING (estimate), SPLIT TEST (Tara, Dec 13 2026: "go" on the plan)
 
 `CourtReportRating` (app/services/court_report_rating.rb) replaces the `RatingEstimate` method once Tara approves.
@@ -146,6 +181,20 @@ admin-only `/admin/rating-test` (settings can be tried as ?sensitivity=…), mat
 GROUP A only; `?reveal=group-b` exactly once at the end, report misses honestly, NO retuning after. Nothing live
 (players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then. Dec 13: Claude
 uploaded the 9 test players' 2026 TennisLink Individual Player Records via /ratings/upload (264 new lines).
+
+## ASK SUBS (Tara, Dec 13 2026: "Maybe texting a sub list to see if they're available"; chose "From your phone (free)")
+No texting service: the captain's phone sends it (`crShare`). "Ask subs" button (`matches/_sub_poll_share_button`,
+shown only when the team has subs) next to "Ask who can play" on the team Schedule and match page, and inside a
+"You need N more players" box on Set Lineup (`.cr-lineup-short`, needed = `lineup_slot_plan` total). Link
+`/a/:token/subs` = same match poll, listing only `sub_rows`; answers save as Availability. `availability_counts` is
+roster-only now, with `:sub_in` apart. Subs who said Yes get a chip in Set Lineup's Players panel. Paid automatic
+texting was rejected (monthly cost + carrier sign-up). Tests: `test/integration/match_poll_test.rb`.
+
+## LINEUP RATING ORDER (Tara, Dec 13 2026: "higher ranked players play the higher lines"; chose "Warn me, let me decide")
+Set Lineup shows "Check the order" (`.cr-lineup-order`, `lineup_pick_controller#_showOrder`) when a lower line's pair
+average (or singles player) USTA rating beats a higher line's. A warning only, never blocks saving (USTA doesn't require
+rating order). Lines with an empty spot or an unrated player are skipped. Not on Tri-Level. Ratings = `@line_ratings`
+(roster + subs). Tests: `test/integration/lineup_rating_order_test.rb`.
 
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 

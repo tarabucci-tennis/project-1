@@ -113,8 +113,11 @@ class MergeFollowupTest < ActionDispatch::IntegrationTest
                                 result: "loss", partner: "Joanne  Follow", match_label: "Legacy 1 vs DVTA")
     sign_in(tara)
     get profile_path
-    assert_select ".cr-playing-stats-row", text: /JoAnne Follow\s*75%\s*3–1 \(4 matches\)/
-    assert_select ".cr-playing-stats-row", text: /Joanne  Follow/, count: 0
+    # One list per league (Tara, Dec 2026), each with the Court Report spelling.
+    assert_select "#partners .cr-pr-card", 2
+    assert_select "#partners .cr-pr-card", text: /Inter-Club.*JoAnne Follow\s*3–0/m
+    assert_select "#partners .cr-pr-card", text: /Del-Tri.*JoAnne Follow\s*0–1/m
+    assert_select "#partners", text: /Joanne  Follow/, count: 0
   end
 
   test "an old profile link forwards to the record it was merged into" do
