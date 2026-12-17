@@ -180,6 +180,12 @@ shown only when the team has subs) next to "Ask who can play" on the team Schedu
 roster-only now, with `:sub_in` apart. Subs who said Yes get a chip in Set Lineup's Players panel. Paid automatic
 texting was rejected (monthly cost + carrier sign-up). Tests: `test/integration/match_poll_test.rb`.
 
+## LINEUP RATING ORDER (Tara, Dec 13 2026: "higher ranked players play the higher lines"; chose "Warn me, let me decide")
+Set Lineup shows "Check the order" (`.cr-lineup-order`, `lineup_pick_controller#_showOrder`) when a lower line's pair
+average (or singles player) USTA rating beats a higher line's. A warning only, never blocks saving (USTA doesn't require
+rating order). Lines with an empty spot or an unrated player are skipped. Not on Tri-Level. Ratings = `@line_ratings`
+(roster + subs). Tests: `test/integration/lineup_rating_order_test.rb`.
+
 ## CALENDAR GAMES ARE MATCHES (Tara, Dec 11 2026: "They're always going to be a match unless somebody types in a friendly or a round robin")
 
 A team-calendar entry that is a league game (`TeamEvent#should_be_match?`: not friendly/clinic/round robin/lesson/

@@ -5658,6 +5658,10 @@ span.cr-fr-chip { cursor: default; }
   background: #FFF6E0; border-left: 3px solid var(--cr-gold); border-radius: 6px; }
 .cr-lineup-short-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--cr-text-muted); }
 .cr-captain-sub-yes { font-size: 0.8125rem; color: var(--cr-text-muted); }
+/* Set Lineup: "Check the order" when a lower line has higher-rated players */
+.cr-lineup-order { margin: 0 0 14px; padding: 12px 14px; font-size: 0.875rem; color: #1b2a4a;
+  background: #FFF6E0; border-left: 3px solid #3F6C8A; border-radius: 6px; }
+.cr-lineup-order[hidden] { display: none; }
 
 /* Optional court score under each match on a friendly */
 .cr-fr-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
