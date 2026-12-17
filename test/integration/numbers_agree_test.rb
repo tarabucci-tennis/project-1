@@ -204,7 +204,8 @@ class ProfileCleanupTest < ActionDispatch::IntegrationTest
   test "best partner needs 3+ matches; no singles reads 'No singles yet'" do
     sign_in(@me)
     get profile_path
-    assert_select ".cr-lineup-fact .cr-fact-name", text: "Clean Partner 1"
+    # Quick Facts are one row per league now (#430); Best partner is a cell in that row.
+    assert_select ".cr-qf-row [data-label='Best partner'] strong", text: "Clean Partner 1"
     assert_select ".cr-playing-stat-card", text: /No singles yet/
     assert_no_match(/0 of 0 matches/, response.body)
     # A 1-0 partner shows her record in "record with each partner", but isn't Best Partner.
@@ -220,7 +221,8 @@ class ProfileCleanupTest < ActionDispatch::IntegrationTest
     sign_in(other)
     get profile_path
     assert_no_match(/Best Doubles Partner: <strong>/, response.body)
-    assert_match(/Best Partner needs 3\+ matches together/, response.body)
+    # Not on a current team, so Quick Facts (this season) is empty; no Best partner anywhere.
+    assert_no_match(/cr-qf-row[^>]*>.*Best partner.*<strong>/m, response.body)
   end
 
   test "teams split into current and past, badge matches league, no empty subtitle" do

@@ -8813,7 +8813,7 @@ html body .cr-fr-claim-ask { flex: 1 1 220px; font-weight: 600; font-size: var(-
   }
   html body .cr-search-sub { font-size: var(--cr-fs-detail, 0.875rem); }
 }
-/* ── QUICK FACTS BY LEAGUE (Tara, Dec 13 2026): one row per league, USTA per team ── */
+/* ── QUICK FACTS BY LEAGUE (owner, Dec 13 2026): one row per league, USTA per team ── */
 .cr-qf-table { border: 1px solid #dde3ea; border-radius: 8px; background: #fff; overflow: hidden; }
 .cr-qf-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, 1.4fr);
   gap: 12px; padding: 12px 16px; border-top: 1px solid #e8edf2; align-items: start; font-size: 14px; color: #1B2A4A; }

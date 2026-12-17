@@ -70,7 +70,7 @@ export default class extends Controller {
     this._showOrder()
   }
 
-  // Rating order (Tara, Dec 13 2026): higher-rated players usually play the
+  // Rating order (owner, Dec 13 2026): higher-rated players usually play the
   // higher lines. A warning only; the captain can still save any lineup.
   // Compares doubles lines by the pair's average USTA rating (both partners
   // need a rating) and singles lines by the player's rating.
