@@ -220,7 +220,7 @@ class ProfileCleanupTest < ActionDispatch::IntegrationTest
     sign_in(other)
     get profile_path
     assert_no_match(/Best Doubles Partner: <strong>/, response.body)
-    assert_match(/Needs 3\+ matches together/, response.body)
+    assert_match(/Best Partner needs 3\+ matches together/, response.body)
   end
 
   test "teams split into current and past, badge matches league, no empty subtitle" do

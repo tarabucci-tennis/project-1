@@ -15,22 +15,34 @@
 class PlayerRecord
   Entry = Struct.new(:date, :league, :team_name, :singles, :position, :result,
                      :partners, :opponent, :opponents, :score, :source, :match_id, :player_ids,
-                     :usta, :league_group, :games_won, :games_lost, keyword_init: true) do
+                     :usta, :team_id, :league_group, :games_won, :games_lost, keyword_init: true) do
     def won? = result == "win"
     def lost? = result == "loss"
     def year = date&.year
     def line_label = position ? "#{position}#{singles ? 'S' : 'D'}" : nil
   end
 
-  attr_reader :user, :team
+  attr_reader :user, :team, :league
 
-  def initialize(user, team: nil)
+  # league: one league group ("USTA", "Del-Tri", "Bux-Mont", "Inter-Club") for the
+  # profile's per-league view (Tara, Dec 13 2026). Applied after Court Report
+  # lines and league-site rows are paired, so nothing is counted twice.
+  def initialize(user, team: nil, league: nil)
     @user = user
     @team = team
+    @league = league.presence
   end
 
   def entries
-    @entries ||= (court_report_entries + league_site_entries).sort_by { |e| e.date || Date.new(0) }
+    @entries ||= begin
+      all = (court_report_entries + league_site_entries).sort_by { |e| e.date || Date.new(0) }
+      league ? all.select { |e| e.league_group == league } : all
+    end
+  end
+
+  # League groups this player has any match in, most matches first.
+  def self.league_groups(user)
+    new(user).entries.map(&:league_group).compact.tally.sort_by { |g, n| [ -n, g ] }.map(&:first)
   end
 
   def court_report_entries
@@ -54,6 +66,7 @@ class PlayerRecord
           opponent: match.opponent, opponents: line.opponents, score: line.score_display, source: :court_report,
           match_id: match.id, player_ids: players.map { |u| { id: u.id, name: u.name } },
           usta: match.tennis_team.league_group == "USTA",
+          team_id: match.tennis_team.id,
           league_group: self.class.group_for(match.tennis_team.league_group),
           games_won: (line.games_total[0] if line.set_games.any?),
           games_lost: (line.games_total[1] if line.set_games.any?)

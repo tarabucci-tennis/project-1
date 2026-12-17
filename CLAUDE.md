@@ -120,6 +120,16 @@ Never tested against the real API from here (tests use a fake client; request sh
 Tests: `test/integration/screenshot_reader_test.rb`.
 **Captains too (Tara, Dec 11 2026: "this is getting a little bit too complicated"):** the captain's Enter scores page (`matches/edit_results`) has the same photo box; `matches#read_scores` reads ONE picture and fills EVERY line (sets, W/L, players by name, opponents), same caps, nothing saves until Save results. Results-tab "Scores needed" rows use the Schedule's balanced columns (date | opponent | place | status | button) and the WHOLE row opens the score page (`.cr-row-link` stretched over the row; block "RESULTS ROWS" at the end of application.css).
 
+## PROFILE BY LEAGUE (Tara, Dec 13 2026: "split my page details by league… I play with different players for different leagues")
+
+Lineup Quick Facts = THIS season (lines on the player's current teams, same split as Teams / Past seasons, plus league-site
+rows dated on/after the earliest current team's start), one row per league and one row per USTA team (Tri-Level counts as
+USTA): matches W–L, usual line ("6D · 4 of 8", most played, tie → most recent), singles, best partner (3+ together, else
+"most played with"). Replaced the old blended "Usual Doubles Line" (it said 3D from last season's Legacy 2). "Stats for"
+now has All leagues / By league (`?league=USTA|Del-Tri|Bux-Mont|Cup`, `PlayerRecord.new(user, league:)`, all seasons of
+that league) / By team. `ProfilesController#build_quick_facts`, CSS block "QUICK FACTS BY LEAGUE". Tara's stated lines:
+Del-Tri 6 with Heather, USTA mostly 1 / singles. Tests: `test/integration/lineup_quick_facts_season_test.rb`.
+
 ## COURT REPORT RATING ESTIMATE (Tara, Dec 13 2026: "a rating system based on matches won on USTA. Just usta.")
 
 `RatingEstimate` (app/services/rating_estimate.rb), computed on the fly from `RatingsHistory.lines` (uploaded UstaLines +
