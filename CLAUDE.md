@@ -138,7 +138,7 @@ want to take anything from tennis record"). Start = middle of the official USTA 
 level, else 3.25. Each line oldest first: sides' numbers (pair average) predict the game share (0.5 per point → a side 0.5
 better should win 75%); match rating = number + (actual − expected)/0.5, capped ±0.5; partners move together; estimate =
 start (worth 3 matches) blended with the last 12 match ratings; two passes so unknown opponents start from pass 1. Lines
-under 6 games skipped. Shows only with 3+ matches; "plays like a 4.0" = 3.51–4.00. **Admins only**
+under 6 games skipped. A match tiebreak as 3rd set ("1-0"/"10-8") counts as a 6-4 set and a win always counts as at least a 0.52 game share (`WIN_FLOOR`, Dec 13: a 6-3, 2-6, 1-0 win had read as a 9-9 draw). `RatingEstimate.visible_for?(user, name)`: a player sees HER OWN estimate on her own /ratings/player page; everyone's numbers stay admin-only. Ratings pages OPEN to all signed-in members since Dec 13 2026 (`RatingsController::PUBLIC = true`, Tara picked "Open the Ratings pages to all"; hidden Oct 16 for missing data); /privacy says so. Shows only with 3+ matches; "plays like a 4.0" = 3.51–4.00. **Admins only**
 (`RatingEstimate::SHOW_TO_EVERYONE = false`, Tara chose "only I see it at first"): estimate tile + "About the Court Report
 estimate" note + Match rating column on /ratings/player, Estimate column on /ratings. Always labelled "not official". The old
 hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by

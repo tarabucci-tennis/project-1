@@ -74,4 +74,22 @@ class RatingEstimateTest < ActiveSupport::TestCase
     assert_not RatingEstimate.visible_to?(User.new(admin: false))
     assert_not RatingEstimate.visible_to?(nil)
   end
+
+  test "a match-tiebreak win counts like a close set, and any win counts as at least a narrow win" do
+    officials = { "ann a" => 4.0, "bea b" => 4.0 }
+    tb = RatingEstimate.new([ line("2026-09-09", [ "Ann A" ], [ "Bea B" ], "6-3,2-6,1-0") ], officials: officials)
+    assert tb["Ann A"].rating > 3.75, "an even-match tiebreak win moves you up (was read as a 9-9 draw)"
+    long = RatingEstimate.new([ line("2026-09-09", [ "Ann A" ], [ "Bea B" ], "6-3,2-6,10-8") ], officials: officials)
+    assert_in_delta tb["Ann A"].rating, long["Ann A"].rating, 0.0001
+    lopsided = RatingEstimate.new([ line("2026-09-09", [ "Ann A" ], [ "Bea B" ], "7-5,0-6,1-0") ], officials: officials)
+    assert lopsided["Ann A"].rating > 3.75, "fewer games but the win still counts"
+  end
+
+  test "players see their own estimate; only admins see everyone's" do
+    tara = User.new(name: "Tara Bucci", admin: false)
+    assert RatingEstimate.visible_for?(tara, "tara bucci")
+    assert_not RatingEstimate.visible_for?(tara, "Jody Staples")
+    assert RatingEstimate.visible_for?(User.new(name: "Boss", admin: true), "Jody Staples")
+    assert_not RatingEstimate.visible_for?(nil, "Tara Bucci")
+  end
 end

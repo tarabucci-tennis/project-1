@@ -31,4 +31,25 @@ class RatingEstimatePageTest < ActionDispatch::IntegrationTest
     assert_select ".cr-rp-est-tile .cr-rp-tile-val", text: "Not enough yet"
     assert_select ".cr-rp-est-tile .cr-rp-tile-cap", text: /has 1/
   end
+
+  test "a player sees her own estimate on her own page, nobody else's" do
+    delete session_path
+    opp = User.find_by!(name: "Est Opp")
+    opp.update!(email: "est-opp2@example.com", password: "tennis-123")
+    post session_path, params: { email: opp.email, password: "tennis-123" }
+
+    get ratings_player_path(name: "Est Opp")
+    assert_response :success
+    assert_select ".cr-rp-est-tile .cr-rp-tile-label", text: "Court Report estimate"
+    assert_select ".cr-rp-est-note", text: /Only you can see your estimate/
+
+    get ratings_player_path(name: "Est Admin")
+    assert_response :success
+    assert_select ".cr-rp-est-tile", 0
+    assert_select "th", text: "Match rating", count: 0
+
+    get ratings_path
+    assert_response :success
+    assert_select "th", text: "Estimate", count: 0
+  end
 end
