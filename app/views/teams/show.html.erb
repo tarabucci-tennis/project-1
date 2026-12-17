@@ -371,7 +371,7 @@
                       <% if lineup&.published? %><%= render "matches/lineup_share_button", match: match %><% end %>
                       <a href="<%= google_calendar_url(match) %>" target="_blank" rel="noopener" class="cr-chip-btn">Calendar</a>
                       <% if @is_captain %>
-                        <% unless match.finished? %><%= render "matches/poll_share_button", match: match %><% end %>
+                        <% unless match.finished? %><%= render "matches/poll_share_button", match: match %><%= render "matches/sub_poll_share_button", match: match %><% end %>
                         <%= link_to edit_team_match_path(@team, match), class: "cr-chip-btn" do %>Edit Match<% end %>
                         <% unless match.finished? %><%= link_to edit_team_match_lineup_path(@team, match), class: "cr-chip-btn" do %>Set lineup<% end %><% end %>
                         <%= link_to match.scores_button_label, edit_results_team_match_path(@team, match), class: "cr-chip-btn" %>
@@ -1172,7 +1172,8 @@
                   <% counts = match.availability_counts %>
                   <div class="cr-captain-avail-group">
                     <div class="cr-captain-avail-label cr-captain-label-in">In (<%= counts[:in] %>)</div>
-                    <% match.availabilities.where(status: "in").includes(:user).each do |a| %>
+                    <% roster_ids = @team.members.pluck(:id) %>
+                    <% match.availabilities.where(status: "in", user_id: roster_ids).includes(:user).each do |a| %>
                       <div class="cr-captain-player-row">
                         <span><%= link_to(a.user.name, player_path(a.user), style: "color: inherit; text-decoration: none;") %></span>
                         <% if a.message.present? %>
@@ -1183,11 +1184,15 @@
                     <% if counts[:in] == 0 %>
                       <div class="cr-captain-empty">No responses yet</div>
                     <% end %>
+                    <% sub_yes = match.availabilities.where(status: "in").where.not(user_id: roster_ids).includes(:user) %>
+                    <% if sub_yes.any? %>
+                      <div class="cr-captain-player-row cr-captain-sub-yes">Subs who can play: <%= sub_yes.map { |a| a.user.name }.sort.join(", ") %></div>
+                    <% end %>
                   </div>
 
                   <div class="cr-captain-avail-group">
                     <div class="cr-captain-avail-label cr-captain-label-out">Out (<%= counts[:out] %>)</div>
-                    <% match.availabilities.where(status: "out").includes(:user).each do |a| %>
+                    <% match.availabilities.where(status: "out", user_id: roster_ids).includes(:user).each do |a| %>
                       <div class="cr-captain-player-row">
                         <span><%= link_to(a.user.name, player_path(a.user), style: "color: inherit; text-decoration: none;") %></span>
                         <% if a.message.present? %>

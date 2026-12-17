@@ -33,10 +33,28 @@
     </div>
   </div>
   <% said = @match.availabilities.includes(:user).where(status: %w[in out]).group_by(&:status) %>
+  <% sub_ids = @subs.map(&:id).to_set %>
+  <% said_name = ->(a) { sub_ids.include?(a.user_id) ? "#{a.user.name} (sub)" : a.user.name } %>
   <% if said.any? %>
     <div class="cr-lineup-said">
-      <% if said["in"] %><div><strong class="cr-lineup-said-yes">Can play:</strong> <%= said["in"].map { |a| a.user.name }.sort.join(", ") %></div><% end %>
-      <% if said["out"] %><div><strong class="cr-lineup-said-no">Can't play:</strong> <%= said["out"].map { |a| a.user.name }.sort.join(", ") %></div><% end %>
+      <% if said["in"] %><div><strong class="cr-lineup-said-yes">Can play:</strong> <%= said["in"].map(&said_name).sort.join(", ") %></div><% end %>
+      <% if said["out"] %><div><strong class="cr-lineup-said-no">Can't play:</strong> <%= said["out"].map(&said_name).sort.join(", ") %></div><% end %>
+    </div>
+  <% end %>
+
+  <%# Short of players: say how many, and offer the "Can you sub?" text. %>
+  <% short = @match.players_short %>
+  <% if short.positive? && !@match.finished? %>
+    <div class="cr-lineup-short" role="status">
+      <div>
+        <strong>You need <%= pluralize(short, "more player") %>.</strong>
+        <%= pluralize(counts[:in] + counts[:sub_in], "player") %> can play so far, and this match needs <%= @match.players_needed %>.
+      </div>
+      <% if @subs.any? %>
+        <div class="cr-lineup-short-actions"><%= render "matches/sub_poll_share_button", match: @match %> <span>Text your <%= pluralize(@subs.size, "sub") %> a Yes/No link.</span></div>
+      <% else %>
+        <div class="cr-lineup-short-actions"><%= link_to "Add subs on the Subs tab", team_path(@team, tab: "subs") %></div>
+      <% end %>
     </div>
   <% end %>
 
@@ -76,6 +94,16 @@
                   title="<%= m.name %>: <%= { 'is-yes' => 'can play', 'is-no' => "can't play" }[state] || 'no answer yet' %>">
             <span class="cr-lp-dot" aria-hidden="true"></span>
             <span class="cr-lp-name"><%= m.name %></span>
+            <span class="cr-lp-line" hidden></span>
+          </button>
+        <% end %>
+        <% @subs.select { |u| answered[u.id] == "in" }.each do |u| %>
+          <button type="button" class="cr-lp-chip is-yes cr-lp-chip-sub" data-lineup-pick-target="chip"
+                  data-user-id="<%= u.id %>" data-first="<%= u.name.to_s.split.first %>"
+                  data-action="lineup-pick#pick" aria-pressed="false"
+                  title="<%= u.name %> (sub): can play">
+            <span class="cr-lp-dot" aria-hidden="true"></span>
+            <span class="cr-lp-name"><%= u.name %> <small>(sub)</small></span>
             <span class="cr-lp-line" hidden></span>
           </button>
         <% end %>
@@ -142,8 +170,8 @@
                   <% end %>
                   <% if @subs.any? %>
                     <optgroup label="Subs">
-                      <% @subs.each do |u| %>
-                        <option value="<%= u.id %>" <%= "selected" if slot.user_id == u.id %>><%= u.name %> (sub)</option>
+                      <% @subs.sort_by { |u| [ order.fetch(answered[u.id], 1), u.name.to_s.downcase ] }.each do |u| %>
+                        <option value="<%= u.id %>" <%= "selected" if slot.user_id == u.id %>><%= u.name %> (sub<%= { "in" => ", can play", "out" => ", can't play" }[answered[u.id]] %>)</option>
                       <% end %>
                     </optgroup>
                   <% end %>

@@ -41,7 +41,7 @@
   <% end %>
 
   <% if @is_captain && !@match.finished? %>
-    <div class="cr-lineup-share-row"><%= render "matches/poll_share_button", match: @match %></div>
+    <div class="cr-lineup-share-row"><%= render "matches/poll_share_button", match: @match %><%= render "matches/sub_poll_share_button", match: @match %></div>
   <% end %>
 
   <%# ── Scores: once the match day arrives there's always a place for them,

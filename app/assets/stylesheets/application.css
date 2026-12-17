@@ -5653,6 +5653,12 @@ span.cr-fr-chip { cursor: default; }
 .cr-lineup-said { display: grid; gap: 4px; margin: 0 0 14px; font-size: 0.875rem; color: var(--cr-text); }
 .cr-lineup-said-yes { color: #1b2a4a; } .cr-lineup-said-no { color: #1b2a4a; }
 
+/* Set Lineup: "You need 2 more players" with the Ask subs button */
+.cr-lineup-short { display: grid; gap: 8px; margin: 0 0 14px; padding: 12px 14px; font-size: 0.875rem; color: #1b2a4a;
+  background: #FFF6E0; border-left: 3px solid var(--cr-gold); border-radius: 6px; }
+.cr-lineup-short-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--cr-text-muted); }
+.cr-captain-sub-yes { font-size: 0.8125rem; color: var(--cr-text-muted); }
+
 /* Optional court score under each match on a friendly */
 .cr-fr-score { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
 .cr-fr-score-val { display: inline-flex; align-items: baseline; gap: 6px; font-size: 1rem; font-weight: 600; }

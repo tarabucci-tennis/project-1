@@ -1,0 +1,9 @@
+<%# Captains: text the team's Subs list a "Can you sub?" link for this match.
+    Shown only when the team has subs. Locals: match. %>
+<% if match.tennis_team.sub_rows.any? %>
+<button type="button" class="cr-chip-btn cr-share-btn" data-share-text="<%= match_sub_poll_text(match) %>"
+        data-share-url="<%= match_sub_poll_url(match.availability_token!) %>"
+        title="Text your subs a link to say if they can fill in" onclick="event.preventDefault(); event.stopPropagation(); crShare(this);">
+  <span class="cr-share-label">Ask subs</span>
+</button>
+<% end %>

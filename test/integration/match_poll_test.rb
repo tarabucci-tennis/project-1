@@ -57,4 +57,60 @@ class MatchPollTest < ActionDispatch::IntegrationTest
     get edit_team_match_lineup_path(@team, @match)
     assert_select ".cr-lineup-said", text: /Can play: Ann Player/
   end
+
+  # ── Subs: "Can you sub?" (Tara, Dec 13 2026) ──
+
+  test "a saved sub answers the subs link and the captain sees it" do
+    sub = User.create!(name: "Sally Sub", email: "sally-sub@example.com")
+    @team.team_subs.create!(user: sub, added_by: @captain)
+    token = @match.availability_token!
+
+    get match_sub_poll_path(token)
+    assert_response :success
+    assert_select ".cr-poll-ask", text: /Can you sub\?/
+    assert_select ".cr-poll-name", text: /Sally Sub/
+    assert_select ".cr-poll-name", text: /Ann Player/, count: 0
+
+    post match_poll_answer_path(token), params: { user_id: sub.id, status: "in", subs: "1" }
+    assert_redirected_to "#{match_sub_poll_path(token)}#p#{sub.id}"
+    assert_equal "in", @match.availability_for(sub).status
+
+    counts = @match.availability_counts
+    assert_equal 0, counts[:in], "subs aren't counted as teammates"
+    assert_equal 1, counts[:sub_in]
+
+    post session_path, params: { email: @captain.email, password: "tennis-123" }
+    get edit_team_match_lineup_path(@team, @match)
+    assert_select ".cr-lineup-said", text: /Sally Sub \(sub\)/
+    assert_select ".cr-lp-chip-sub", text: /Sally Sub/
+  end
+
+  test "someone not on the subs list can't answer the subs link" do
+    stranger = User.create!(name: "Not A Sub", email: "not-a-sub@example.com")
+    token = @match.availability_token!
+    post match_poll_answer_path(token), params: { user_id: stranger.id, status: "in", subs: "1" }
+    assert_nil @match.availability_for(stranger)
+  end
+
+  test "Set Lineup says how many players are still needed and offers Ask subs" do
+    sub = User.create!(name: "Sally Sub", email: "sally-sub2@example.com")
+    @team.team_subs.create!(user: sub, added_by: @captain)
+    Availability.create!(user: @ann, match: @match, status: "in")
+    post session_path, params: { email: @captain.email, password: "tennis-123" }
+    get edit_team_match_lineup_path(@team, @match)
+    needed = @match.players_needed
+    assert_select ".cr-lineup-short", text: /You need #{needed - 1} more player/
+    button = css_select(".cr-lineup-short button.cr-share-btn").first
+    assert button, "Ask subs button"
+    assert_includes button["data-share-text"], "Can you sub?"
+    assert_equal match_sub_poll_url(@match.reload.availability_token), button["data-share-url"]
+  end
+
+  test "no Ask subs button when the team has no subs" do
+    post session_path, params: { email: @captain.email, password: "tennis-123" }
+    get team_match_path(@team, @match)
+    assert css_select("button.cr-share-btn").none? { |b| b.text.include?("Ask subs") }
+    get edit_team_match_lineup_path(@team, @match)
+    assert_select ".cr-lineup-short a", text: /Add subs on the Subs tab/
+  end
 end
