@@ -34,6 +34,7 @@ class RatingEstimate
 
   # Who sees the numbers. Admin-only until Tara has checked them (Dec 13 2026).
   SHOW_TO_EVERYONE = false
+  WIN_FLOOR        = 0.52  # a win always counts as at least a narrow win
 
   def self.visible_to?(user)
     user.present? && (SHOW_TO_EVERYONE || user.admin?)
@@ -107,7 +108,7 @@ class RatingEstimate
 
       w_now = average(winners.map(&:rating))
       l_now = average(losers.map(&:rating))
-      actual = won_games.to_f / (won_games + lost_games)
+      actual = [ won_games.to_f / (won_games + lost_games), WIN_FLOOR ].max
       expected = (0.5 + (w_now - l_now) * EXPECT_PER_POINT).clamp(0.05, 0.95)
       change = ((actual - expected) / EXPECT_PER_POINT).clamp(-MATCH_CAP, MATCH_CAP)
 
@@ -142,11 +143,14 @@ class RatingEstimate
   end
 
   # Total games for the winning and losing side ("6-3,4-6,1-0", winner first).
-  # A match tiebreak in place of a 3rd set ("1-0") counts as one game.
+  # A match tiebreak in place of a 3rd set ("1-0", or "10-8" typed out) counts
+  # like a close set, 6-4: as one game, a 6-3, 2-6, 1-0 win read as a 9-9 draw.
   def games(line)
-    line.score.to_s.split(",").reduce([ 0, 0 ]) do |(w, l), set|
-      a, b = set.strip.match(/\A(\d{1,2})-(\d{1,2})/)&.captures
-      a && b ? [ w + a.to_i, l + b.to_i ] : [ w, l ]
+    line.score.to_s.split(",").each_with_index.reduce([ 0, 0 ]) do |(w, l), (set, i)|
+      a, b = set.strip.match(/\A(\d{1,2})-(\d{1,2})/)&.captures&.map(&:to_i)
+      next [ w, l ] unless a && b
+      a, b = (a > b ? [ 6, 4 ] : [ 4, 6 ]) if i == 2 && (a + b == 1 || [ a, b ].max >= 10)
+      [ w + a, l + b ]
     end
   end
 
