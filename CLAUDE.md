@@ -138,7 +138,7 @@ want to take anything from tennis record"). Start = middle of the official USTA 
 level, else 3.25. Each line oldest first: sides' numbers (pair average) predict the game share (0.5 per point → a side 0.5
 better should win 75%); match rating = number + (actual − expected)/0.5, capped ±0.5; partners move together; estimate =
 start (worth 3 matches) blended with the last 12 match ratings; two passes so unknown opponents start from pass 1. Lines
-under 6 games skipped. Shows only with 3+ matches; "plays like a 4.0" = 3.51–4.00. **Admins only**
+under 6 games skipped. A match tiebreak as 3rd set ("1-0" or "10-8") counts as a 6-4 set, and a win always counts as at least a 0.52 game share (Dec 18 2026, shipped apart from #422). Shows only with 3+ matches; "plays like a 4.0" = 3.51–4.00. **Admins only**
 (`RatingEstimate::SHOW_TO_EVERYONE = false`, Tara chose "only I see it at first"): estimate tile + "About the Court Report
 estimate" note + Match rating column on /ratings/player, Estimate column on /ratings. Always labelled "not official". The old
 hidden `RatingCalculator` (flight level as opponent strength) is untouched and still hidden. Del-Tri/Bux-Mont place players by
@@ -179,7 +179,7 @@ Start mid-band (4.0 → 3.75; no level → line level, a mixed/55+ pair total ha
 confirmed; only new player-typed scores will wait for a captain (not built yet). **Split test:** `RatingSplitTest`,
 admin-only `/admin/rating-test` (settings can be tried as ?sensitivity=…), matches before Dec 1 2026 only. Tune on
 GROUP A only; `?reveal=group-b` exactly once at the end, report misses honestly, NO retuning after. Nothing live
-(players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then. Dec 13: Claude
+(players see nothing) until Tara approves group B. PR #422 (open Ratings to all) on hold until then; its tiebreak fix shipped separately Dec 18. Dec 13: Claude
 uploaded the 9 test players' 2026 TennisLink Individual Player Records via /ratings/upload (264 new lines).
 
 ## ASK SUBS (Tara, Dec 13 2026: "Maybe texting a sub list to see if they're available"; chose "From your phone (free)")
