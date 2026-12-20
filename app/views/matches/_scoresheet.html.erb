@@ -9,14 +9,19 @@
       (Tara's list #102/#114/#122). The league's line rule is stated once. %>
   <% rule = team.line_rule %>
   <% n_sets = lines.map { |l| l.set_games.size }.max.to_i %>
+  <%# Each player's current USTA rating sits under the name (Dec 19 2026).
+      Opponents are looked up by name: anyone on a roster we've uploaded. %>
+  <% opp_ratings = User.where("LOWER(name) IN (?)", lines.flat_map(&:opponent_names).map(&:downcase).uniq.presence || [ "" ])
+                       .where.not(ntrp_rating: nil).to_h { |u| [ u.name.downcase, u.ntrp_rating ] } %>
   <div class="cr-sheet">
     <p class="cr-sheet-rule"><%= team.line_rule_text %> W / L is <%= team.name %>'s result.</p>
     <% lines.each do |line| %>
-      <% our_row = { team: team.name, names: line.our_player_names, ids: line.match_line_players.map { |mlp| mlp.user_id },
+      <% ours = line.match_line_players.map(&:user).compact.select { |u| u.name.present? } %>
+      <% our_row = { team: team.name, players: ours.map { |u| { name: u.name, id: u.id, rating: u.ntrp_rating } },
                      games: line.our_games, won: line.won?, ours: true } %>
-      <% opp_names = line.opponent_names.any? ? line.opponent_names : [] %>
-      <% opp_row = { team: match.opponent.presence || "Opponent", names: opp_names, ids: [], games: line.their_games, won: line.lost?, ours: false,
-                     real: line.opponent_names.any? } %>
+      <% opp_row = { team: match.opponent.presence || "Opponent",
+                     players: line.opponent_names.map { |nm| { name: nm, id: nil, rating: opp_ratings[nm.downcase] } },
+                     games: line.their_games, won: line.lost?, ours: false } %>
       <% tot = rule == :games ? line.games_total : line.sets_total %>
       <div class="cr-sheet-line">
         <div class="cr-sheet-line-head">
@@ -41,15 +46,15 @@
           <div class="cr-sheet-pair <%= 'cr-sheet-pair-win' if row[:won] %> <%= row[:ours] ? 'cr-sheet-pair-ours' : 'cr-sheet-pair-theirs' %>">
             <span class="cr-sheet-names">
               <span class="cr-sheet-team"><%= row[:team] %></span>
-              <% if row[:names].any? %>
-                <% row[:names].each_with_index do |nm, i| %>
-                  <% pid = row[:ids][i] %>
-                  <% if row[:ours] && pid %>
-                    <%= link_to nm, player_path(pid), class: "cr-sheet-playerlink" %>
-                  <% else %>
-                    <%= nm %>
-                  <% end %><%= " / " unless i == row[:names].size - 1 %>
-                <% end %>
+              <% if row[:players].any? %>
+                <span class="cr-sheet-players">
+                  <% row[:players].each do |pl| %>
+                    <span class="cr-sheet-player">
+                      <% if pl[:id] %><%= link_to pl[:name], player_path(pl[:id]), class: "cr-sheet-playerlink" %><% else %><%= pl[:name] %><% end %>
+                      <span class="cr-sheet-rating"><%= pl[:rating] ? format("%.1f", pl[:rating]) : "—" %></span>
+                    </span>
+                  <% end %>
+                </span>
               <% else %>
                 <span class="cr-sheet-noname"><%= row[:ours] ? "Our line" : "Names not entered" %></span>
               <% end %>

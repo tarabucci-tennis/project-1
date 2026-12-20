@@ -91,4 +91,27 @@ class ChampionshipScorecardTest < ActionDispatch::IntegrationTest
     assert_redirected_to usta_upload_team_path(@team)
     assert_equal UstaUploadsController::CHAMPIONSHIP_STANDINGS, flash[:alert]
   end
+
+  test "a Districts scorecard moves a match already on the schedule into Districts" do
+    existing = @team.matches.create!(match_date: Time.zone.local(2026, 12, 5, 12), opponent: "Rival Slice",
+                                     result: "win", score_summary: "2-1")
+    assert UstaScorecardImport.new(@team, UstaScorecardParser.parse(SCORECARD)).apply!
+    assert_equal "Districts", existing.reload.playoff_level
+    assert_equal 3, existing.match_lines.count
+  end
+
+  test "the Districts tab shows the full scorecard with each player's rating under the name" do
+    @player.update!(ntrp_rating: 4.5)
+    User.create!(name: "Rita Rival", email: "rita-rival@example.com", ntrp_rating: 4.0)
+    assert UstaScorecardImport.new(@team, UstaScorecardParser.parse(SCORECARD)).apply!
+    get team_path(@team)
+    assert_response :success
+    sheet = css_select(".cr-sheet").first
+    assert sheet, "the Districts match shows the scorecard"
+    assert_match "Rita Rival", sheet.text
+    ratings = css_select(".cr-sheet-player").map { |el| el.text.squish }
+    assert_includes ratings, "Ann Ours 4.5"
+    assert_includes ratings, "Rita Rival 4.0"
+    assert_includes ratings, "Rhea Rival —"
+  end
 end

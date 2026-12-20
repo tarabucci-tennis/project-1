@@ -8832,3 +8832,8 @@ html body .cr-fr-claim-ask { flex: 1 1 220px; font-weight: 600; font-size: var(-
   .cr-qf-who { grid-column: 1 / -1; flex-direction: row; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .cr-qf-row [data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 }
+
+/* ===== SCORECARD RATINGS (Dec 19 2026): each player's USTA rating under the name ===== */
+html body .cr-sheet-players { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+html body .cr-sheet-player { display: flex; flex-direction: column; min-width: 0; }
+html body .cr-sheet-rating { font-size: 0.75rem; font-weight: 600; color: var(--cr-navy); line-height: 1.3; }
