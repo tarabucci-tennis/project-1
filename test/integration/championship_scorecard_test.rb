@@ -91,4 +91,12 @@ class ChampionshipScorecardTest < ActionDispatch::IntegrationTest
     assert_redirected_to usta_upload_team_path(@team)
     assert_equal UstaUploadsController::CHAMPIONSHIP_STANDINGS, flash[:alert]
   end
+
+  test "a Districts scorecard moves a match already on the schedule into Districts" do
+    existing = @team.matches.create!(match_date: Time.zone.local(2026, 12, 5, 12), opponent: "Rival Slice",
+                                     result: "win", score_summary: "2-1")
+    assert UstaScorecardImport.new(@team, UstaScorecardParser.parse(SCORECARD)).apply!
+    assert_equal "Districts", existing.reload.playoff_level
+    assert_equal 3, existing.match_lines.count
+  end
 end

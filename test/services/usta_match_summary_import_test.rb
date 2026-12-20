@@ -54,4 +54,23 @@ class UstaMatchSummaryImportTest < ActiveSupport::TestCase
     plan = UstaTeamSummaryImport.new(@team, other).plan
     assert_match "doesn't list", plan.warnings.join
   end
+
+  test "two matches on one day (a Districts weekend) stay two matches" do
+    html = HTML.sub("<td>1002</td><td>9/16/2026</td>", "<td>1002</td><td>9/9/2026</td>")
+               .sub(%r{<tr><td>1003</td>.*?</tr>}m, "")
+    parsed = UstaTeamSummaryParser.parse(html, team_name: @team.name)
+    @m1.update!(opponent: "Rival One")
+    UstaTeamSummaryImport.new(@team, parsed).apply!
+    same_day = @team.matches.reload.select { |m| m.match_date.to_date == Date.new(2026, 9, 9) }
+    assert_equal [ "Rival One", "The Rival Two" ], same_day.map(&:opponent).sort
+    assert_equal "2-1", @team.matches.find_by(opponent: "Rival One").score_summary
+    assert_equal "3-0", @team.matches.find_by(opponent: "The Rival Two").score_summary
+  end
+
+  test "a lone match that day under another name still takes the file's match" do
+    @m1.update!(opponent: "AGC vs Rival (typed)")
+    UstaTeamSummaryImport.new(@team, @parsed).apply!
+    assert_equal "2-1", @m1.reload.score_summary
+    assert_equal 1, @team.matches.reload.count { |m| m.match_date.to_date == Date.new(2026, 9, 9) }
+  end
 end

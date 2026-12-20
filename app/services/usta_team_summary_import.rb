@@ -142,8 +142,14 @@ class UstaTeamSummaryImport
   # Same date (and, if the team played twice that day, the same opponent).
   def find_match(m)
     same_day = @team.matches.select { |x| x.match_date.to_date == m.date && x.playoff_level.blank? }
-    same_day.detect { |x| normalize(x.opponent) == normalize(m.opponent) } ||
-      (same_day.one? ? same_day.first : nil)
+    by_name = same_day.detect { |x| normalize(x.opponent) == normalize(m.opponent) }
+    return by_name if by_name
+
+    # One match that day under another name: it's this one, but only when the
+    # file has one match that day too. Two the same day (a Districts weekend)
+    # must not land on one match, the second overwriting the first.
+    file_same_day = @parsed.matches.count { |o| o.date == m.date }
+    same_day.one? && file_same_day == 1 ? same_day.first : nil
   end
 
   # A captain may have typed the schedule into the calendar ("Kiss My Ace

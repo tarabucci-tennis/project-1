@@ -68,6 +68,9 @@ class UstaScorecardImport
         { result: p.result, score_summary: "#{p.won}-#{p.lost}" }
       end
       attrs[:usta_status] = @parsed.status if @parsed.status.present?
+      # A Districts / Sectionals / Nationals scorecard puts a match that was
+      # already on the schedule into that stage, so it shows on that tab.
+      attrs[:playoff_level] = @parsed.playoff_level if @parsed.playoff_level.present? && match.playoff_level.blank?
       match.update!(attrs)
     end
     RatingCalculator.recompute!
