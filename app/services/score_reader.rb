@@ -6,7 +6,7 @@ require "base64"
 #   - sign-in + team member (the controller),
 #   - no key on the server → off (people type their score instead),
 #   - one paid read per match: the next teammate reuses the first read free,
-#     and none once the team result is in,
+#     and none once the team result and line scores are in,
 #   - ScoreRead::PER_USER_PER_DAY reads per player a day,
 #   - ScoreRead.monthly_limit reads a month for the whole site.
 # The API key lives only on the server (/root/secrets/anthropic_api_key).
@@ -31,7 +31,7 @@ class ScoreReader
   # Why this player can't read a screenshot for this match now, or nil.
   def self.blocked_reason(user, match)
     return "Reading screenshots isn't switched on yet. Please type your score." unless configured?
-    return "This match already has its team result." if match.result.present?
+    return "This match already has its scores." if match.line_scores_in?
     return nil if cached_read(match)
     return "Screenshot reading is paused for this month. Please type your score." if ScoreRead.month_full?
     return "This match's pictures couldn't be read. Please type your score." if ScoreRead.where(match: match).count >= PER_MATCH

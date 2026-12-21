@@ -118,11 +118,13 @@ class ScreenshotReaderTest < ActionDispatch::IntegrationTest
     assert_equal 0, @fake.calls
   end
 
-  test "not once the team result is in, and only pictures" do
+  test "not once the team result and line scores are in, and only pictures" do
     sign_in(@amy)
     post read_score_team_match_path(@team, @match), params: { screenshot: picture("application/pdf") }
     assert_equal 0, @fake.calls
     @match.update!(result: "win")
+    line = @match.match_lines.find_or_create_by!(position: 1) { |l| l.line_type = "doubles" }
+    line.update!(result: "won", set1_score: "6-0", set2_score: "6-0")
     post read_score_team_match_path(@team, @match), params: { screenshot: picture }
     assert_equal 0, @fake.calls
   end

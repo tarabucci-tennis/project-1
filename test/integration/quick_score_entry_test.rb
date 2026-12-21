@@ -54,15 +54,20 @@ class QuickScoreEntryTest < ActionDispatch::IntegrationTest
     assert_equal [ @amy.id ], @match.match_lines.find_by(position: 1).match_line_players.pluck(:user_id)
   end
 
-  test "not before the match day, and not once the team result is in" do
+  test "not before the match day, and not once the team result and every line are in" do
     future = @team.matches.create!(opponent: "Later", match_date: 3.days.from_now)
     assert_not future.can_add_my_score?(@amy)
     sign_in(@amy)
     get my_line_team_match_path(@team, future)
     assert_redirected_to team_match_path(@team, future)
 
+    # A team score alone (USTA Team Summary) keeps it open (Dec 21 2026).
     @match.update!(result: "win")
-    assert_not @match.can_add_my_score?(@amy)
+    assert @match.can_add_my_score?(@amy)
+    %w[singles doubles doubles doubles].each_with_index do |t, i|
+      MatchLine.create!(match: @match, line_type: t, position: i + 1, result: "won", set1_score: "6-0", set2_score: "6-0")
+    end
+    assert_not @match.reload.can_add_my_score?(@amy)
   end
 
   test "team schedule shows Add my score to a player with no lineup" do

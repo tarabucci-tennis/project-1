@@ -72,16 +72,23 @@
   <% if team.league_group == "USTA" %>
     <%# Any teammate can upload the match's TennisLink scorecard (Send To Excel). %>
     <div class="cr-result-detail-empty cr-upload-card">
+      <% can_add = false %>
       <% if local_assigns[:can_enter_results] %>
-        <p>No line scores yet. Type them in, or upload the match's TennisLink scorecard (<strong>Send To Excel</strong>).</p>
+        <p>No line scores yet. Type them in<span class="cr-file-only">, or upload the match's TennisLink scorecard (<strong>Send To Excel</strong>)</span>.</p>
       <% else %>
-        <p>No line scores yet. Open this match's scorecard on TennisLink, tap <strong>Send To Excel</strong>, then upload the file here.</p>
+        <%# Players add their own line; the TennisLink file is a computer-only extra (Tara, Dec 21 2026). %>
+        <% can_add = match.can_add_my_score?(current_user) %>
+        <p>No line scores yet.<%= " Add yours in a minute: pick your line and type the score, or snap the scorecard." if can_add %>
+          <span class="cr-file-only">Or open this match's scorecard on TennisLink, tap <strong>Send To Excel</strong>, then upload the file here.</span></p>
       <% end %>
       <div class="cr-upload-card-actions">
         <% if local_assigns[:can_enter_results] && !local_assigns[:hide_enter] %>
           <%= link_to "Enter scores", edit_results_team_match_path(team, match), class: "cr-btn cr-btn-gold cr-btn-compact" %>
         <% end %>
-        <%= link_to "Upload Send To Excel file", usta_upload_team_path(team), class: "cr-btn #{local_assigns[:can_enter_results] ? 'cr-btn-outline' : 'cr-btn-gold'} cr-btn-compact" %>
+        <% if !local_assigns[:can_enter_results] && can_add %>
+          <%= link_to "Add my score", my_line_team_match_path(team, match), class: "cr-btn cr-btn-gold cr-btn-compact" %>
+        <% end %>
+        <%= link_to "Upload Send To Excel file", usta_upload_team_path(team), class: "cr-btn #{local_assigns[:can_enter_results] || can_add ? 'cr-btn-outline' : 'cr-btn-gold'} cr-btn-compact cr-file-only" %>
       </div>
     </div>
   <% else %>
