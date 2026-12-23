@@ -1,3 +1,4 @@
+<% content_for :hide_feedback, "1" %>
 <% content_for :title, "Enter scores · #{@team.name} · Your Court Report" %>
 
 <div class="cr-page">
@@ -22,16 +23,16 @@
       <%= form_with url: read_scores_team_match_path(@team, @match), method: :post, local: true, multipart: true,
             class: "cr-sr-box", data: { turbo: false } do %>
         <div class="cr-sr-text">
-          <strong>Have a screenshot of the scores?</strong>
-          <span>Pick it and Court Report fills in every line for you to check.</span>
+          <strong>Have a photo or screenshot of the scorecard?</strong>
+          <span>Snap it or pick it, and Court Report fills in every line for you to check.</span>
         </div>
         <div class="cr-sr-actions">
-          <label class="cr-btn cr-btn-outline cr-sr-pick">
-            Choose picture
+          <%# One tap: picking the photo sends it (no second "Read it" button). %>
+          <label class="cr-btn cr-btn-gold cr-sr-pick">
+            Take or choose a photo
             <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp" required
-                   onchange="this.closest('form').querySelector('.cr-sr-name').textContent = this.files[0] ? this.files[0].name : ''">
+                   onchange="if (this.files[0]) { this.closest('form').querySelector('.cr-sr-name').textContent = 'Reading your photo… this takes a few seconds.'; this.closest('label').classList.add('is-busy'); this.form.requestSubmit(); }">
           </label>
-          <%= submit_tag "Read it", class: "cr-btn cr-btn-gold", data: { disable_with: "Reading…" } %>
         </div>
         <span class="cr-sr-name"></span>
       <% end %>

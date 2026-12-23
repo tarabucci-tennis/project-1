@@ -284,11 +284,13 @@ class MatchesController < ApplicationController
   # Once every line that has players has a W/L, fill in the team result —
   # but never over a result someone already set.
   def fill_team_result(match, mode)
+    # A team result that came from the league (e.g. USTA points per position)
+    # stays as it is: one player's line must never rewrite it.
+    return if match.result.present?
     lines = match.match_lines.reload.includes(:match_line_players).to_a
     if lines.any? { |l| l.result.present? }
       match.update!(score_summary: "#{lines.count(&:won?)}-#{lines.count(&:lost?)}")
     end
-    return if match.result.present?
     played = lines.select { |l| l.match_line_players.any? || l.scored? }
     return if played.empty? || played.any? { |l| l.result.blank? }
     # Wait for the full match: as many decided lines as the league plays
@@ -337,7 +339,7 @@ class MatchesController < ApplicationController
     @match_lines = @match.match_lines.includes(:players).order(position: :asc).to_a
     @player_groups = player_groups(@match)
     @prefill_players = {}
-    @can_read_screenshot = ScoreReader.configured? && @match.result.blank?
+    @can_read_screenshot = ScoreReader.configured? && !@match.line_scores_in?
   end
 
   # Fills the (unsaved) lines from a read: sets, W/L, opponents, our players
@@ -377,7 +379,7 @@ class MatchesController < ApplicationController
       end
     end
     @partner_options = partner_options(@line)
-    @can_read_screenshot = ScoreReader.configured? && @match.result.blank?
+    @can_read_screenshot = ScoreReader.configured? && !@match.line_scores_in?
     false
   end
 

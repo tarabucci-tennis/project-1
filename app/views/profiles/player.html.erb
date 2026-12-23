@@ -364,7 +364,7 @@
         <div class="cr-lmh-controls">
           <p class="cr-deltri-hint" style="margin: 0;">League-website matches come in automatically, including teams you only subbed on. USTA matches come from your own USTA file.</p>
           <div class="cr-lmh-actions">
-            <%= link_to "Add USTA matches", profile_usta_results_path, class: "cr-chip-btn cr-chip-btn-primary" %>
+            <%= link_to "Add USTA matches", profile_usta_results_path, class: "cr-chip-btn cr-chip-btn-primary cr-file-only" %>
             <% if @user.deltri_player_url.present? %>
               <%= button_to "Refresh", refresh_deltri_path, method: :post, class: "cr-chip-btn" %>
             <% else %>

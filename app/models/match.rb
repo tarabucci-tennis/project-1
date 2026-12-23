@@ -86,11 +86,12 @@ class Match < ApplicationRecord
     match_lines.includes(:match_line_players).select { |l| !l.scored? && l.match_line_players.empty? }
   end
 
-  # A teammate can add her own line's score: the match day has come, the team
-  # result isn't in yet, her own line isn't scored yet, and she's on a line or
-  # there's a line left to claim.
+  # A teammate can add her own line's score: the match day has come, her own
+  # line isn't scored yet, and she's on a line or there's a line left to claim.
+  # A team score alone doesn't close it: a USTA Team Summary upload has the
+  # team result but no line scores, and players still add their own lines.
   def can_add_my_score?(user)
-    return false unless user && started? && result.blank?
+    return false unless user && started?
     mine = match_lines.joins(:match_line_players).where(match_line_players: { user_id: user.id }).to_a
     return false if mine.any?(&:scored?)
     return true if mine.any? || on_a_line?(user)
@@ -104,6 +105,12 @@ class Match < ApplicationRecord
   end
 
   # The match day has arrived (scores can be entered).
+  # The team result is in and the lines have their scores. A team result
+  # alone (a USTA Team Summary upload) isn't: its lines can still be added.
+  def line_scores_in?
+    result.present? && match_lines.any?(&:scored?)
+  end
+
   def started?
     match_date.present? && match_date.to_date <= PlayClock.today
   end

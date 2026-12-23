@@ -120,6 +120,18 @@ Never tested against the real API from here (tests use a fake client; request sh
 Tests: `test/integration/screenshot_reader_test.rb`.
 **Captains too (Tara, Dec 11 2026: "this is getting a little bit too complicated"):** the captain's Enter scores page (`matches/edit_results`) has the same photo box; `matches#read_scores` reads ONE picture and fills EVERY line (sets, W/L, players by name, opponents), same caps, nothing saves until Save results. Results-tab "Scores needed" rows use the Schedule's balanced columns (date | opponent | place | status | button) and the WHOLE row opens the score page (`.cr-row-link` stretched over the row; block "RESULTS ROWS" at the end of application.css).
 
+## SIMPLE PHONE SCORES (Tara, Dec 21 2026: "really hard on a phone… I want simplicity all around")
+
+Players never upload files. My Teams opens with an "Add your score" card (`@scores_due` in `teams#index`, `.cr-scores-due`):
+matches from the last 7 days that are over, on teams WITHOUT a league-site link (those sync hourly), where the player
+`can_add_my_score?` (button "Add my score") or a captain/admin has no line scores yet ("Enter scores"); max 3.
+`can_add_my_score?` no longer closes on a team result alone (USTA Team Summary has none of the lines); `fill_team_result`
+never rewrites a result/summary that is already in; `Match#line_scores_in?` gates the screenshot reader. Score pages
+(`edit_my_line`, `edit_results`): photo box first, one tap ("Take or choose a photo" sends it), "or type it below",
+no Feedback pill (`content_for :hide_feedback`; it covered Save). TennisLink file buttons carry `.cr-file-only`
+(hidden ≤720px): Team Summary upload, Upload USTA scorecards/file, scoresheet "Upload Send To Excel file", profile
+"Add USTA matches". Tests: `test/integration/simple_phone_scores_test.rb`.
+
 ## PROFILE BY LEAGUE (Tara, Dec 13 2026: "split my page details by league… I play with different players for different leagues")
 
 Lineup Quick Facts = THIS season (lines on the player's current teams, same split as Teams / Past seasons, plus league-site

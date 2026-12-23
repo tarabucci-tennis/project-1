@@ -58,6 +58,25 @@ class TeamsController < ApplicationController
                           TeamMembership.where(user: current_user, tennis_team_id: team_ids, role: %w[captain co_captain]).pluck(:tennis_team_id)
     end
 
+    # "Add your score" card at the top of My Teams (Tara, Dec 21 2026: uploads
+    # are "really hard on a phone… I want simplicity all around"). Matches from
+    # the last week that are over and still need this person's score: her own
+    # line (players) or the scores (captains). Teams with a league-site link
+    # are skipped: their scores come in by themselves every hour.
+    @scores_due = Match.where(tennis_team_id: team_ids)
+                       .where(match_date: (PlayClock.today - 7).beginning_of_day...(PlayClock.today + 1).beginning_of_day)
+                       .includes(:tennis_team, match_lines: :match_line_players, lineup: :lineup_slots)
+                       .order(match_date: :desc).to_a
+                       .select { |m| m.tennis_team.tenniscores_url.blank? && m.over? }
+                       .filter_map do |m|
+                         if @captain_team_ids.include?(m.tennis_team_id)
+                           [ m, :captain ] unless m.match_lines.any?(&:scored?)
+                         elsif m.can_add_my_score?(current_user)
+                           [ m, :player ]
+                         end
+                       end
+                       .first(3)
+
     # Build a hash of match_id => line_label for the current user's lineup positions
     @my_lineup_lines = {}
     @upcoming_matches.each do |match|

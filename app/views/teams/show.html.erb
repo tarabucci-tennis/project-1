@@ -229,7 +229,7 @@
           <% if @team.usta_refresh_loop? %>
             <%# USTA refresh loop (Tara, Dec 1 2026): pick the Team Summary file and
                 the preview opens straight away; nothing saves until "Save". %>
-            <div class="cr-sync cr-usta-refresh">
+            <div class="cr-sync cr-usta-refresh cr-file-only">
               <% if @team.can_upload_usta_summary?(current_user) %>
                 <%= form_with url: usta_upload_team_path(@team), method: :post, multipart: true, data: { turbo: false }, class: "cr-usta-refresh-form" do %>
                   <label class="cr-btn cr-btn-outline cr-sync-btn cr-usta-refresh-btn">
@@ -245,7 +245,7 @@
           <% end %>
           <% if @team.league_category == "USTA" %>
             <%# Anyone on the team: one or many TennisLink Scorecards, Districts too (Tara, Dec 8 2026). %>
-            <%= link_to "Upload USTA scorecards", usta_upload_team_path(@team), class: "cr-btn cr-btn-outline cr-usta-cards-btn" %>
+            <%= link_to "Upload USTA scorecards", usta_upload_team_path(@team), class: "cr-btn cr-btn-outline cr-usta-cards-btn cr-file-only" %>
           <% end %>
           <% if @is_captain %>
             <%= link_to new_team_match_path(@team), class: "cr-btn cr-btn-gold", style: "padding: 8px 16px; font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap;" do %>
@@ -297,7 +297,7 @@
             <% if auto_synced %>
               They come in from the league site every hour, or tap <strong>Sync scores</strong> to get them now.
             <% elsif @is_captain && usta_team %>
-              Upload the latest TennisLink Team Summary to fill them in.
+              <span class="cr-file-only">Upload the latest TennisLink Team Summary, or </span>tap a match below to type in the scores.
             <% elsif @is_captain %>
               Enter the results to fill them in.
             <% else %>
@@ -305,7 +305,7 @@
             <% end %>
           </div>
           <% if @is_captain && usta_team && !auto_synced %>
-            <%= link_to "Upload USTA file", usta_upload_team_path(@team), class: "cr-chip-btn cr-awaiting-alert-btn" %>
+            <%= link_to "Upload USTA file", usta_upload_team_path(@team), class: "cr-chip-btn cr-awaiting-alert-btn cr-file-only" %>
           <% end %>
         </div>
       <% end %>
@@ -846,7 +846,7 @@
             * Calculation of game-winning percentage does not include defaulted matches.
           </p>
           <p style="margin: 4px 0 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <%= link_to "Upload USTA file", usta_upload_team_path(@team), class: "cr-chip-btn" %>
+            <%= link_to "Upload USTA file", usta_upload_team_path(@team), class: "cr-chip-btn cr-file-only" %>
             <% if @is_captain %><%= link_to "Edit opponent standings", edit_standings_team_path(@team), class: "cr-chip-btn" %><% end %>
             <span style="font-size: 0.75rem; color: var(--cr-text-light);">
               <% if @team.usta_synced_at %>USTA's numbers as of <%= @team.usta_synced_at.in_time_zone("Eastern Time (US & Canada)").strftime("%-m/%-d %-l:%M %p") %>.<% else %>Upload TennisLink's Team Summary (Send To Excel) to fill in the flight.<% end %>

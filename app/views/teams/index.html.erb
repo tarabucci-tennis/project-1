@@ -64,6 +64,27 @@
     </div>
   </div>
 
+  <%# Scores due: one tap from home to the score page (Tara, Dec 21 2026). %>
+  <% if @scores_due.any? %>
+    <section class="cr-scores-due" aria-labelledby="cr-scores-due-title">
+      <h2 class="cr-scores-due-title" id="cr-scores-due-title">Add your score</h2>
+      <% @scores_due.each do |match, role| %>
+        <% team = match.tennis_team %>
+        <div class="cr-scores-due-row">
+          <div class="cr-scores-due-info">
+            <div class="cr-scores-due-match"><%= team.name %> <span class="cr-scores-due-vs">vs <%= match.opponent.presence || "TBD" %></span></div>
+            <div class="cr-scores-due-date"><%= match.match_date.to_date == PlayClock.today ? "Today" : (match.match_date.to_date == PlayClock.today - 1 ? "Yesterday" : match.match_date.strftime("%a, %b %-d")) %></div>
+          </div>
+          <% if role == :captain %>
+            <%= link_to "Enter scores", edit_results_team_match_path(team, match), class: "cr-btn cr-btn-gold cr-scores-due-btn" %>
+          <% else %>
+            <%= link_to "Add my score", my_line_team_match_path(team, match), class: "cr-btn cr-btn-gold cr-scores-due-btn" %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
   <% any_teams = @teams_by_league.values.flatten.any? %>
 
   <% if any_teams %>
