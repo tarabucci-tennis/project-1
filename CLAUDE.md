@@ -484,7 +484,9 @@ venue, ONE action row (Set/Edit lineup, Ask who can play, Ask subs, "Preview opp
 different times; your row in the green tint. Set lineup: help folded into "How to set the lineup", line cards two across ≥900px.
 Test: `match_page_design_test.rb`) → 5 profile/ratings/players (first pass Dec 24: Settings / Site members moved into the profile card's top
 line, no floating buttons; player name = h1 28px serif (24 phones); team league badges a green-tint pill, not black;
-`.cr-rp-page` lost its 16px side inset on computers so Ratings/Friendlies/members match the footer edges) → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+`.cr-rp-page` lost its 16px side inset on computers so Ratings/Friendlies/members match the footer edges) → 6 friendlies + forms (first pass Dec 24: friendly Scores form = Court | Pair 1 | Pair 2 and Set 1 | 2 | 3 in even
+columns, the open form's summary is a heading not a 2nd button, Lock scores at the card's right; Friendlies title + every
+`h1.cr-page-title` on the doodle-free strip; form labels navy) → 7 public home/sign-in/sign-up.
 
 ## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
 
