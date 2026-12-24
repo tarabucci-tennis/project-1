@@ -8874,3 +8874,36 @@ html body .cr-scores-due-btn { flex: 0 0 auto; min-height: 44px; display: inline
   .cr-sr-actions, .cr-sr-pick { width: 100%; }
   .cr-sr-pick { justify-content: center; min-height: 44px; }
 }
+
+/* ═══ MY TEAMS POLISH (design rollout step 3, Dec 24 2026) ═══════════════
+   Page titles sit on a plain page-coloured strip so no ball doodle runs
+   behind them; standings headings are plain letters (no coloured dots on two
+   of five); Upcoming drops the "Upcoming" pill (the tab already says it) and
+   shows 6 later games with a "Show N more games" button; phones get the three
+   header buttons in ONE even row instead of a 2 + 1 stack. */
+html body .cr-page-header {
+  position: relative;
+  z-index: 1;
+  background: var(--cr-bg, #eaf5fc);
+  box-shadow: 0 0 18px 14px var(--cr-bg, #eaf5fc);
+}
+html body .cr-home-st th .cr-st-dot { background: none !important; color: inherit !important; width: auto; height: auto; }
+.cr-my-week-list .cr-band-pill-upcoming { display: none !important; }
+.cr-band-grid > .cr-later-item,
+.cr-band-grid > .cr-later-extra:not([hidden]) { display: contents; }
+.cr-band-grid > .cr-later-more {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 24px;
+}
+@media (max-width: 720px) {
+  body.cr-ctx-teams-index .cr-page-header-actions { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr); }
+  body.cr-ctx-teams-index .cr-page-header-actions > :last-child:nth-child(odd) { grid-column: auto; }
+  body.cr-ctx-teams-index .cr-page-header-actions .cr-btn {
+    min-height: 36px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  body.cr-ctx-teams-index .cr-page-header-actions .cr-menu-panel { top: calc(100% + 6px); }
+}

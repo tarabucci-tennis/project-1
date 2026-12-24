@@ -25,7 +25,7 @@
         <button type="button" class="cr-btn cr-btn-gold cr-btn-compact cr-menu-trigger"
                 data-action="menu#toggle" data-menu-target="trigger"
                 aria-haspopup="true" aria-expanded="false">
-          + New Team <span class="cr-menu-caret" aria-hidden="true">▾</span>
+          + New team <span class="cr-menu-caret" aria-hidden="true">▾</span>
         </button>
         <div class="cr-menu-panel" data-menu-target="panel" role="menu">
           <%= link_to new_team_path, class: "cr-menu-item", role: "menuitem" do %>
@@ -143,8 +143,8 @@
               <tr>
                 <th class="cr-st-n">#</th>
                 <th>Team</th>
-                <th class="cr-st-n"><span class="cr-st-dot cr-st-dot-w" title="Wins">W</span></th>
-                <th class="cr-st-n"><span class="cr-st-dot cr-st-dot-l" title="Losses">L</span></th>
+                <th class="cr-st-n" title="Wins">W</th>
+                <th class="cr-st-n" title="Losses">L</th>
                 <th class="cr-st-n" title="Ties">T</th>
                 <th class="cr-st-n">Win%</th>
                 <th class="cr-st-last-h">Last</th>
@@ -365,17 +365,30 @@
             <% bucket_of = ->(i) { week_bucket(i.is_a?(Match) ? i.match_date : (i.respond_to?(:starts_at) ? i.starts_at : i.event_date)) } %>
             <% bucket_counts = @coming_up_items.map(&bucket_of).tally %>
             <% last_bucket = nil %>
+            <%# "Later" can hold a whole season (30+ cards): show the first few and
+                keep the rest one tap away (design pass, Dec 24 2026). %>
+            <% later_shown = 0 %>
+            <% later_cap = 6 %>
             <% @coming_up_items.each do |match| %>
               <% bucket = bucket_of.call(match) %>
               <% if bucket != last_bucket %>
                 <h3 class="cr-week-head"><%= bucket %> <span class="cr-week-head-count"><%= pluralize(bucket_counts[bucket], "game") %></span></h3>
                 <% last_bucket = bucket %>
               <% end %>
-              <% unless match.is_a?(Match) %>
-                <%= render "teams/event_card", item: match %>
-                <% next %>
+              <% extra = bucket == "Later" && (later_shown += 1) > later_cap %>
+              <% if extra && later_shown == later_cap + 1 %>
+                <button type="button" class="cr-btn cr-btn-outline cr-later-more"
+                        onclick="document.querySelectorAll('.cr-later-extra').forEach(function (el) { el.hidden = false }); this.remove();">
+                  Show <%= pluralize(bucket_counts["Later"] - later_cap, "more game") %>
+                </button>
               <% end %>
-              <%= render "teams/match_band_card", match: match %>
+              <div class="<%= extra ? "cr-later-extra" : "cr-later-item" %>"<%= " hidden" if extra %>>
+                <% if match.is_a?(Match) %>
+                  <%= render "teams/match_band_card", match: match %>
+                <% else %>
+                  <%= render "teams/event_card", item: match %>
+                <% end %>
+              </div>
             <% end %>
           </div>
         <% else %>
