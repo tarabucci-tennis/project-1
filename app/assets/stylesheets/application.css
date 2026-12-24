@@ -8882,7 +8882,9 @@ html body .cr-scores-due-btn { flex: 0 0 auto; min-height: 44px; display: inline
    shows 6 later games with a "Show N more games" button; phones get the three
    header buttons in ONE even row instead of a 2 + 1 stack. */
 html body .cr-page-header,
-html body .cr-page > .cr-page-title {
+html body .cr-page > .cr-page-title,
+html body h1.cr-page-title,
+html body .cr-fr-index-head {
   position: relative;
   z-index: 1;
   background: var(--cr-bg, #eaf5fc);
@@ -9012,3 +9014,37 @@ html body .cr-pp-team-badge .cr-match-date-month { color: #1B2A4A !important; fo
 /* Computers: .cr-rp-page pages (Ratings, Friendlies, members…) had a 16px inset, so their
    cards stopped 16px short of the footer's edges. Same edges as every other page now. */
 @media (min-width: 721px) { html body .cr-rp-page { padding-left: 0; padding-right: 0; } }
+
+/* ═══ FRIENDLY SCORES FORM (design rollout step 6, Dec 24 2026) ═══════════
+   Once the form is open, "+ Add or update a score" is a plain heading, not a
+   second big button above it. Court | Pair 1 | Pair 2 in three even columns;
+   Set 1 | Set 2 | Set 3 in three even columns (label above, a – b below);
+   Your name with Save beside it; the hint last; Lock scores at the right. */
+html body .cr-fr-score-add[open] > summary.cr-btn {
+  background: none !important; color: #1B2A4A !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; min-height: 0 !important; font-family: "Fraunces", Georgia, serif; font-size: 18px; margin: 4px 0 12px;
+}
+html body .cr-fr-score-entry {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; align-items: end; max-width: none;
+}
+html body .cr-fr-score-entry .cr-fr-se-field { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: #1B2A4A; }
+html body .cr-fr-score-entry .cr-fr-se-field select,
+html body .cr-fr-score-entry .cr-fr-se-field input { width: 100%; box-sizing: border-box; min-height: 44px; }
+html body .cr-fr-se-sets { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
+html body .cr-fr-se-set {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px 8px; align-items: center; margin: 0;
+}
+html body .cr-fr-se-set-label { grid-column: 1 / -1; font-size: 14px; font-weight: 600; color: #1B2A4A; }
+html body .cr-fr-se-set input { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; text-align: center; }
+html body .cr-fr-score-entry > input[type=submit] { justify-self: start; min-height: 44px; margin: 0; }
+html body .cr-fr-score-hint { order: 10; grid-column: 1 / -1; margin: 0; font-size: 14px; color: #1B2A4A; }
+html body .cr-fr-scores > form:last-child { display: flex; justify-content: flex-end; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--cr-card-border, #dde3ea); }
+html body .cr-fr-scores > form:last-child .cr-btn { margin: 0; min-height: 36px; }
+@media (max-width: 720px) {
+  html body .cr-fr-score-entry { grid-template-columns: minmax(0, 1fr); }
+  html body .cr-fr-se-sets { gap: 10px; }
+  html body .cr-fr-score-entry > input[type=submit] { justify-self: stretch; }
+}
+html body .cr-fr-scores > .cr-fr-courts-summary { padding-left: 0; padding-right: 0; }
+/* Forms (step 6): labels and the line under the title were grey; the palette says navy for all text. */
+html body .cr-form-col label, html body .cr-form-col > p, html body .cr-form-card label { color: #1B2A4A; }
