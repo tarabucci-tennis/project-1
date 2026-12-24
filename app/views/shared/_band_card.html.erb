@@ -20,7 +20,8 @@
   <%# Two pills on the band: when (date · time) and the status (Upcoming / Completed / Playoffs). %>
   <header class="cr-band-head">
     <span class="cr-band-when"><%= date.strftime("%a, %b %-d") %><% if local_assigns[:time].present? %> · <%= time %><% end %></span>
-    <span class="cr-band-pill"><%= local_assigns[:pill].presence || "Upcoming" %></span>
+    <% pill_text = local_assigns[:pill].presence || "Upcoming" %>
+    <span class="cr-band-pill cr-band-pill-<%= pill_text.parameterize %>"><%= pill_text %></span>
   </header>
   <div class="cr-band-body">
     <div class="cr-band-league"><%= league %></div>

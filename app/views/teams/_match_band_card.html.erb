@@ -26,6 +26,8 @@
   side = match.home_away.present? ? (match.home? ? "Home" : "Away") : (typed_side || (match.home? ? "Home" : (match.away? ? "Away" : nil)))
   status = if match.playoff_like? then "Playoffs" elsif over then "Completed" else "Upcoming" end
   place = match_place_block(match)
+  # A location typed as just "Away"/"Home" repeats the side line: no venue then.
+  place = nil if place && place.name.to_s.strip.match?(/\A(home|away)\z/i) && place.address_lines.empty?
 %>
 <% icons = capture do %>
   <div class="cr-my-week-right">

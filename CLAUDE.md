@@ -474,7 +474,10 @@ Tara's answers: phone team page shows ONE tab at a time; doodles stay but never 
 four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page (done: phones show the tab bar as an even 3-across grid and ONE
 tab at a time, the old ≤720px "hide tabs, stack every panel" rule is gone; 4 stat boxes removed, Players moved into the banner;
 banner eyebrow no longer repeats the team name; "Team colors: not set" only for captains/creator/admins; team-page titles sit
-on a page-coloured strip so doodles never run behind them) → 3 My Teams →
+on a page-coloured strip so doodles never run behind them) → 3 My Teams (done Dec 24: every `.cr-page-header` sits on a soft
+page-coloured strip so doodles stay off titles; standings W/L headings plain; Upcoming hides the redundant "Upcoming" pill and
+shows 6 "Later" games + "Show N more games"; phones get Players & Teams / Ratings / + New team in one row; a location typed as
+just "Away"/"Home" no longer prints as the venue; "+ New team" sentence case. Test: `my_teams_polish_test.rb`) →
 4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
 
 ## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
