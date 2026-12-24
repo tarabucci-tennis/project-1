@@ -23,7 +23,7 @@ class LineupQuickFactsSeasonTest < ActionDispatch::IntegrationTest
     post session_path, params: { email: @me.email, password: "tennis-123" }
   end
 
-  test "quick facts: this season, one row per league, best partner per league" do
+  test "quick facts: this season, one row per league, no best partner" do
     get profile_path
     assert_response :success
     facts = css_select(".cr-lineup-facts").first.text.squish
@@ -34,7 +34,7 @@ class LineupQuickFactsSeasonTest < ActionDispatch::IntegrationTest
     usta = rows.find { |r| r.start_with?("USTA") }
     assert_includes deltri, "Legacy 1"
     assert_includes deltri, "6D 3 of 4"
-    assert_includes deltri, "Heather Partner"
+    assert_not_includes deltri, "Heather Partner"
     assert_includes usta, "KMA Winter"
     assert_includes usta, "1S 2 of 2"
     assert_includes usta, "2 matches"

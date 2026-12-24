@@ -201,14 +201,15 @@ class ProfileCleanupTest < ActionDispatch::IntegrationTest
     post session_path, params: { email: user.email, password: "tennis-123" }
   end
 
-  test "best partner needs 3+ matches; no singles reads 'No singles yet'" do
+  test "no Best partner in Quick Facts; no singles reads 'No singles yet'" do
     sign_in(@me)
     get profile_path
-    # Quick Facts are one row per league now (#430); Best partner is a cell in that row.
-    assert_select ".cr-qf-row [data-label='Best partner'] strong", text: "Clean Partner 1"
+    # Best partner was removed from Quick Facts (owner, Dec 24 2026); partner records cover it.
+    assert_select ".cr-qf-row [data-label='Best partner']", count: 0
+    assert_select ".cr-qf-head", text: /Best partner/i, count: 0
     assert_select ".cr-playing-stat-card", text: /No singles yet/
     assert_no_match(/0 of 0 matches/, response.body)
-    # A 1-0 partner shows her record in "record with each partner", but isn't Best Partner.
+    # Every partner shows her record in "record with each partner".
     assert_select "#partners .cr-pr-row", text: /Clean Partner 2\s*1–0/
   end
 
