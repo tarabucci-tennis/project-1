@@ -342,7 +342,7 @@ body::before{content:"";position:fixed;inset:96px 0 24px 0;z-index:-1;pointer-ev
 /* ===== Site palette (owner, Nov 18 2026): light blue page, white header with a
    navy wordmark + gold ball tile, navy text and buttons, white cards; gold only
    on the ball and active states. No dark blocks. ===== */
-:root{--navy:#1b2a4a;--page:#eaf5fc;--hero:#d6ecf9;--accent:#3F6C8A;--sub:#5f6b7e;--border:#dbe3ec;--text:#1b2a4a;--off:#eaf5fc;}
+:root{--navy:#1b2a4a;--page:#eaf5fc;--hero:#d6ecf9;--accent:#3F6C8A;--sub:#1b2a4a;--border:#dbe3ec;--text:#1b2a4a;--off:#eaf5fc;}
 body{background-color:var(--page);color:var(--text);}
 .cr-header{background:#fff;border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(24,39,64,.05);}
 .cr-logo-name,.cr-logo-name span{color:var(--navy);}
@@ -401,6 +401,9 @@ body::before{opacity:.3;}
 .cr-how h2,.cr-final-cta h2{font-size: 2.25rem;}
 .cr-step h4{font-size: 1.125rem;}
 .cr-hero-panel,.cr-feature{background:var(--card);}
+/* Design pass Dec 24 2026: tiles share one height (they were square, so a two-line title made one taller). */
+.cr-feature{aspect-ratio:auto;min-height:150px;}
+@media (max-width:720px){.cr-feature{min-height:0;}}
 .cr-btn-pill.cr-btn-primary{background:#3F6C8A;color:#fff;border-color:#3F6C8A;}
 .cr-btn-pill.cr-btn-primary:hover{background:#bb9440;}
 @media(max-width:768px){.cr-hero h1{font-size: 2.25rem;}}
@@ -430,8 +433,8 @@ body::before{opacity:.3;}
   <h1>All Your Teams.<br><span class="gold">One App.</span></h1>
   <p>Stop jumping between apps, group chats, and websites for different teams and leagues. Your Court Report puts your schedules, availability, lineups, friendlies, and stats all in one place.</p>
   <div class="cr-cta-row">
-    <a href="<%= signup_path %>" class="cr-btn-pill cr-btn-primary">Get Started — It's Free</a>
-    <a href="<%= login_path %>" class="cr-btn-pill">Sign In</a>
+    <a href="<%= signup_path %>" class="cr-btn-pill cr-btn-primary">Get started, it's free</a>
+    <a href="<%= login_path %>" class="cr-btn-pill">Sign in</a>
   </div>
   </div>
 </section>
@@ -497,7 +500,7 @@ body::before{opacity:.3;}
   <h2>Ready to Ditch the Text Threads?</h2>
   <p>Your Court Report is free for players and captains. Built by a player who got tired of checking four apps a day.</p>
   <div class="cr-cta-row">
-    <a href="<%= signup_path %>" class="cr-btn-pill cr-btn-primary">Create Your Account</a>
+    <a href="<%= signup_path %>" class="cr-btn-pill cr-btn-primary">Create your account</a>
   </div>
 </section>
 
