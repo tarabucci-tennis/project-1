@@ -138,7 +138,8 @@
   <% end %>
 
   <%# ── Lineup Quick Facts: THIS season, one row per league (USTA one row per
-      team): matches, usual line, singles, best partner (Tara, Dec 13 2026).
+      team): matches, usual line, singles (Tara, Dec 13 2026). Best partner removed (Tara, Dec 24 2026):
+      "Your record with each partner" in Playing Stats covers it.
       Whole-career numbers stay in Playing Stats below. ── %>
   <% if @playing_stats.present? && @quick_facts %>
     <% qf = @quick_facts %>
@@ -152,7 +153,6 @@
             <span role="columnheader">Matches</span>
             <span role="columnheader">Usual line</span>
             <span role="columnheader">Singles</span>
-            <span role="columnheader">Best partner</span>
           </div>
           <% qf[:rows].each do |r| %>
             <div class="cr-qf-row" role="row">
@@ -167,15 +167,6 @@
                 <% else %>—<% end %>
               </span>
               <span role="cell" data-label="Singles"><%= r[:singles] > 0 ? pluralize(r[:singles], "match") : "None" %></span>
-              <span role="cell" data-label="Best partner">
-                <% if r[:best_partner] %>
-                  <strong><%= r[:best_partner][:name] %></strong>
-                  <span class="cr-qf-sub"><%= r[:best_partner][:won] %>–<%= r[:best_partner][:total] - r[:best_partner][:won] %> · <%= r[:best_partner][:pct] %>%</span>
-                <% elsif r[:most_partner] %>
-                  <%= r[:most_partner][:name] %>
-                  <span class="cr-qf-sub"><%= pluralize(r[:most_partner][:total], "match") %> together (needs <%= ProfilesController::MIN_SAMPLE %>+ for a %)</span>
-                <% else %>—<% end %>
-              </span>
             </div>
           <% end %>
         </div>

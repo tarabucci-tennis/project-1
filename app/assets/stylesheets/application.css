@@ -8815,7 +8815,7 @@ html body .cr-fr-claim-ask { flex: 1 1 220px; font-weight: 600; font-size: var(-
 }
 /* ── QUICK FACTS BY LEAGUE (owner, Dec 13 2026): one row per league, USTA per team ── */
 .cr-qf-table { border: 1px solid #dde3ea; border-radius: 8px; background: #fff; overflow: hidden; }
-.cr-qf-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, 1.4fr);
+.cr-qf-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px; padding: 12px 16px; border-top: 1px solid #e8edf2; align-items: start; font-size: 14px; color: #1B2A4A; }
 .cr-qf-row:first-child { border-top: 0; }
 .cr-qf-head { background: #E4F3E8; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding-top: 8px; padding-bottom: 8px; }
@@ -8823,12 +8823,10 @@ html body .cr-fr-claim-ask { flex: 1 1 220px; font-weight: 600; font-size: var(-
 .cr-qf-league { font-weight: 700; }
 .cr-qf-teams, .cr-qf-sub { font-size: 12px; font-weight: 500; color: #1B2A4A; }
 .cr-qf-row strong { font-weight: 700; }
-.cr-qf-row [data-label="Best partner"] strong { display: block; }
-.cr-qf-row [data-label="Best partner"] .cr-qf-sub { display: block; }
 .cr-qf-note { margin: 8px 0 0; font-size: 12px; color: #1B2A4A; }
 @media (max-width: 720px) {
   .cr-qf-head { display: none; }
-  .cr-qf-row { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .cr-qf-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; }
   .cr-qf-who { grid-column: 1 / -1; flex-direction: row; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .cr-qf-row [data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 }
