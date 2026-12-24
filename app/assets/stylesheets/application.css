@@ -8990,3 +8990,25 @@ html body .cr-lineup-status { color: #1B2A4A; position: relative; z-index: 2; ma
   html body .cr-lineup-grid > :not(.cr-lineup-line-card) { grid-column: 1 / -1; }
   html body .cr-lineup-line-card { margin: 0; }
 }
+
+/* ═══ PROFILE + RATINGS (design rollout step 5, Dec 24 2026) ═════════════
+   Settings / Site members move into the profile card's top line (no floating
+   buttons above the card); the player's name is the page heading (28px serif);
+   team league badges are a quiet tint pill, not a black block; the Ratings
+   banner and its button line up with the 920 column like every other page. */
+.cr-pp-head-links { display: inline-flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: flex-end; }
+html body .cr-pp-name-text { font-size: 28px; line-height: 1.2; font-weight: 700; margin: 0; display: inline; }
+html body .cr-pp-team-badge {
+  background: var(--cr-court-green-tint, #E4F3E8) !important; color: #1B2A4A !important;
+  border: 1px solid #cfe3d5 !important; border-radius: 8px !important; box-shadow: none !important;
+}
+html body .cr-pp-team-badge .cr-match-date-month { color: #1B2A4A !important; font-weight: 700; letter-spacing: 0.06em; }
+@media (max-width: 720px) {
+  html body .cr-pp-name-text { font-size: 24px; }
+  .cr-pp-head { flex-wrap: wrap; gap: 6px; }
+  .cr-pp-head-links { width: 100%; justify-content: flex-start; gap: 6px 16px; }
+  html body .cr-pp-head-link { font-size: 14px; border-bottom: 0 !important; text-decoration: underline; }
+}
+/* Computers: .cr-rp-page pages (Ratings, Friendlies, members…) had a 16px inset, so their
+   cards stopped 16px short of the footer's edges. Same edges as every other page now. */
+@media (min-width: 721px) { html body .cr-rp-page { padding-left: 0; padding-right: 0; } }
