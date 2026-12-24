@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_180000) do
   create_table "availabilities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "match_id", null: false
@@ -67,6 +67,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.integer "user_id", null: false
     t.index ["user_id", "starts_at"], name: "index_external_events_on_user_id_and_starts_at"
     t.index ["user_id"], name: "index_external_events_on_user_id"
+  end
+
+  create_table "feature_votes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "feature", null: false
+    t.boolean "liked", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "feature"], name: "index_feature_votes_on_user_id_and_feature", unique: true
+    t.index ["user_id"], name: "index_feature_votes_on_user_id"
   end
 
   create_table "feedbacks", force: :cascade do |t|
@@ -437,6 +447,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
   add_foreign_key "availabilities", "users"
   add_foreign_key "division_teams", "tennis_teams"
   add_foreign_key "external_events", "users"
+  add_foreign_key "feature_votes", "users"
   add_foreign_key "feedbacks", "users"
   add_foreign_key "friendlies", "users", column: "organizer_id"
   add_foreign_key "friendly_scores", "friendlies"

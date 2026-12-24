@@ -24,6 +24,8 @@ Rails.application.routes.draw do
   get "admin/members", to: "admin#members", as: :admin_members
   # Beta feedback (Tara, Nov 24 2026).
   post  "feedback", to: "feedbacks#create", as: :feedback
+  # Private thumbs up or down on features (Tara, Dec 24 2026).
+  post  "feature-votes", to: "feature_votes#create", as: :feature_votes
   get   "admin/feedback", to: "feedbacks#index", as: :admin_feedback
   get   "admin/score-reads", to: "admin#score_reads", as: :admin_score_reads
   delete "admin/feedback/:id", to: "feedbacks#destroy", as: :admin_feedback_item

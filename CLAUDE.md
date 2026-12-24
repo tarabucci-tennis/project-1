@@ -132,6 +132,14 @@ no Feedback pill (`content_for :hide_feedback`; it covered Save). TennisLink fil
 (hidden ≤720px): Team Summary upload, Upload USTA scorecards/file, scoresheet "Upload Send To Excel file", profile
 "Add USTA matches". Tests: `test/integration/simple_phone_scores_test.rb`.
 
+## THUMBS UP OR DOWN (Tara, Dec 24 2026: "let's have players get a private thumbs up or down on features")
+
+One quiet question above the footer on the main feature pages (`shared/_feature_vote`, rendered by the main layout, CSS in
+beta.css). Which pages ask, and the wording, live in one list: `FeatureVote::FEATURES`. One answer per player per feature;
+tap the same thumb again to take it back; thumbs down offers "Tell us what to fix" (opens the Feedback popup). It's a Turbo
+frame, so answering never reloads a half-typed score or lineup. PRIVATE: players never see votes or totals; only admins do,
+with names, at the top of /admin/feedback. Tests: `test/integration/feature_votes_test.rb`.
+
 ## PROFILE BY LEAGUE (Tara, Dec 13 2026: "split my page details by league… I play with different players for different leagues")
 
 Lineup Quick Facts = THIS season (lines on the player's current teams, same split as Teams / Past seasons, plus league-site

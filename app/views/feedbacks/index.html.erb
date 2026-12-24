@@ -2,7 +2,23 @@
 <%# Admin only: what players sent from the Beta tag and welcome card. %>
 <div class="cr-rp-page cr-rp-narrow">
   <h1 class="cr-rp-name">Beta feedback</h1>
-  <p class="cr-fr-courts-summary">Only admins see this page. Newest first. <%= pluralize(@feedbacks.size, "message") %>.</p>
+  <p class="cr-fr-courts-summary">Only admins see this page.</p>
+
+  <h2 class="cr-fv-h">Thumbs up or down</h2>
+  <div class="cr-rp-card cr-fv-table">
+    <% FeatureVote::FEATURES.each do |key, feature| %>
+      <% up, down = (@votes[key] || []).partition(&:liked) %>
+      <div class="cr-fv-row">
+        <div class="cr-fv-name"><%= feature.name %></div>
+        <% [ [ "Up", up ], [ "Down", down ] ].each do |label, votes| %>
+          <div class="cr-fv-cell"><strong><%= label %> <%= votes.size %></strong><% if votes.any? %><span><%= votes.map { |v| v.user.name }.join(", ") %></span><% end %></div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <h2 class="cr-fv-h">Messages</h2>
+  <p class="cr-fr-courts-summary">Newest first. <%= pluralize(@feedbacks.size, "message") %>.</p>
   <% if @feedbacks.empty? %>
     <p class="cr-coming-up-empty">No feedback yet. Players send it from the Feedback button at the bottom right of every page.</p>
   <% else %>
