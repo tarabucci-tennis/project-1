@@ -478,7 +478,11 @@ on a page-coloured strip so doodles never run behind them) → 3 My Teams (done 
 page-coloured strip so doodles stay off titles; standings W/L headings plain; Upcoming hides the redundant "Upcoming" pill and
 shows 6 "Later" games + "Show N more games"; phones get Players & Teams / Ratings / + New team in one row; a location typed as
 just "Away"/"Home" no longer prints as the venue; "+ New team" sentence case. Test: `my_teams_polish_test.rb`) →
-4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+4 match/lineup (done Dec 24: match page = one white `.cr-mh` header card, opponent as the 36px title, date · time · side,
+venue, ONE action row (Set/Edit lineup, Ask who can play, Ask subs, "Preview opponent") with share + calendar icons at its end
+(top-right corner on phones); lineup card has a "Lineup" title strip with Share lineup; Time column only when lines start at
+different times; your row in the green tint. Set lineup: help folded into "How to set the lineup", line cards two across ≥900px.
+Test: `match_page_design_test.rb`) → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
 
 ## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
 
