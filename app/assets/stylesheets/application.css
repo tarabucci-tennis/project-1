@@ -8884,7 +8884,8 @@ html body .cr-scores-due-btn { flex: 0 0 auto; min-height: 44px; display: inline
 html body .cr-page-header,
 html body .cr-page > .cr-page-title,
 html body h1.cr-page-title,
-html body .cr-fr-index-head {
+html body .cr-fr-index-head,
+html body .cr-landing-headline {
   position: relative;
   z-index: 1;
   background: var(--cr-bg, #eaf5fc);
@@ -9048,3 +9049,10 @@ html body .cr-fr-scores > form:last-child .cr-btn { margin: 0; min-height: 36px;
 html body .cr-fr-scores > .cr-fr-courts-summary { padding-left: 0; padding-right: 0; }
 /* Forms (step 6): labels and the line under the title were grey; the palette says navy for all text. */
 html body .cr-form-col label, html body .cr-form-col > p, html body .cr-form-card label { color: #1B2A4A; }
+/* Public pages (step 7): sign-in feature tiles share one height (they were square, so a
+   three-line description made one taller than its neighbours). */
+@media (min-width: 721px) { html body .cr-landing-feature { aspect-ratio: auto; min-height: 140px; } }
+/* Sign-up badge = the site's deep-green tile with the drawn ball (no emoji); auth labels navy. */
+html body .cr-auth-logo { background: var(--cr-deep-green, #1B6B5A) !important; display: flex; align-items: center; justify-content: center; }
+.cr-auth-logo-img { width: 30px; height: 30px; display: block; }
+html body .cr-auth-card label { color: #1B2A4A; }

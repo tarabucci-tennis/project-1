@@ -3,9 +3,10 @@
 <div class="cr-auth-page">
   <div class="cr-auth-card">
     <div class="cr-auth-logo">
-      <span class="cr-auth-logo-ball">🎾</span>
+      <%# The drawn ball, like the header logo: the emoji showed a racket on some phones (Dec 24 2026). %>
+      <img class="cr-auth-logo-img" src="<%= asset_path("logo-ball.svg") %>" alt="" width="30" height="30">
     </div>
-    <h1 class="cr-auth-title">Sign Up</h1>
+    <h1 class="cr-auth-title">Sign up</h1>
     <p class="cr-auth-sub">Create your free Court Report account</p>
     <ul class="cr-auth-perks" aria-label="What you get">
       <% [ "Schedules", "Availability", "Lineups", "Friendlies", "Ratings", "Stats" ].each do |perk| %>
