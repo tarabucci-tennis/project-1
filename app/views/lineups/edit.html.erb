@@ -58,9 +58,11 @@
     </div>
   <% end %>
 
-  <p class="cr-lineup-help" style="font-size: 0.875rem; color: var(--cr-text-muted); margin-bottom: 16px; padding: 12px 14px; background: var(--cr-court-green-tint, #E4F3E8); border-left: 3px solid var(--cr-gold); border-radius: 6px;">
-    Tap a name and then the line, or pick from each line's list. Tap <strong>&times;</strong> to take a player off a line, or <strong>Clear lineup</strong> to start over (nothing changes until you save). For a sub who isn't on the team, choose <strong>+ Write in a sub…</strong> at the bottom of the list and type their name. Leave <strong>Already confirmed</strong> checked if you've already gotten a yes via text or in person — those players won't get an email asking them to confirm again. Uncheck it only if you want the app to email the player and ask.
-  </p>
+  <%# Folded away (design rollout step 4, Dec 24 2026): the page works without reading it. %>
+  <details class="cr-lineup-help">
+    <summary>How to set the lineup</summary>
+    <p>Tap a name and then the line, or pick from each line's list. Tap <strong>&times;</strong> to take a player off a line, or <strong>Clear lineup</strong> to start over (nothing changes until you save). For a sub who isn't on the team, choose <strong>+ Write in a sub…</strong> at the bottom of the list and type their name. Leave <strong>Already confirmed</strong> checked if you've already gotten a yes via text or in person — those players won't get an email asking them to confirm again. Uncheck it only if you want the app to email the player and ask.</p>
+  </details>
 
   <% if @prefill_kind == :usual %>
     <p class="cr-lineup-carry">

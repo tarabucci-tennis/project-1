@@ -4,54 +4,42 @@
 
   <%= link_to "← #{@team.name}", team_path(@team), class: "cr-back-link" %>
 
-  <%# ── Match header bar ── %>
-  <div class="cr-lineup-match-header">
-    <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-      <span style="font-weight: 800; font-size: 1rem;">
-        <%= @match.match_date.strftime("%b %-d").upcase %>
-        <% if @match.time_label %>
-          <span style="font-weight: 400; color: var(--cr-text-muted);"> · <%= @match.time_label %></span>
-        <% end %>
-      </span>
-      <% if @match.home? %>
-        <span class="cr-my-week-badge-home">Home</span>
-      <% elsif @match.away? %>
-        <span class="cr-my-week-badge-away">Away</span>
-      <% end %>
-      <span style="color: var(--cr-text-muted);">vs</span>
-      <span style="font-weight: 700;"><%= @match.opponent %></span>
-    </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <%= render "matches/share_button", match: @match, icon_only: true %>
-      <a href="<%= google_calendar_url(@match) %>" target="_blank" rel="noopener" class="cr-cal-btn" title="Add to Google Calendar">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      </a>
-      <% if @is_captain && !@match.finished? %>
-        <%# Once anyone is on a line (posted or draft), the same button edits it. %>
-        <% lineup_started = @lineup&.lineup_slots&.where&.not(user_id: nil)&.exists? %>
-        <%= link_to (lineup_started ? "Edit lineup" : "Set lineup"), edit_team_match_lineup_path(@team, @match), class: "cr-btn cr-btn-gold cr-set-lineup-btn" %>
-      <% end %>
-    </div>
-  </div>
-
-  <% if @match.venue %>
-    <div style="margin-top: 8px;"><%= render "matches/venue", venue: @match.venue %></div>
-  <% end %>
-
-  <%# Captains: ask who can play / ask subs. Everyone, before the match: preview the other team
-      (players, records, usual partners). One row of buttons. %>
+  <%# ── Match header (design rollout step 4, Dec 24 2026): one white card with
+      the opponent as the page title, when · side on one line, the place, then
+      ONE row of actions (main button first, share + calendar icons at the end). ── %>
   <% show_poll = @is_captain && !@match.finished? %>
   <% show_preview = @match.opponent.present? && !@match.finished? %>
-  <% if show_poll || show_preview %>
-    <div class="cr-lineup-share-row cr-op-share-row">
+  <% lineup_started = @lineup&.lineup_slots&.where&.not(user_id: nil)&.exists? %>
+  <header class="cr-mh">
+    <div class="cr-mh-eyebrow"><%= @team.league_label %> · <%= @team.name %></div>
+    <h1 class="cr-mh-title"><span class="cr-mh-vs">vs</span> <%= @match.opponent %></h1>
+    <div class="cr-mh-meta">
+      <span><%= @match.match_date.strftime("%a, %b %-d") %></span>
+      <% if @match.time_label %><span><%= @match.time_label %></span><% end %>
+      <% if @match.home? %><span class="cr-mh-side">Home</span><% elsif @match.away? %><span class="cr-mh-side">Away</span><% end %>
+    </div>
+    <% if @match.venue %>
+      <div class="cr-mh-venue"><%= render "matches/venue", venue: @match.venue %></div>
+    <% end %>
+    <div class="cr-mh-actions">
+      <% if @is_captain && !@match.finished? %>
+        <%# Once anyone is on a line (posted or draft), the same button edits it. %>
+        <%= link_to (lineup_started ? "Edit lineup" : "Set lineup"), edit_team_match_lineup_path(@team, @match), class: "cr-btn cr-btn-gold cr-set-lineup-btn" %>
+      <% end %>
       <% if show_poll %><%= render "matches/poll_share_button", match: @match %><%= render "matches/sub_poll_share_button", match: @match %><% end %>
       <% if show_preview %>
-        <%= link_to preview_team_match_path(@team, @match), class: "cr-btn cr-btn-outline cr-op-btn" do %><%= icon(:users, size: 16) %> Preview <%= @match.opponent %><% end %>
+        <%= link_to preview_team_match_path(@team, @match), class: "cr-btn cr-btn-outline cr-op-btn" do %><%= icon(:users, size: 16) %> Preview opponent<% end %>
       <% end %>
+      <span class="cr-mh-icons">
+        <%= render "matches/share_button", match: @match, icon_only: true %>
+        <a href="<%= google_calendar_url(@match) %>" target="_blank" rel="noopener" class="cr-cal-btn" title="Add to Google Calendar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </a>
+      </span>
     </div>
-  <% end %>
+  </header>
 
   <%# ── Scores: once the match day arrives there's always a place for them,
       with one "Enter scores" / "Edit scores" button for captains. ── %>
@@ -84,10 +72,13 @@
 
   <%# ── Lineup table ── %>
   <% if @lineup&.published? && @slots&.any? %>
-    <div class="cr-lineup-share-row">
-      <%= render "matches/lineup_share_button", match: @match %>
-    </div>
-    <div class="cr-lineup-table">
+    <%# Times show only when lines start at different times (most matches: one time, already in the header). %>
+    <% show_times = @slots.map(&:effective_start_time).uniq.size > 1 %>
+    <div class="cr-lineup-table<%= " cr-lineup-no-time" unless show_times %>">
+      <div class="cr-lineup-table-title">
+        <span>Lineup</span>
+        <%= render "matches/lineup_share_button", match: @match %>
+      </div>
       <div class="cr-lineup-table-header">
         <span class="cr-lineup-col-time">Time</span>
         <span class="cr-lineup-col-line">Line</span>

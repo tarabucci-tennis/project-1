@@ -53,7 +53,7 @@ class OpponentPreviewTest < ActionDispatch::IntegrationTest
 
   test "the match page and the schedule link to the preview" do
     get team_match_path(@team, @upcoming)
-    assert_select "a[href=?]", preview_team_match_path(@team, @upcoming), text: /Preview Net Ninjas/
+    assert_select "a[href=?]", preview_team_match_path(@team, @upcoming), text: /Preview opponent/
 
     get team_path(@team)
     assert_select "a[href=?]", preview_team_match_path(@team, @upcoming)
