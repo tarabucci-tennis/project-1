@@ -21,7 +21,8 @@ const SIGNED_IN = [
   '/admin/members', '/admin/feedback', '/about', '/privacy',
 ];
 const SIGNED_OUT = ['/', '/login', '/signup', '/forgot-password', '/about', '/terms'];
-const WIDTHS = [390, 820, 1024, 1280];
+// WIDTHS=390,820 limits a run; two halves can run side by side.
+const WIDTHS = (process.env.WIDTHS || '390,820,1024,1280').split(',').map(Number);
 
 const detect = () => {
   const out = [];
@@ -87,7 +88,8 @@ const detect = () => {
         await p.fill('input[name=email]', process.env.CHECK_EMAIL);
         const pw = await p.$('input[name=password]'); if (pw) await pw.fill(process.env.CHECK_PASSWORD || '');
         await p.click('button[type=submit], input[type=submit]');
-        await p.waitForLoadState('networkidle');
+        // A resting mouse over a team link starts a preload that never counts as idle.
+        await p.waitForURL(u => !String(u).includes('/login'));
       }
       for (const path of (signedIn ? SIGNED_IN : SIGNED_OUT)) {
         if (ONLY && !path.includes(ONLY)) continue;

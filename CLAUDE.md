@@ -490,6 +490,11 @@ columns, the open form's summary is a heading not a 2nd button, Lock scores at t
 "Create your account"; home + sign-in feature tiles share one height (were square); home grey text → navy; sign-up badge =
 deep-green tile with the drawn ball, no 🎾 emoji; "Sign up" title; sign-in headline on the doodle-free strip).
 
+**Tablet + stats pass (Dec 25 2026, block "TABLET + STATS PASS"):** fixed the title strip covering the line under page titles (bug from
+#442); 720–899px: team banner two columns, schedule and Availability rows on one line; match page uses the page's full column;
+phones: a player's rating history = one card per match (`.cr-rp-hist`; it used to hide opponents and push the score off
+screen), Recent Matches two-line rows. Judge stats pages with sample line scores in the local database (none are seeded).
+
 ## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
 
 Tara checks pages at TABLET width too (~820px), not just phone and 1280. Before shipping any visual change run the
