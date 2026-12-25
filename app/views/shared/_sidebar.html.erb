@@ -51,6 +51,10 @@
       <%= icon(:star, size: 17) %><span>Ratings</span>
     <% end %>
   <% end %>
+  <%# Opens the feedback popup. It was a floating button that sat on top of other buttons. %>
+  <button type="button" class="cr-sb-link cr-sb-feedback" popovertarget="cr-beta-pop" data-action="click->sidebar#close">
+    <%= icon(:chat, size: 17) %><span>Feedback</span><small>Still in beta</small>
+  </button>
 
   <% if sidebar_teams.any? %>
     <div class="cr-sb-h">Teams</div>

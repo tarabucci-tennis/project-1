@@ -32,8 +32,9 @@
         <% end %>
         <%# "Beta" tag next to the logo; tap it for a feedback popup (Tara, Nov 24 2026). %>
         <%= render "shared/beta_popover" %>
-        <%# Not on score pages: it covered the Save button on phones (Dec 21 2026). %>
-        <%= render "shared/feedback_fab" unless content_for?(:hide_feedback) %>
+        <%# Signed in, Feedback is in the left menu (the floating button covered other buttons).
+            Signed out there is no menu, so the button stays. %>
+        <%= render "shared/feedback_fab" unless current_user %>
 
         <div class="cr-header-right">
           <% if current_user %>
