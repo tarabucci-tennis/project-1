@@ -4,16 +4,6 @@
 
   <%= link_to "← Back", :back, class: "cr-back-link" %>
 
-  <% if @is_self %>
-    <%# Phones hide the header name menu, so these links live here too. %>
-    <div class="cr-founder-links">
-      <%= link_to "Settings →", settings_path, class: "cr-btn cr-btn-outline cr-btn-compact" %>
-      <% if current_user&.admin? %>
-        <%= link_to "Site members →", admin_members_path, class: "cr-btn cr-btn-outline cr-btn-compact" %>
-      <% end %>
-    </div>
-  <% end %>
-
   <%# ── Player Profile card — clean, Court Report's own rating (no TennisRecord) ── %>
   <%
     gender  = @teams.map { |t| t.gender.presence }.compact.first
@@ -25,7 +15,15 @@
   <div class="cr-pp">
     <div class="cr-pp-head">
       <span class="cr-pp-head-title"><%= @is_self ? "My Profile" : "Player Profile" %></span>
-      <a href="#cr-advanced-stats" class="cr-pp-head-link">Advanced Player Stats ↓</a>
+      <%# Settings / Site members sit in the card's top line (they floated above it before;
+          phones hide the header name menu, so they stay on the page). Design pass Dec 24 2026. %>
+      <span class="cr-pp-head-links">
+        <% if @is_self %>
+          <%= link_to "Settings", settings_path, class: "cr-pp-head-link" %>
+          <% if current_user&.admin? %><%= link_to "Site members", admin_members_path, class: "cr-pp-head-link" %><% end %>
+        <% end %>
+        <a href="#cr-advanced-stats" class="cr-pp-head-link">Advanced Player Stats ↓</a>
+      </span>
     </div>
 
     <div class="cr-pp-body">
@@ -35,7 +33,7 @@
             <%# Name and city sit on one line; the city never splits ("Villanova, / PA"),
                 it moves under the name as a whole when the name is long. %>
             <div class="cr-pp-name">
-              <span class="cr-pp-name-text"><%= @user.name %></span>
+              <h1 class="cr-pp-name-text"><%= @user.name %></h1>
               <% if @user.location.present? %><span class="cr-pp-loc"><%= @user.location %></span><% end %>
             </div>
             <div class="cr-pp-sub">

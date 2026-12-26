@@ -8874,3 +8874,270 @@ html body .cr-scores-due-btn { flex: 0 0 auto; min-height: 44px; display: inline
   .cr-sr-actions, .cr-sr-pick { width: 100%; }
   .cr-sr-pick { justify-content: center; min-height: 44px; }
 }
+
+/* ═══ MY TEAMS POLISH (design rollout step 3, Dec 24 2026) ═══════════════
+   Page titles sit on a plain page-coloured strip so no ball doodle runs
+   behind them; standings headings are plain letters (no coloured dots on two
+   of five); Upcoming drops the "Upcoming" pill (the tab already says it) and
+   shows 6 later games with a "Show N more games" button; phones get the three
+   header buttons in ONE even row instead of a 2 + 1 stack. */
+html body .cr-page-header,
+html body .cr-page > .cr-page-title,
+html body h1.cr-page-title,
+html body .cr-fr-index-head,
+html body .cr-landing-headline {
+  position: relative;
+  z-index: 1;
+  background: var(--cr-bg, #eaf5fc);
+  box-shadow: 0 0 18px 14px var(--cr-bg, #eaf5fc);
+}
+html body .cr-home-st th .cr-st-dot { background: none !important; color: inherit !important; width: auto; height: auto; }
+.cr-my-week-list .cr-band-pill-upcoming { display: none !important; }
+.cr-band-grid > .cr-later-item,
+.cr-band-grid > .cr-later-extra:not([hidden]) { display: contents; }
+.cr-band-grid > .cr-later-more {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 24px;
+}
+@media (max-width: 720px) {
+  body.cr-ctx-teams-index .cr-page-header-actions { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr); }
+  body.cr-ctx-teams-index .cr-page-header-actions > :last-child:nth-child(odd) { grid-column: auto; }
+  body.cr-ctx-teams-index .cr-page-header-actions .cr-btn {
+    min-height: 36px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  body.cr-ctx-teams-index .cr-page-header-actions .cr-menu-panel { top: calc(100% + 6px); }
+}
+
+/* ═══ MATCH PAGE (design rollout step 4, Dec 24 2026) ═══════════════════
+   One white header card: small eyebrow (league · team), the opponent as the
+   page title (Fraunces), date · time · side, the place, then ONE row of
+   actions with share + calendar icons at its end. The lineup card carries its
+   own title strip with Share lineup; the Time column hides when every line
+   starts at the match time; your own row uses the green tint. */
+.cr-mh {
+  background: #fff;
+  border: 1px solid var(--cr-card-border, #dde3ea);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin: 12px 0 16px;
+}
+.cr-mh-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1B2A4A; margin-bottom: 6px; }
+html body .cr-mh-title {
+  font-family: "Fraunces", Georgia, serif; font-size: 36px; line-height: 1.15; font-weight: 700;
+  color: #1B2A4A; margin: 0; text-align: left; text-transform: none; letter-spacing: 0;
+}
+.cr-mh-vs { font-family: "Inter", system-ui, sans-serif; font-size: 18px; font-weight: 500; margin-right: 4px; }
+.cr-mh-meta { display: flex; flex-wrap: wrap; gap: 6px 0; margin-top: 8px; font-size: 16px; font-weight: 600; color: #1B2A4A; }
+.cr-mh-meta > span + span::before { content: "·"; margin: 0 8px; font-weight: 400; }
+.cr-mh-venue { margin-top: 8px; font-size: 14px; }
+.cr-mh-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--cr-card-border, #dde3ea);
+}
+.cr-mh-actions > .cr-btn, .cr-mh-actions > .cr-chip-btn {
+  min-height: 44px; margin: 0; display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 8px; font-size: 14px; padding: 0 16px; white-space: nowrap;
+}
+.cr-mh-actions > .cr-chip-btn { background: #fff; border: 1px solid #b9c6d4; color: #1B2A4A; font-weight: 600; }
+.cr-mh-icons { display: inline-flex; gap: 8px; margin-left: auto; }
+.cr-mh { position: relative; }
+html body .cr-mh-icons .cr-cal-btn, html body .cr-mh-icons .cr-share-icon {
+  width: 44px !important; height: 44px !important; padding: 0 !important; margin: 0 !important; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #b9c6d4; border-radius: 8px; background: #fff; color: #1B2A4A;
+}
+.cr-lineup-table-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; border-bottom: 1px solid var(--cr-card-border, #dde3ea);
+  font-family: "Fraunces", Georgia, serif; font-size: 18px; font-weight: 700; color: #1B2A4A;
+}
+.cr-lineup-table-title .cr-chip-btn {
+  min-height: 36px; border-radius: 8px; border: 1px solid #b9c6d4; background: #fff; color: #1B2A4A;
+  font-family: "Inter", system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+html body .cr-lineup-table { border-radius: 14px; border-color: var(--cr-card-border, #dde3ea); }
+html body .cr-lineup-table-header { font-size: 12px; color: #1B2A4A; border-bottom-width: 1px; }
+html body .cr-lineup-no-time .cr-lineup-table-header,
+html body .cr-lineup-no-time .cr-lineup-table-row { grid-template-columns: 64px minmax(0, 1fr) 130px; }
+.cr-lineup-no-time .cr-lineup-col-time { display: none; }
+html body .cr-lineup-row-you { background: var(--cr-court-green-tint, #E4F3E8); }
+html body .cr-lineup-status-confirmed { color: var(--cr-deep-green, #1B6B5A); }
+@media (max-width: 720px) {
+  .cr-mh { padding: 18px 16px; }
+  html body .cr-mh-title { font-size: 28px; }
+  html body .cr-mh-actions > .cr-btn, html body .cr-mh-actions > .cr-chip-btn {
+    flex: 1 1 calc(50% - 5px); width: auto; justify-content: center; font-size: 14px; padding: 0 8px;
+  }
+  html body .cr-mh-actions > .cr-set-lineup-btn { flex-basis: 100%; font-size: 16px !important; min-height: 44px !important; padding: 0 16px !important; }
+  /* Phones: share + calendar sit in the card's top-right corner, not on a row of their own. */
+  .cr-mh-icons { position: absolute; top: 14px; right: 14px; margin: 0; }
+  html body .cr-mh-icons .cr-cal-btn, html body .cr-mh-icons .cr-share-icon { width: 36px !important; height: 36px !important; }
+  .cr-mh-eyebrow, html body .cr-mh-title { padding-right: 84px; }
+  html body .cr-lineup-table-title .cr-chip-btn { width: auto; flex: 0 0 auto; }
+  html body .cr-lineup-no-time .cr-lineup-table-header,
+  html body .cr-lineup-no-time .cr-lineup-table-row { grid-template-columns: 44px minmax(0, 1fr) 96px; }
+}
+
+/* Set lineup (step 4): help folded into one quiet line; line cards two across
+   on computers so each card isn't a select box with an empty right half. */
+.cr-lineup-help { margin: 0 0 16px; background: #fff; border: 1px solid var(--cr-card-border, #dde3ea); border-radius: 14px; }
+.cr-lineup-help > summary { cursor: pointer; padding: 12px 16px; font-size: 14px; font-weight: 600; color: #1B2A4A; }
+.cr-lineup-help > p { margin: 0; padding: 0 16px 14px; font-size: 14px; line-height: 1.5; color: #1B2A4A; }
+html body .cr-lineup-status { color: #1B2A4A; position: relative; z-index: 2; margin-top: 10px; }
+@media (min-width: 900px) {
+  html body .cr-lineup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  html body .cr-lineup-grid > :not(.cr-lineup-line-card) { grid-column: 1 / -1; }
+  html body .cr-lineup-line-card { margin: 0; }
+}
+
+/* ═══ PROFILE + RATINGS (design rollout step 5, Dec 24 2026) ═════════════
+   Settings / Site members move into the profile card's top line (no floating
+   buttons above the card); the player's name is the page heading (28px serif);
+   team league badges are a quiet tint pill, not a black block; the Ratings
+   banner and its button line up with the 920 column like every other page. */
+.cr-pp-head-links { display: inline-flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: flex-end; }
+html body .cr-pp-name-text { font-size: 28px; line-height: 1.2; font-weight: 700; margin: 0; display: inline; }
+html body .cr-pp-team-badge {
+  background: var(--cr-court-green-tint, #E4F3E8) !important; color: #1B2A4A !important;
+  border: 1px solid #cfe3d5 !important; border-radius: 8px !important; box-shadow: none !important;
+}
+html body .cr-pp-team-badge .cr-match-date-month { color: #1B2A4A !important; font-weight: 700; letter-spacing: 0.06em; }
+@media (max-width: 720px) {
+  html body .cr-pp-name-text { font-size: 24px; }
+  .cr-pp-head { flex-wrap: wrap; gap: 6px; }
+  .cr-pp-head-links { width: 100%; justify-content: flex-start; gap: 6px 16px; }
+  html body .cr-pp-head-link { font-size: 14px; border-bottom: 0 !important; text-decoration: underline; }
+}
+/* Computers: .cr-rp-page pages (Ratings, Friendlies, members…) had a 16px inset, so their
+   cards stopped 16px short of the footer's edges. Same edges as every other page now. */
+@media (min-width: 721px) { html body .cr-rp-page { padding-left: 0; padding-right: 0; } }
+
+/* ═══ FRIENDLY SCORES FORM (design rollout step 6, Dec 24 2026) ═══════════
+   Once the form is open, "+ Add or update a score" is a plain heading, not a
+   second big button above it. Court | Pair 1 | Pair 2 in three even columns;
+   Set 1 | Set 2 | Set 3 in three even columns (label above, a – b below);
+   Your name with Save beside it; the hint last; Lock scores at the right. */
+html body .cr-fr-score-add[open] > summary.cr-btn {
+  background: none !important; color: #1B2A4A !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; min-height: 0 !important; font-family: "Fraunces", Georgia, serif; font-size: 18px; margin: 4px 0 12px;
+}
+html body .cr-fr-score-entry {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; align-items: end; max-width: none;
+}
+html body .cr-fr-score-entry .cr-fr-se-field { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: #1B2A4A; }
+html body .cr-fr-score-entry .cr-fr-se-field select,
+html body .cr-fr-score-entry .cr-fr-se-field input { width: 100%; box-sizing: border-box; min-height: 44px; }
+html body .cr-fr-se-sets { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
+html body .cr-fr-se-set {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px 8px; align-items: center; margin: 0;
+}
+html body .cr-fr-se-set-label { grid-column: 1 / -1; font-size: 14px; font-weight: 600; color: #1B2A4A; }
+html body .cr-fr-se-set input { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; text-align: center; }
+html body .cr-fr-score-entry > input[type=submit] { justify-self: start; min-height: 44px; margin: 0; }
+html body .cr-fr-score-hint { order: 10; grid-column: 1 / -1; margin: 0; font-size: 14px; color: #1B2A4A; }
+html body .cr-fr-scores > form:last-child { display: flex; justify-content: flex-end; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--cr-card-border, #dde3ea); }
+html body .cr-fr-scores > form:last-child .cr-btn { margin: 0; min-height: 36px; }
+@media (max-width: 720px) {
+  html body .cr-fr-score-entry { grid-template-columns: minmax(0, 1fr); }
+  html body .cr-fr-se-sets { gap: 10px; }
+  html body .cr-fr-score-entry > input[type=submit] { justify-self: stretch; }
+}
+html body .cr-fr-scores > .cr-fr-courts-summary { padding-left: 0; padding-right: 0; }
+/* Forms (step 6): labels and the line under the title were grey; the palette says navy for all text. */
+html body .cr-form-col label, html body .cr-form-col > p, html body .cr-form-card label { color: #1B2A4A; }
+/* Public pages (step 7): sign-in feature tiles share one height (they were square, so a
+   three-line description made one taller than its neighbours). */
+@media (min-width: 721px) { html body .cr-landing-feature { aspect-ratio: auto; min-height: 140px; } }
+/* Sign-up badge = the site's deep-green tile with the drawn ball (no emoji); auth labels navy. */
+html body .cr-auth-logo { background: var(--cr-deep-green, #1B6B5A) !important; display: flex; align-items: center; justify-content: center; }
+.cr-auth-logo-img { width: 30px; height: 30px; display: block; }
+html body .cr-auth-card label { color: #1B2A4A; }
+
+/* ═══ TABLET + STATS PASS (Dec 25 2026) ═══════════════════════════════════
+   Checked at 390 / 820 / 1280 with sample scores. */
+/* The plain strip behind a page title was painting over the line under it. */
+html body .cr-page-header h1.cr-page-title,
+html body .cr-lu-head h1.cr-page-title,
+html body .cr-lookup-head h1.cr-page-title { box-shadow: none; }
+html body .cr-lu-head, html body .cr-lookup-head {
+  position: relative; z-index: 1; background: var(--cr-bg, #eaf5fc); box-shadow: 0 0 14px 8px var(--cr-bg, #eaf5fc);
+}
+html body .cr-home-subtitle,
+html body h1.cr-page-title + p {
+  position: relative; z-index: 2; color: #1B2A4A;
+}
+/* Tablets: the team banner fills its right side, and schedule and availability
+   rows sit on one line, instead of the stacked phone layout. */
+@media (min-width: 720px) and (max-width: 899px) {
+  html body .cr-team-hero:has(.cr-hero-side) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 24px; align-items: center;
+  }
+  html body .cr-team-hero .cr-hero-side.cr-hero-side { display: block; width: auto; min-width: 0; margin-top: 0; }
+  html body .cr-team-hero .cr-hero-side > .cr-hero-side-label-form { margin-top: 14px; }
+  .cr-sched-row-full {
+    grid-template-columns: 50px minmax(0, 1.2fr) minmax(0, 1fr) 128px 20px;
+    grid-template-areas: "date main place action caret";
+    column-gap: 16px;
+  }
+  .cr-sched-row-full > .cr-sched-action { margin-top: 0; }
+  .cr-sched-row-full > .cr-sched-action .cr-cu-btn { width: 100%; padding: 0 10px; }
+  .cr-av-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 360px); padding: 12px 18px; }
+  .cr-av-actions { grid-column: auto; }
+}
+/* Match page: same left and right edges as every other page. */
+html body .cr-match-page { padding: 0 0 24px; }
+html body .cr-match-page .cr-match-scores { padding-left: 0; padding-right: 0; }
+/* A finished match has no action buttons: share + calendar go in the corner, no empty row. */
+.cr-mh-actions:not(:has(> .cr-btn, > .cr-chip-btn)) { margin: 0; padding: 0; border: 0; }
+.cr-mh-actions:not(:has(> .cr-btn, > .cr-chip-btn)) .cr-mh-icons { position: absolute; top: 20px; right: 20px; margin: 0; }
+/* Profile: Recent Matches sits on a white card like the tables around it. */
+html body .cr-ps-recent { background: #fff; }
+/* Phones: the Ratings pages use the same edges as the rest of the site. */
+@media (max-width: 720px) {
+  html body .cr-rp-page { padding-left: 0; padding-right: 0; }
+  html body .cr-rp-actions .cr-chip-btn { white-space: normal; text-align: center; }
+  /* Recent Matches: opponent on its own line, then line and score under it. */
+  html body .cr-ps-recent .cr-playing-stats-header { display: none; }
+  html body .cr-ps-recent .cr-ps-summary {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  }
+  html body .cr-ps-recent .cr-ps-summary .cr-ps-col-name { grid-column: 1 / 3; grid-row: 1; }
+  html body .cr-ps-recent .cr-ps-summary .cr-ps-col-line { grid-column: 1; grid-row: 2; width: auto; text-align: left; }
+  html body .cr-ps-recent .cr-ps-summary .cr-ps-col-score { grid-column: 2; grid-row: 2; width: auto; text-align: left; font-size: 14px; }
+  html body .cr-ps-recent .cr-ps-summary .cr-ps-col-detail { grid-column: 3; grid-row: 1 / 3; width: auto; }
+}
+/* A player's rating history. Phones: one small card per match (the table hid the
+   opponents and pushed the score off the screen). */
+@media (max-width: 720px) {
+  html body .cr-rp-hist, html body .cr-rp-hist tbody { display: block; width: 100%; }
+  html body .cr-rp-hist thead { display: none; }
+  html body .cr-rp-hist tr {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center;
+    padding: 12px 16px; border-top: 1px solid var(--cr-card-border, #dde3ea);
+  }
+  html body .cr-rp-hist td { display: block; width: auto !important; padding: 0 !important; border: 0; font-size: 14px; text-align: left !important; }
+  html body .cr-rp-hist td:nth-child(1) { grid-area: 1 / 1; font-weight: 700; }
+  html body .cr-rp-hist td:nth-child(7) { grid-area: 1 / 2; font-weight: 700; }
+  html body .cr-rp-hist td:nth-child(6) { grid-area: 1 / 3; text-align: center !important; }
+  html body .cr-rp-hist td:nth-child(3) { grid-area: 2 / 1; }
+  html body .cr-rp-hist td:nth-child(2) { grid-area: 2 / 2 / auto / 4; }
+  html body .cr-rp-hist td:nth-child(4) { grid-area: 3 / 1 / auto / 4; }
+  html body .cr-rp-hist td:nth-child(5) { display: block; grid-area: 4 / 1 / auto / 4; }
+  html body .cr-rp-hist td:nth-child(8) { grid-area: 5 / 1 / auto / 4; }
+  html body .cr-rp-hist td:nth-child(4)::before { content: "With "; font-weight: 400; }
+  html body .cr-rp-hist td:nth-child(5)::before { content: "Against "; font-weight: 400; }
+  html body .cr-rp-hist td:nth-child(8)::before { content: "Match rating "; font-weight: 400; }
+}
+@media (min-width: 721px) and (max-width: 999px) {
+  html body .cr-rp-hist th, html body .cr-rp-hist td { padding-left: 8px; padding-right: 8px; }
+  html body .cr-rp-hist th { white-space: normal; letter-spacing: 0.3px; }
+}
+/* Win % by Line: same spread columns as Win % by Team beside it, not bunched on the left. */
+html body .cr-ps-col-card .cr-ps-col-line:first-child { flex: 1 1 auto; width: auto; text-align: left; }
+@media (min-width: 721px) {
+  html body .cr-ps-cols > .cr-ps-col-card:only-child :is(.cr-ps-col-line, .cr-ps-col-name, .cr-ps-col-stat, .cr-ps-col-detail) { flex: 1 1 0; width: auto; }
+}

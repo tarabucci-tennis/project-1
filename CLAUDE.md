@@ -128,7 +128,7 @@ matches from the last 7 days that are over, on teams WITHOUT a league-site link 
 `can_add_my_score?` no longer closes on a team result alone (USTA Team Summary has none of the lines); `fill_team_result`
 never rewrites a result/summary that is already in; `Match#line_scores_in?` gates the screenshot reader. Score pages
 (`edit_my_line`, `edit_results`): photo box first, one tap ("Take or choose a photo" sends it), "or type it below",
-no Feedback pill (`content_for :hide_feedback`; it covered Save). TennisLink file buttons carry `.cr-file-only`
+no Feedback pill (it covered Save). TennisLink file buttons carry `.cr-file-only`
 (hidden ≤720px): Team Summary upload, Upload USTA scorecards/file, scoresheet "Upload Send To Excel file", profile
 "Add USTA matches". Tests: `test/integration/simple_phone_scores_test.rb`.
 
@@ -482,8 +482,29 @@ Tara's answers: phone team page shows ONE tab at a time; doodles stay but never 
 four boxes (Wins/Losses/To play/Players). Rollout, one PR per step: 1 rulebook (done) → 2 team page (done: phones show the tab bar as an even 3-across grid and ONE
 tab at a time, the old ≤720px "hide tabs, stack every panel" rule is gone; 4 stat boxes removed, Players moved into the banner;
 banner eyebrow no longer repeats the team name; "Team colors: not set" only for captains/creator/admins; team-page titles sit
-on a page-coloured strip so doodles never run behind them) → 3 My Teams →
-4 match/lineup → 5 profile/ratings/players → 6 friendlies + forms → 7 public home/sign-in/sign-up.
+on a page-coloured strip so doodles never run behind them) → 3 My Teams (done Dec 24: every `.cr-page-header` sits on a soft
+page-coloured strip so doodles stay off titles; standings W/L headings plain; Upcoming hides the redundant "Upcoming" pill and
+shows 6 "Later" games + "Show N more games"; phones get Players & Teams / Ratings / + New team in one row; a location typed as
+just "Away"/"Home" no longer prints as the venue; "+ New team" sentence case. Test: `my_teams_polish_test.rb`) →
+4 match/lineup (done Dec 24: match page = one white `.cr-mh` header card, opponent as the 36px title, date · time · side,
+venue, ONE action row (Set/Edit lineup, Ask who can play, Ask subs, "Preview opponent") with share + calendar icons at its end
+(top-right corner on phones); lineup card has a "Lineup" title strip with Share lineup; Time column only when lines start at
+different times; your row in the green tint. Set lineup: help folded into "How to set the lineup", line cards two across ≥900px.
+Test: `match_page_design_test.rb`) → 5 profile/ratings/players (first pass Dec 24: Settings / Site members moved into the profile card's top
+line, no floating buttons; player name = h1 28px serif (24 phones); team league badges a green-tint pill, not black;
+`.cr-rp-page` lost its 16px side inset on computers so Ratings/Friendlies/members match the footer edges) → 6 friendlies + forms (first pass Dec 24: friendly Scores form = Court | Pair 1 | Pair 2 and Set 1 | 2 | 3 in even
+columns, the open form's summary is a heading not a 2nd button, Lock scores at the card's right; Friendlies title + every
+`h1.cr-page-title` on the doodle-free strip; form labels navy) → 7 public home/sign-in/sign-up (first pass Dec 24: buttons sentence case "Get started, it's free" / "Sign in" /
+"Create your account"; home + sign-in feature tiles share one height (were square); home grey text → navy; sign-up badge =
+deep-green tile with the drawn ball, no 🎾 emoji; "Sign up" title; sign-in headline on the doodle-free strip).
+
+**Tablet + stats pass (Dec 25 2026, block "TABLET + STATS PASS"):** fixed the title strip covering the line under page titles (bug from
+#442); 720–899px: team banner two columns, schedule and Availability rows on one line; match page uses the page's full column;
+phones: a player's rating history = one card per match (`.cr-rp-hist`; it used to hide opponents and push the score off
+screen), Recent Matches two-line rows. Judge stats pages with sample line scores in the local database (none are seeded).
+
+**Feedback in the menu (Dec 25 2026):** signed in, the floating Feedback pill is gone (it covered row buttons); "Feedback · Still in
+beta" is in the left menu under Explore and opens the same popup. Signed-out pages have no menu and keep the pill.
 
 ## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
 
