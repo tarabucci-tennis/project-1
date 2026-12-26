@@ -78,3 +78,12 @@ button.cr-beta-pill:focus-visible { outline: 2px solid #3F6C8A; outline-offset: 
 .cr-fb-delete-form { margin: 0; flex-shrink: 0; }
 .cr-fb-delete { padding: 6px 12px; cursor: pointer; }
 .cr-fb-when { white-space: nowrap; }
+
+/* Signed in: Feedback is a line in the left menu; the popup opens beside the menu on
+   computers and centered above the bottom bar on phones. */
+button.cr-sb-link.cr-sb-feedback { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+button.cr-sb-link.cr-sb-feedback:hover { background: var(--cr-page, #eaf5fc); }
+button.cr-sb-link.cr-sb-feedback:focus-visible { outline: 2px solid #1B2A4A; outline-offset: -2px; }
+.cr-sb-feedback small { margin-left: auto; font-size: 12px; font-weight: 500; color: #1B2A4A; white-space: nowrap; }
+body.cr-has-sb .cr-beta-pop { inset: 0; margin: auto; height: fit-content; }
+@media (min-width: 1000px) { body.cr-has-sb .cr-beta-pop { inset: 200px auto auto 264px; margin: 0; } }

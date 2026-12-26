@@ -13,9 +13,10 @@ class BetaFeedbackTest < ActionDispatch::IntegrationTest
     sign_in(@me)
     get teams_path
     assert_select ".cr-beta-welcome", text: /Welcome to the Court Report beta/
-    # No BETA tag by the logo (Tara, Nov 25 2026); the Feedback pill opens the popup.
+    # No BETA tag by the logo (Tara, Nov 25 2026); Feedback in the left menu opens the popup.
     assert_select "button.cr-beta-pill", count: 0
-    assert_select "[popovertarget=cr-beta-pop]"
+    assert_select "#cr-sidebar button.cr-sb-feedback[popovertarget=cr-beta-pop]", text: /Feedback/
+    assert_select ".cr-fb-fab", count: 0
     patch beta_welcomed_path
     assert @me.reload.beta_welcomed_at
     get teams_path

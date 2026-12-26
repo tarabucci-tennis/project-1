@@ -128,7 +128,7 @@ matches from the last 7 days that are over, on teams WITHOUT a league-site link 
 `can_add_my_score?` no longer closes on a team result alone (USTA Team Summary has none of the lines); `fill_team_result`
 never rewrites a result/summary that is already in; `Match#line_scores_in?` gates the screenshot reader. Score pages
 (`edit_my_line`, `edit_results`): photo box first, one tap ("Take or choose a photo" sends it), "or type it below",
-no Feedback pill (`content_for :hide_feedback`; it covered Save). TennisLink file buttons carry `.cr-file-only`
+no Feedback pill (it covered Save). TennisLink file buttons carry `.cr-file-only`
 (hidden ≤720px): Team Summary upload, Upload USTA scorecards/file, scoresheet "Upload Send To Excel file", profile
 "Add USTA matches". Tests: `test/integration/simple_phone_scores_test.rb`.
 
@@ -494,6 +494,9 @@ deep-green tile with the drawn ball, no 🎾 emoji; "Sign up" title; sign-in hea
 #442); 720–899px: team banner two columns, schedule and Availability rows on one line; match page uses the page's full column;
 phones: a player's rating history = one card per match (`.cr-rp-hist`; it used to hide opponents and push the score off
 screen), Recent Matches two-line rows. Judge stats pages with sample line scores in the local database (none are seeded).
+
+**Feedback in the menu (Dec 25 2026):** signed in, the floating Feedback pill is gone (it covered row buttons); "Feedback · Still in
+beta" is in the left menu under Explore and opens the same popup. Signed-out pages have no menu and keep the pill.
 
 ## NO WASTED SPACE (Tara, Dec 14 2026: "I keep being surprised… go through every single page")
 
