@@ -65,4 +65,4 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "anthropic", "~> 2.18"
+gem "anthropic", "~> 2.25"
