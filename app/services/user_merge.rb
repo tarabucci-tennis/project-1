@@ -43,6 +43,7 @@ class UserMerge
       move_unique(LineupSlot, :lineup_id, moved)
       move_unique(Availability, :match_id, moved)
       move_unique(TeamSub, :tennis_team_id, moved)
+      move_unique(FeatureVote, :feature, moved)
       move_unique(PlayerMatch, :source_key, moved, scope: ->(r) { { source: r.source } })
 
       if @keep.ical_url.present? && @drop.ical_url.present?

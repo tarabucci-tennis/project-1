@@ -26,6 +26,7 @@ class FeedbacksController < ApplicationController
   # GET /admin/feedback
   def index
     @feedbacks = Feedback.includes(:user).order(created_at: :desc).limit(500)
+    @votes = FeatureVote.includes(:user).order(:created_at).group_by(&:feature)
   end
 
   # DELETE /admin/feedback/:id — an admin removes a message (spam, Tara Dec 3 2026).

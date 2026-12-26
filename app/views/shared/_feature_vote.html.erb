@@ -1,0 +1,27 @@
+<%# One quiet question at the bottom of a feature's page: thumbs up or down,
+    private to admins (Tara, Dec 24 2026). Pages are listed in FeatureVote.
+    A frame, so answering never reloads the page around it. %>
+<% vote = FeatureVote.find_by(user: current_user, feature: feature) %>
+<%= turbo_frame_tag "cr-feature-vote", class: "cr-fv cr-no-print" do %>
+  <div class="cr-fv-inner">
+    <div class="cr-fv-text" role="status">
+      <p class="cr-fv-q"><%= vote ? "Thanks for telling us." : FeatureVote::FEATURES.fetch(feature).question %></p>
+      <p class="cr-fv-note">
+        <% if vote && !vote.liked %>
+          <button type="button" class="cr-fv-why" popovertarget="cr-beta-pop">Tell us what to fix</button>
+        <% else %>
+          Private. Only the site owner sees your answer.
+        <% end %>
+      </p>
+    </div>
+    <div class="cr-fv-btns">
+      <% [ [ "up", "Thumbs up", true ], [ "down", "Thumbs down", false ] ].each do |value, label, liked| %>
+        <% on = vote.present? && vote.liked == liked %>
+        <%= button_to feature_votes_path, params: { feature: feature, vote: value }, class: [ "cr-fv-btn", ("is-on" if on) ],
+              "aria-label": label, "aria-pressed": on.to_s, title: label do %>
+          <svg class="<%= "cr-fv-flip" unless liked %>" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10.5V20H4.5A1.5 1.5 0 0 1 3 18.5V12a1.5 1.5 0 0 1 1.5-1.5zM7 10.5 11 3a2.5 2.5 0 0 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.1 7a2 2 0 0 1-2 1.7H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

@@ -79,6 +79,37 @@ button.cr-beta-pill:focus-visible { outline: 2px solid #3F6C8A; outline-offset: 
 .cr-fb-delete { padding: 6px 12px; cursor: pointer; }
 .cr-fb-when { white-space: nowrap; }
 
+/* Private thumbs up or down above the footer (owner, Dec 24 2026), and its
+   totals at the top of the admin feedback page. */
+.cr-fv { display: block; padding: 0 24px; }
+.cr-fv-inner { max-width: var(--cr-col, 920px); box-sizing: border-box; margin: 8px auto 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 12px 24px; background: #fff; border: 1px solid #cfd9e4; border-radius: 14px; color: #1B2A4A; }
+.cr-fv-text { min-width: 0; }
+.cr-fv-inner p { margin: 0; }
+.cr-fv-inner .cr-fv-q { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.cr-fv-inner .cr-fv-note { margin-top: 2px; font-size: 0.875rem; line-height: 1.4; }
+.cr-fv-why { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: #1B2A4A; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cr-fv-btns { display: flex; gap: 8px; flex: 0 0 auto; }
+.cr-fv-btns form { margin: 0; }
+.cr-fv-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid #b9c6d4; border-radius: 8px; background: #fff; color: #1B2A4A; cursor: pointer; }
+.cr-fv-btn:hover { background: #eef3f7; }
+.cr-fv-btn.is-on { background: #3F6C8A; border-color: #3F6C8A; color: #fff; }
+.cr-fv-btn:focus-visible, .cr-fv-why:focus-visible { outline: 2px solid #3F6C8A; outline-offset: 2px; }
+.cr-fv-flip { transform: rotate(180deg); }
+@media (max-width: 720px) {
+  .cr-fv { padding: 0 16px; }
+  .cr-fv-inner { justify-content: space-between; }
+}
+.cr-fv-h { margin: 24px 0 8px; font-family: Fraunces, Georgia, serif; font-size: 1.125rem; font-weight: 700; color: #1B2A4A; }
+.cr-fv-table { padding: 4px 18px; color: #1B2A4A; font-size: 0.875rem; }
+.cr-fv-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid #e3e9f0; }
+.cr-fv-row:first-child { border-top: 0; }
+.cr-fv-name { font-size: 1rem; font-weight: 600; }
+.cr-fv-cell span { display: block; margin-top: 2px; }
+@media (max-width: 520px) {
+  .cr-fv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-fv-name { grid-column: 1 / -1; }
+}
+
 /* Signed in: Feedback is a line in the left menu; the popup opens beside the menu on
    computers and centered above the bottom bar on phones. */
 button.cr-sb-link.cr-sb-feedback { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
